@@ -1,0 +1,26 @@
+version: '3.8'
+services:
+
+  gateway-service:
+    image: mooi-backend-gateway-service
+#    build: ./microservices/gateway-service
+#    container_name: gateway-service
+    depends_on:
+      - catalog-service
+    ports:
+      - "8080:8080"
+    networks:
+      - app-network
+
+  catalog-service:
+    image: mooi-backend-catalog-service
+#    build: ./microservices/catalog-service
+#    container_name: catalog-service
+    ports:
+      - "8081:8081"
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
