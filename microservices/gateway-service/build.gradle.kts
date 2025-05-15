@@ -1,5 +1,5 @@
 plugins {
-    id("org.springframework.boot") version "3.4.2"
+    id("org.springframework.boot") version "3.1.9"
     id("io.spring.dependency-management") version "1.1.7"
     java
 }
@@ -17,18 +17,14 @@ repositories {
 }
 
 dependencies {
-    implementation("org.springframework.boot:spring-boot-starter")
-//    implementation(project(":shared"))
-    implementation ("org.springframework.cloud:spring-cloud-starter-gateway")
-    implementation ("org.springframework.cloud:spring-cloud-starter-netflix-eureka-client")
+    implementation("org.springframework.boot:spring-boot-starter-webflux")
+    implementation("org.springframework.cloud:spring-cloud-starter-gateway")
 }
 
 dependencyManagement {
     imports {
-        mavenBom("org.springframework.cloud:spring-cloud-dependencies:2021.0.8") // o versión que combine con tu Spring Boot
+        mavenBom("org.springframework.cloud:spring-cloud-dependencies:2022.0.4")
     }
 }
 
-//tasks.named<org.springframework.boot.gradle.tasks.bundling.BootJar>("bootJar") {
-//    mainClass.set("com.mooi.service.auth.AuthServiceApplication")
-//}
+
