@@ -5,11 +5,6 @@ spring:
   application:
     name: gateway-service
 
-  security:
-    user:
-      name: admin
-      password: admin
-
   cloud:
     gateway:
       routes:
@@ -17,18 +12,46 @@ spring:
           uri: http://catalog-service:8081
           predicates:
             - Path=/api/catalog/**
+          filters:
+            - StripPrefix=1
 
-  resilience4j:
-    circuitbreaker:
-      instances:
-        userCircuitBreaker:
-          registerHealthIndicator: true
-          slidingWindowSize: 5
-          failureRateThreshold: 50
-        businessCircuitBreaker:
-          registerHealthIndicator: true
-          slidingWindowSize: 5
-          failureRateThreshold: 50
-logging:
-  level:
-    org.springframework.cloud.gateway: DEBUG
+
+
+#server:
+#  port: 8080
+#
+#spring:
+#  application:
+#    name: gateway-service
+#
+#  security:
+#    user:
+#      name: admin
+#      password: admin
+#
+#  cloud:
+#    gateway:
+#      discovery:
+#        locator: true
+#
+#      routes:
+#        - id: /catalog-service
+#          uri: http://catalog-service:8081
+#          predicates:
+#            - Path=/api/catalog/**
+#
+#  resilience4j:
+#    circuitbreaker:
+#      instances:
+#        userCircuitBreaker:
+#          registerHealthIndicator: true
+#          slidingWindowSize: 5
+#          failureRateThreshold: 50
+#        businessCircuitBreaker:
+#          registerHealthIndicator: true
+#          slidingWindowSize: 5
+#          failureRateThreshold: 50
+#
+#logging:
+#  level:
+#    org.springframework.cloud.gateway: DEBUG

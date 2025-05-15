@@ -5,6 +5,11 @@ spring:
   application:
     name: catalog-service
 
+  security:
+    user:
+      name: admin
+      password: admin
+
   web:
     cors:
       allowed-origins: "http://localhost:4200,https://funny-repeatedly-whippet.ngrok-free.app"
@@ -36,7 +41,4 @@ spring:
       ddl-auto: none
 
 
-  security:
-    user:
-      name: admin
-      password: admin
+

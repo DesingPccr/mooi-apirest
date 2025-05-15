@@ -1,21 +1,23 @@
 version: '3.8'
-services:
 
+services:
   gateway-service:
-    image: mooi-backend-gateway-service
-#    build: ./microservices/gateway-service
-#    container_name: gateway-service
-    depends_on:
-      - catalog-service
+    build:
+      context: ./microservices/gateway-service
+    container_name: gateway-service
     ports:
       - "8080:8080"
+    depends_on:
+      - catalog-service
+    environment:
+        - CATALOG_SERVICE_URL=http://catalog-service:8081
     networks:
       - app-network
 
   catalog-service:
-    image: mooi-backend-catalog-service
-#    build: ./microservices/catalog-service
-#    container_name: catalog-service
+    build:
+      context: ./microservices/catalog-service
+    container_name: catalog-service
     ports:
       - "8081:8081"
     networks:
