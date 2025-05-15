@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/catalog")
+@RequestMapping("/paises")
 public class PaisController {
 
     private final PaisService paisService;
@@ -19,7 +19,7 @@ public class PaisController {
         this.paisService = paisService;
     }
 
-    @GetMapping("/paises")
+    @GetMapping
     public List<PaisDto> listarPaises() {
         return paisService.obtenerTodos();
     }
