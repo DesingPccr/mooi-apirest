@@ -1,35 +1,8 @@
 services:
-#  postgres-db:
-#    image: postgres:16
-#    container_name: postgres-db
-#    restart: always
-#    environment:
-#      POSTGRES_DB: mooi
-#      POSTGRES_USER: mooiuser
-#      POSTGRES_PASSWORD: secret
-#    volumes:
-#      - mooi-db-data:/var/lib/postgresql/data
-#    ports:
-#      - "5433:5432"
-#    networks:
-#      - app-network
-#
-#  pgadmin:
-#    image: dpage/pgadmin4
-#    container_name: pgadmin
-#    environment:
-#      PGADMIN_DEFAULT_EMAIL: admin@mooi.com
-#      PGADMIN_DEFAULT_PASSWORD: admin123
-#    ports:
-#      - "5050:80"
-#    depends_on:
-#      - postgres-db
-#    networks:
-#      - app-network
 
-  gateway-service:
+  api-gateway:
     build:
-      context: ./microservices/gateway-service
+      context: ./microservices/api-gateway
     ports:
       - "8080:8080"
     depends_on:
@@ -47,8 +20,49 @@ services:
     networks:
       - app-network
 
+volumes:
+  mooi-db-data:
+
+#  postgres:
+#    image: postgres:15
+#    restart: always
+#    ports:
+#      - "5432:5432"
+#    env_file:
+#      - ../.env
+#    volumes:
+#      - postgres_data:/var/lib/postgresql/data
+#    networks:
+#      - backend
+#
+#  fileserver:
+#    image: minio/minio
+#    ports:
+#      - "9000:9000"
+#    environment:
+#      MINIO_ROOT_USER: minioadmin
+#      MINIO_ROOT_PASSWORD: minioadmin
+#    volumes:
+#      - minio_data:/data
+#    command: server /data
+#    networks:
+#      - backend
+#
+#  seq:
+#    image: datalust/seq
+#    ports:
+#      - "5341:80"
+#    environment:
+#      - ACCEPT_EULA=Y
+#    volumes:
+#      - seq_data:/data
+#    networks:
+#      - backend
+#
 #volumes:
-#  mooi-db-data:
+#  postgres_data:
+#  minio_data:
+#  seq_data:
 
 networks:
   app-network:

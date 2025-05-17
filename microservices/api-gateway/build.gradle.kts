@@ -4,7 +4,7 @@ plugins {
     java
 }
 
-group = "com.mooi.service"
+group = "com.mooi.api"
 version = "0.0.1-SNAPSHOT"
 
 java {
