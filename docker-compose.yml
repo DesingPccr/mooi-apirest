@@ -1,6 +1,32 @@
-version: '3.8'
-
 services:
+#  postgres-db:
+#    image: postgres:16
+#    container_name: postgres-db
+#    restart: always
+#    environment:
+#      POSTGRES_DB: mooi
+#      POSTGRES_USER: mooiuser
+#      POSTGRES_PASSWORD: secret
+#    volumes:
+#      - mooi-db-data:/var/lib/postgresql/data
+#    ports:
+#      - "5433:5432"
+#    networks:
+#      - app-network
+#
+#  pgadmin:
+#    image: dpage/pgadmin4
+#    container_name: pgadmin
+#    environment:
+#      PGADMIN_DEFAULT_EMAIL: admin@mooi.com
+#      PGADMIN_DEFAULT_PASSWORD: admin123
+#    ports:
+#      - "5050:80"
+#    depends_on:
+#      - postgres-db
+#    networks:
+#      - app-network
+
   gateway-service:
     build:
       context: ./microservices/gateway-service
@@ -9,7 +35,7 @@ services:
     depends_on:
       - catalog-service
     environment:
-        - CATALOG_SERVICE_URL=http://catalog-service:8081
+      - CATALOG_SERVICE_URL=http://catalog-service:8081
     networks:
       - app-network
 
@@ -20,6 +46,9 @@ services:
       - "8081:8081"
     networks:
       - app-network
+
+#volumes:
+#  mooi-db-data:
 
 networks:
   app-network:
