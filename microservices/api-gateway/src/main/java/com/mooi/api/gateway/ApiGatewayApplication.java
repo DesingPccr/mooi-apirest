@@ -1,4 +1,4 @@
-package com.mooi.service.gateway;
+package com.mooi.api.gateway;
 
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
@@ -7,9 +7,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.cloud.gateway.route.RouteLocator;
 
 @SpringBootApplication
-public class GatewayServiceApplication {
+public class ApiGatewayApplication {
     public static void main(String[] args) {
-        SpringApplication.run(GatewayServiceApplication.class, args);
+        SpringApplication.run(ApiGatewayApplication.class, args);
     }
 
     @Bean
