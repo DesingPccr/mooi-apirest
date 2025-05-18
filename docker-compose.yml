@@ -12,11 +12,23 @@ services:
     networks:
       - app-network
 
+  app-api-gateway:
+    build:
+      context: ./microservices/mobile-api-gateway
+    ports:
+      - "8081:8081"
+    depends_on:
+      - catalog-service
+    environment:
+      - CATALOG_SERVICE_URL=http://catalog-service:8082
+    networks:
+      - app-network
+
   catalog-service:
     build:
       context: ./microservices/catalog-service
     ports:
-      - "8081:8081"
+      - "8082:8082"
     networks:
       - app-network
 
