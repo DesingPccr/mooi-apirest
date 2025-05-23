@@ -3,11 +3,12 @@ rootProject.name = "mooi-backend"
 include(
     ":shared",
     ":microservices:api-gateway",
-    ":microservices:auth-service",
-    ":microservices:business-service",
+    ":microservices:mobile-api-gateway",
     ":microservices:catalog-service",
-    ":microservices:fileserver-service",
+    ":microservices:auth-service",
 
+    ":microservices:business-service",
+    ":microservices:fileserver-service",
     ":microservices:notification-service",
     ":microservices:user-service"
 )
@@ -36,6 +37,7 @@ dependencyResolutionManagement {
                 "org.springframework.boot",
                 "spring-boot-starter-junit-platform-launcher"
             ).versionRef("spring")
+
         }
 
         create("database") {

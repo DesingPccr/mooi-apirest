@@ -1,7 +1,7 @@
 package com.mooi.service.catalog.dto;
 
 
-public class PaisDto {
+public class PaisMobileDto {
     private Long id;
     private String nombre;
     private String locale;

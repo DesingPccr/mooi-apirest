@@ -16,7 +16,7 @@ public class AppApiGatewayApplication {
     public ApplicationRunner printRoutes(RouteLocator locator) {
         return args -> {
             locator.getRoutes().subscribe(route -> {
-                System.out.println("Loaded route: " + route.getId() + " -> " + route.getUri());
+                System.out.println("Loaded route AppApiGatewayApplicacion: " + route.getId() + " -> " + route.getUri());
             });
         };
     }
