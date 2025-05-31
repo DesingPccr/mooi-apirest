@@ -1,8 +1,8 @@
 package com.mooi.service.catalog.controller;
 
 
-import com.mooi.service.catalog.dto.PaisAdminDto;
-import com.mooi.service.catalog.dto.PaisMobileDto;
+import com.mooi.service.catalog.dto.PaisPrivateDto;
+import com.mooi.service.catalog.dto.PaisPublicDto;
 import com.mooi.service.catalog.service.PaisService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -20,29 +20,33 @@ public class PaisController {
     }
 
     // Endpoint para mobile (retorna solo información básica)
-//    @GetMapping("/mobile")
-    @GetMapping({"/public"})
-    public List<PaisMobileDto> getCountriesForMobile() {
-        return paisService.getBasicCountryList();
+    @GetMapping("/public")
+    public List<PaisPublicDto> getCountriesPublic() {
+        return paisService.getPublicCountryList();
+    }
+
+    @GetMapping("/public/{name}")
+    public PaisPublicDto getCountriesPublicByName(@PathVariable String name) {
+        return paisService.getPublicCountryByName(name);
     }
 
     // Endpoint para web (requiere auth, devuelve detalles completos)
     @GetMapping("/admin")
     @PreAuthorize("hasRole('developer')")
-    public List<PaisAdminDto> getCountriesForAdmin() {
-        return paisService.getFullCountryList();
+    public List<PaisPrivateDto> getCountriesPrivate() {
+        return paisService.getPrivateCountryList();
     }
 
     // Métodos CRUD solo accesibles por usuarios con rol ADMIN
     @PostMapping
     @PreAuthorize("hasRole('developer')")
-    public PaisAdminDto createCountry(@RequestBody PaisAdminDto dto) {
+    public PaisPrivateDto createCountry(@RequestBody PaisPrivateDto dto) {
         return paisService.create(dto);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('developer')")
-    public PaisAdminDto updateCountry(@PathVariable Long id, @RequestBody PaisAdminDto dto) {
+    public PaisPrivateDto updateCountry(@PathVariable Long id, @RequestBody PaisPrivateDto dto) {
         return paisService.update(id, dto);
     }
 
@@ -51,7 +55,4 @@ public class PaisController {
     public void deleteCountry(@PathVariable Long id) {
         paisService.delete(id);
     }
-
-
-
 }

@@ -1,8 +1,8 @@
 package com.mooi.service.catalog.mapper;
 
 
-import com.mooi.service.catalog.dto.PaisAdminDto;
-import com.mooi.service.catalog.dto.PaisMobileDto;
+import com.mooi.service.catalog.dto.PaisPrivateDto;
+import com.mooi.service.catalog.dto.PaisPublicDto;
 import com.mooi.service.catalog.model.Pais;
 import com.mooi.shared.constants.StatusConstants;
 import org.springframework.stereotype.Component;
@@ -13,8 +13,8 @@ import java.util.stream.Collectors;
 @Component
 public class PaisMapper {
 
-    public PaisMobileDto toMobileDto(Pais pais) {
-        PaisMobileDto dto = new PaisMobileDto();
+    public PaisPublicDto toPublicDto(Pais pais) {
+        PaisPublicDto dto = new PaisPublicDto();
         dto.setId(pais.getId());
         dto.setNombre(pais.getNombre());
         dto.setLocale(pais.getLocale());
@@ -23,12 +23,12 @@ public class PaisMapper {
         return dto;
     }
 
-    public List<PaisMobileDto> toMobileDtoList(List<Pais> paises) {
-        return paises.stream().map(this::toMobileDto).collect(Collectors.toList());
+    public List<PaisPublicDto> toPublicDtoList(List<Pais> paises) {
+        return paises.stream().map(this::toPublicDto).collect(Collectors.toList());
     }
 
-    public PaisAdminDto toAdminDto(Pais pais) {
-        PaisAdminDto dto = new PaisAdminDto();
+    public PaisPrivateDto toPrivateDto(Pais pais) {
+        PaisPrivateDto dto = new PaisPrivateDto();
         dto.setId(pais.getId());
         dto.setNombre(pais.getNombre());
         dto.setLocale(pais.getLocale());
@@ -37,11 +37,11 @@ public class PaisMapper {
         return dto;
     }
 
-    public List<PaisAdminDto> toAdminDtoList(List<Pais> paises) {
-        return paises.stream().map(this::toAdminDto).collect(Collectors.toList());
+    public List<PaisPrivateDto> toPrivateDtoList(List<Pais> paises) {
+        return paises.stream().map(this::toPrivateDto).collect(Collectors.toList());
     }
 
-    public Pais toEntity(PaisAdminDto dto) {
+    public Pais toEntity(PaisPrivateDto dto) {
         Pais pais = new Pais();
         pais.setNombre(dto.getNombre());
         pais.setLocale(dto.getLocale());
@@ -54,7 +54,7 @@ public class PaisMapper {
         return pais;
     }
 
-    public void updateEntityFormDto(PaisAdminDto dto, Pais entity) {
+    public void updateEntityFormDto(PaisPrivateDto dto, Pais entity) {
         if (dto.getNombre() != null) entity.setNombre(dto.getNombre());
         if (dto.getLocale() != null) entity.setLocale(dto.getLocale());
         if (dto.getAbreviatura() != null) entity.setAbreviatura(dto.getAbreviatura());
@@ -66,7 +66,7 @@ public class PaisMapper {
         if (dto.getEstado() != null) entity.setEstado(dto.getEstado());
     }
 
-    public void deletePais(PaisAdminDto dto) {
+    public void deletePais(PaisPrivateDto dto) {
         dto.setEstado(StatusConstants.DELETED);
     }
 }

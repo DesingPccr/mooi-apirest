@@ -1,0 +1,22 @@
+package com.mooi.shared.constants;
+
+public class MessageConstants {
+    public static final String ERROR = "Error";
+    public static final String UNEXPECTED_ERROR = "Ocurrió un error inesperado";
+    public static final String USER_REGISTERED_SUCCESS = "Usuario registrado correctamente";
+    public static final String USER_REGISTER_ERROR = "Error al registrar usuario: ";
+    public static final String EMAIL_ALREADY_REGISTERED = "Email ya está registrado";
+    public static final String USER_ALREADY_REGISTERED = "Ya estás registrado con el mismo rol";
+    public static final String ROLE_NOT_FOUND = "Rol no encontrado";
+    public static final String EMAIL_DOMAIN_NOT_VALID = "La dirección de correo no puede ser notificada";
+    public static final String EMAIL_REQUIRED = "Campo email es obligatorio";
+    public static final String EMAIL_NOT_VALID = "Email no es válido";
+    public static final String INVALID_CREDENTIALS = "Credenciales inválidas";
+    public static final String COUNTRY_NOT_FOUND = "País no encontrado";
+    public static final String LOGIN_SUCCESS = "Inicio de sesión exitoso";
+    public static final String LOGIN_ERROR = "No se pudo iniciar sesión: ";
+    public static final String PASSWORD_REQUIRED = "Campo password es obligatorio";
+    public static final String LOGOUT_SUCCESS = "Sesión cerrada";
+    public static final String USER_NOT_AUTHENTICATED = "Usuario no autenticado";
+
+}

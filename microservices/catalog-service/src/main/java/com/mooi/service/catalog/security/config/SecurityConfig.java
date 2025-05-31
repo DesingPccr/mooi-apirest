@@ -9,7 +9,7 @@ import org.springframework.security.web.SecurityFilterChain;
 //
 @Configuration
 public class SecurityConfig {
-    String[] resources = new String[] { "/include/**", "/js/**", "/css/**", "/paises/public", "/names/public", "/swagger-ui/**", "/v3/api-docs/**" };
+    String[] resources = new String[] { "/include/**", "/js/**", "/css/**", "/paises/public","/country/public", "/region/public", "/roles/public", "/names/public", "/swagger-ui/**", "/v3/api-docs/**" };
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {

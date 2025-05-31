@@ -5,12 +5,6 @@ spring:
   application:
     name: catalog-service
 
-#  security:
-#    enabled: false
-##    user: {}
-#      name: admin
-#      password: admin
-
   web:
     resources:
       add-mappings: false
@@ -47,47 +41,13 @@ logging:
   level:
     org:
       springframework=DEBUG:
-#server:
-#  port: 8082
-#
-#spring:
-#  application:
-#    name: catalog-service
-#
-#  security:
-#    user:
-#      name: admin
-#      password: admin
-#
-#  web:
-#    cors:
-#      allowed-origins: "http://localhost:4200,https://funny-repeatedly-whippet.ngrok-free.app"
-#      allowed-methods: "GET,POST,PUT,DELETE,OPTIONS"
-#      allowed-headers: "*"
-#      allow-credentials: true
-#
-#  datasource:
-#    url: jdbc:postgresql://host.docker.internal:5432/mooi
-#    username: postgres
-#    password: holamundo
-#    driver-class-name: org.postgresql.Driver
-#    hikari:
-#      maximum-pool-size: 10
-#      minimum-idle: 5
-#      idle-timeout: 30000
-#      connection-timeout: 30000
-#      max-lifetime: 600000
-#      auto-commit: true
-#
-#  jpa:
-#    database-platform: org.hibernate.dialect.PostgreSQLDialect
-#    show-sql: true
-#    properties:
-#      hibernate:
-#        default_schema: maestros
-#        format_sql: true
-#    hibernate:
-#      ddl-auto: none
 
-
+## OPEN-API
+springdoc:
+  swagger-ui:
+    disable-swagger-default-url: true
+    urls[0]:
+      name: 'name'
+      url: '/v3/api-docs'
+    version:
 

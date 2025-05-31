@@ -1,0 +1,47 @@
+server:
+  port: 8083
+
+catalog-service:
+  url: http://catalog-service:8082
+
+spring:
+  application:
+    name: security-service
+
+  web:
+    resources:
+      add-mappings: false
+    cors:
+      allowed-origins: "https://funny-repeatedly-whippet.ngrok-free.app"
+      allowed-methods: "GET,POST,PUT,DELETE,OPTIONS"
+      allowed-headers: "*"
+      allow-credentials: true
+
+  datasource:
+    url: jdbc:postgresql://host.docker.internal:5433/mooi
+    username: mooiuser
+    password: holamundo
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      idle-timeout: 30000
+      connection-timeout: 30000
+      max-lifetime: 600000
+      auto-commit: true
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: true
+    properties:
+      hibernate:
+        default_schema: auth
+        format_sql: true
+    hibernate:
+      ddl-auto: none
+
+profiles:
+  active: dev
+
+jwt:
+  secret: dev-secret

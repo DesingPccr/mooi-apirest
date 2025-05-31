@@ -1,29 +1,31 @@
 services:
 
-  api-gateway:
+  api-gateway-web:
     build:
-      context: ./microservices/api-gateway
+      context: ./microservices/api-gateway-web
     ports:
       - "8080:8080"
     depends_on:
       - catalog-service
-      - auth-service
+      - security-service
     environment:
       - CATALOG_SERVICE_URL=http://catalog-service:8082
+      - SECURITY_SERVICE_URL=http://security-service:8083
       - SPRING_PROFILES_ACTIVE=dev
     networks:
       - app-network
 
-  app-api-gateway:
+  api-gateway-mobile:
     build:
-      context: ./microservices/mobile-api-gateway
+      context: ./microservices/api-gateway-mobile
     ports:
       - "8081:8081"
     depends_on:
       - catalog-service
-      - auth-service
+      - security-service
     environment:
       - CATALOG_SERVICE_URL=http://catalog-service:8082
+      - SECURITY_SERVICE_URL=http://security-service:8083
       - SPRING_PROFILES_ACTIVE=dev
     networks:
       - app-network
@@ -38,9 +40,9 @@ services:
     networks:
       - app-network
 
-  auth-service:
+  security-service:
     build:
-      context: ./microservices/auth-service
+      context: ./microservices/security-service
     ports:
       - "8083:8083"
     environment:

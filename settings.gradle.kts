@@ -2,10 +2,10 @@ rootProject.name = "mooi-backend"
 
 include(
     ":shared",
-    ":microservices:api-gateway",
-    ":microservices:mobile-api-gateway",
+    ":microservices:api-gateway-web",
+    ":microservices:api-gateway-mobile",
     ":microservices:catalog-service",
-    ":microservices:auth-service",
+    ":microservices:security-service",
 
     ":microservices:business-service",
     ":microservices:fileserver-service",

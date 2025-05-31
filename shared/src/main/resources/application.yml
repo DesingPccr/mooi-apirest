@@ -2,9 +2,6 @@
 #  port: 0 # se asigna el puerto desde cada application.yml
 
 spring:
-#  application:
-#    name: auth-service
-
   security:
     user:
       name: admin

@@ -1,0 +1,54 @@
+package com.mooi.service.catalog.mapper;
+
+import com.mooi.service.catalog.dto.RoleDto;
+import com.mooi.service.catalog.model.Role;
+import com.mooi.shared.enums.StatusEnum;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Component
+public class RoleMapper {
+    public RoleDto toPublicDto(Role role) {
+        RoleDto dto = new RoleDto();
+        dto.setId(role.getId());
+        dto.setName(role.getName());
+        dto.setDescription(role.getDescription());
+        return dto;
+    }
+
+    public List<RoleDto> toPublicDtoList(List<Role> role) {
+        return role.stream().map(this::toPublicDto).collect(Collectors.toList());
+    }
+
+    public RoleDto toPrivateDto(Role role) {
+        RoleDto dto = new RoleDto();
+        dto.setId(role.getId());
+        dto.setName(role.getName());
+        dto.setDescription(role.getDescription());
+        dto.setStatus(role.getStatus());
+        return dto;
+    }
+
+    public List<RoleDto> toPrivateDtoList(List<Role> role) {
+        return role.stream().map(this::toPrivateDto).collect(Collectors.toList());
+    }
+
+    public Role toEntity(RoleDto dto) {
+        Role role = new Role();
+        role.setName(dto.getName());
+        role.setDescription(dto.getDescription());
+        return role;
+    }
+
+    public void updateEntityFromDto(RoleDto dto, Role entity) {
+        if (dto.getName() != null) entity.setName(dto.getName());
+        if (dto.getDescription() != null) entity.setDescription(dto.getDescription());
+//        if(dto.getStatus() != null) entity.setStatus(dto.getStatus());
+    }
+
+    public void deleteEntity(RoleDto dto) {
+        dto.setStatus(StatusEnum.DELETED);
+    }
+}

@@ -1,7 +1,7 @@
 package com.mooi.service.catalog.service;
 
-import com.mooi.service.catalog.dto.PaisAdminDto;
-import com.mooi.service.catalog.dto.PaisMobileDto;
+import com.mooi.service.catalog.dto.PaisPrivateDto;
+import com.mooi.service.catalog.dto.PaisPublicDto;
 import com.mooi.service.catalog.mapper.PaisMapper;
 import com.mooi.service.catalog.model.Pais;
 import com.mooi.service.catalog.repository.PaisRepository;
@@ -17,37 +17,37 @@ public class PaisService {
     private final PaisRepository paisRepository;
     private final PaisMapper paisMapper;
 
-
     public PaisService(PaisRepository paisRepository, PaisMapper paisMapper) {
         this.paisRepository = paisRepository;
         this.paisMapper = paisMapper;
     }
 
-    public List<PaisMobileDto> getBasicCountryList() {
-        return paisMapper.toMobileDtoList(paisRepository.findAll());
+    public PaisPublicDto getPublicCountryByName(String name) {
+        Pais pais = paisRepository.findByName(name)
+                .orElseThrow(() -> new EntityNotFoundException("País no encontrado: " + name));
+        return paisMapper.toPublicDto(pais);
     }
 
-    public List<PaisAdminDto> getFullCountryList() {
-        return paisMapper.toAdminDtoList(paisRepository.findAll());
+    public List<PaisPublicDto> getPublicCountryList() {
+        return paisMapper.toPublicDtoList(paisRepository.findAll());
+    }
+    public List<PaisPrivateDto> getPrivateCountryList() {
+        return paisMapper.toPrivateDtoList(paisRepository.findAll());
     }
 
-//    public List<PaisAdminDto> getCountriesForAdmin() {
-//        return paisMapper.toAdminDtoList(paisRepository.findAll());
-//    }
-
-    public PaisAdminDto create(PaisAdminDto dto) {
+    public PaisPrivateDto create(PaisPrivateDto dto) {
         Pais entity = paisMapper.toEntity(dto);
         Pais saved = paisRepository.save(entity);
-        return paisMapper.toAdminDto(saved);
+        return paisMapper.toPrivateDto(saved);
     }
 
-    public PaisAdminDto update(Long id, PaisAdminDto dto) {
+    public PaisPrivateDto update(Long id, PaisPrivateDto dto) {
         Pais pais = paisRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Country not found"));
 //        return paisMapper.toAdminDto(paisRepository.findAll());
 
         paisMapper.updateEntityFormDto(dto, pais);
         Pais updated = paisRepository.save(pais);
-        return paisMapper.toAdminDto(updated);
+        return paisMapper.toPrivateDto(updated);
     }
 
     public void delete(Long id) {
@@ -56,7 +56,7 @@ public class PaisService {
         }
 
         Pais pais = paisRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Country not found"));
-        PaisAdminDto dto = paisMapper.toAdminDto(pais);
+        PaisPrivateDto dto = paisMapper.toPrivateDto(pais);
         dto.setEstado(StatusConstants.DELETED);
         paisMapper.updateEntityFormDto(dto, pais);
         paisRepository.save(pais);
