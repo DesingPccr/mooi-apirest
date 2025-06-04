@@ -14,7 +14,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
-    String[] resources = new String[] { "/include/**", "/js/**", "/css/**", "/auth/register", "/auth/login", "/auth/logout" };
+//    String[] resources = new String[] { "/include/**", "/js/**", "/css/**", "/auth/register", "/auth/login", "/auth/logout" };
 
 //    @Bean
 //    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {

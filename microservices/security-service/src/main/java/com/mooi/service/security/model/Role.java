@@ -1,7 +1,7 @@
 package com.mooi.service.security.model;
 
 import com.mooi.shared.enums.StatusEnum;
-import com.mooi.shared.enums.StatusEnumConverter;
+//import com.mooi.shared.enums.StatusEnumConverter;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -41,7 +41,7 @@ public class Role {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, columnDefinition = "shared.status_enum")
-    @Convert(converter = StatusEnumConverter.class)
+//    @Convert(converter = StatusEnumConverter.class)
     private StatusEnum status;
 }
 

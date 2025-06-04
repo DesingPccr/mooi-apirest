@@ -1,7 +1,7 @@
 package com.mooi.service.catalog.controller;
 
-import com.mooi.service.catalog.dto.RoleDto;
-import com.mooi.service.catalog.service.RolesService;
+import com.mooi.service.catalog.dto.auth.RoleDto;
+import com.mooi.service.catalog.service.auth.RolesService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,7 +31,7 @@ public class RolesController {
     @GetMapping("/private")
     @PreAuthorize("hasRole('developer')")
     public List<RoleDto> getPrivate() {
-        return rolesService.getPrivateRoles();
+        return rolesService.getPrivate();
     }
 
     @PostMapping("/private")

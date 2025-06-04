@@ -2,7 +2,7 @@ package com.mooi.service.security.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.mooi.shared.enums.StatusEnum;
-import com.mooi.shared.enums.StatusEnumConverter;
+//import com.mooi.shared.enums.StatusEnumConverter;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -35,7 +35,7 @@ public class User {
     private String attributes;
 
     @Enumerated(EnumType.STRING)
-    @Convert(converter = StatusEnumConverter.class)
+//    @Convert(converter = StatusEnumConverter.class)
     @Column(name = "status", nullable = false, columnDefinition = "shared.status_enum")
     private StatusEnum status;
 

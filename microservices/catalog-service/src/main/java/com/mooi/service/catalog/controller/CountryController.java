@@ -1,7 +1,7 @@
 package com.mooi.service.catalog.controller;
 
-import com.mooi.service.catalog.dto.CountryDto;
-import com.mooi.service.catalog.service.CountryService;
+import com.mooi.service.catalog.dto.location.CountryDto;
+import com.mooi.service.catalog.service.location.CountryService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 

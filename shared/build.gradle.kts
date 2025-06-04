@@ -1,6 +1,6 @@
 plugins {
     `java-library`
-//    id("org.springframework.boot") version "3.4.2"
+    id("org.springframework.boot") version "3.4.2"
     id("io.spring.dependency-management") version "1.1.7"
 
 }
@@ -17,8 +17,6 @@ repositories {
     mavenCentral()
 }
 
-
-
 dependencies {
 //    implementation("org.springframework.boot:spring-boot-starter-web: 3.4.2")
 //    implementation("org.springframework.boot:spring-boot-starter-web")
@@ -29,6 +27,8 @@ dependencies {
 //    implementation("org.springframework.boot:spring-boot-starter-actuator")
 
     implementation(("jakarta.persistence:jakarta.persistence-api:3.1.0"))
+
+    implementation("org.springframework.boot:spring-boot-starter-security")
 
 //    implementation("org.springframework.boot:spring-boot-starter-data-jpa:3.2.5")
 //
@@ -59,40 +59,11 @@ dependencies {
 //    implementation(jjwt.jackson)
 }
 
-//dependencyManagement {
-//    imports {
-//        mavenBom("org.springframework.cloud:spring-cloud-dependencies:2024.0.0")
-//    }
-//}
+// Esto evita que Gradle intente generar un JAR ejecutable
+tasks.getByName<org.springframework.boot.gradle.tasks.bundling.BootJar>("bootJar") {
+    enabled = false
+}
 
-//tasks.named<org.springframework.boot.gradle.tasks.bundling.BootJar>("bootJar") {
-//    enabled = false
-//}
-//
-//tasks.named<Jar>("jar") {
-//    enabled = true
-//}
-
-//dependencies {
-//    implementation("org.springframework.boot:spring-boot-starter")
-//    testImplementation("org.springframework.boot:spring-boot-starter-test")
-//    implementation("org.springframework.boot:spring-boot-starter-validation:3.2.5") // agrega versión aquí
-//    implementation("com.fasterxml.jackson.core:jackson-databind:2.15.2")
-//    implementation("com.google.guava:guava:32.1.3-jre")
-//    implementation("commons-io:commons-io:2.11.0")
-//
-//    implementation("io.jsonwebtoken:jjwt-api:0.12.6")
-//    runtimeOnly("io.jsonwebtoken:jjwt-impl:0.12.6")
-//    runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.12.6")
-//
-////    implementation(database.dataJpa)
-////    implementation(database.postgresql)
-//    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-//    implementation("org.postgresql:postgresql")
-//
-////    library("postgresql", "org.postgresql:postgresql:42.7.3")
-////
-////    library("dataJpa", "org.springframework.boot", "spring-boot-starter-data-jpa").versionRef("spring")
-//
-//
-//}
+tasks.getByName<Jar>("jar") {
+    enabled = true
+}
