@@ -14,7 +14,7 @@ public class PoliciesDto {
     private String targetResource;
     private String conditionExpr;
     private String effect;
-    private StatusEnum status;
+    private String status;
 
     public PoliciesDto() {}
 
@@ -24,6 +24,5 @@ public class PoliciesDto {
         this.targetResource = targetResource;
         this.conditionExpr = conditionExpr;
         this.effect = effect;
-//        this.status = status;
     }
 }

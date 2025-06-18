@@ -6,6 +6,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.UUID;
+
 @Getter
 @Setter
 @Entity
@@ -28,8 +30,9 @@ public class Policies {
     @Column(name = "effect")
     private String effect;
 
-    @Enumerated(EnumType.STRING)
-//    @Convert(converter = StatusEnumConverter.class)
-    @Column(name = "status", columnDefinition = "shared.status_enum")
-    private StatusEnum status;
+    @Column(name = "status", nullable = false)
+    private String status;
+
+    @Column(name = "guid", nullable = false, updatable = false)
+    private UUID guid;
 }

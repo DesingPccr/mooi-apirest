@@ -4,6 +4,7 @@ import com.mooi.service.catalog.dto.auth.PoliciesDto;
 import com.mooi.service.catalog.mapper.auth.PoliciesMapper;
 import com.mooi.service.catalog.model.auth.Policies;
 import com.mooi.service.catalog.repository.auth.PoliciesRepository;
+import com.mooi.shared.constants.StatusConstants;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 
@@ -30,18 +31,17 @@ public class PoliciesService {
     }
 
     public PoliciesDto update(Long id, PoliciesDto dto) {
-        Policies roles = policiesRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Policies not found"));
-        policiesMapper.updateEntityFromDto(dto, roles);
-        Policies updated = policiesRepository.save(roles);
+        Policies policies = policiesRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Policies not found"));
+        policiesMapper.updateEntityFromDto(dto, policies);
+        Policies updated = policiesRepository.save(policies);
         return policiesMapper.toPrivateDto(updated);
     }
 
     public void delete(Long id) {
-        if (!policiesRepository.existsById(id)) {
-            throw new EntityNotFoundException("Policies not found");
-        }
-        Policies roles = policiesRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Policies not found"));
-        policiesMapper.deleteEntity(policiesMapper.toPrivateDto(roles));
-        policiesRepository.save(roles);
+        Policies policies = policiesRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Policies not found"));
+        policies.setStatus(StatusConstants.DELETED); // Assuming you have a status field to mark as deleted
+        policiesRepository.save(policies);
     }
 }

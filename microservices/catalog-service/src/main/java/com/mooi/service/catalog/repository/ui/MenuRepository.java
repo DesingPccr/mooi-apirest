@@ -7,9 +7,14 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.UUID;
 
 @Repository
 public interface MenuRepository extends JpaRepository<Menu, Long> {
-    @Query("SELECT MenuDto(m.id, m.name, m.description, m.link, m.icon, m.parentId, m.menuOrder, m.status) FROM Menu m")
+    @Query("SELECT MenuDto(m.id, m.name, m.description, m.link, m.icon, m.parentId, m.menuOrder, m.status, m.guid, m.permissions) FROM Menu m")
     List<MenuDto> findAllPrivate();
+
+    Menu findByGuid(UUID guid);
+
+
 }

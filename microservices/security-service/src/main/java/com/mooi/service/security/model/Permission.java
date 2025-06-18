@@ -22,12 +22,6 @@ public class Permission {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false)
-    private String resource;
-
-    @Column(nullable = false)
-    private String action;
-
     // Relación con roles (auth.role_permissions)
     @ManyToMany(mappedBy = "permissions", fetch = FetchType.LAZY)
     private Set<Role> roles = new HashSet<>();

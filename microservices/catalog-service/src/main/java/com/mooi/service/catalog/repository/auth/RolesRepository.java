@@ -2,6 +2,7 @@ package com.mooi.service.catalog.repository.auth;
 
 import com.mooi.service.catalog.dto.auth.RoleDto;
 import com.mooi.service.catalog.model.auth.Role;
+import com.mooi.service.catalog.model.ui.Menu;
 import com.mooi.shared.enums.StatusEnum;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -12,10 +13,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public interface RolesRepository extends JpaRepository<Role, Long> {
-    @Query("SELECT RolesDto(r.id, r.name, r.description, r.createdAt, r.status) FROM Role r")
+
+    @Query("SELECT RolesDto(r.id, r.name, r.description, r.createdAt, r.status, r.guid, r.permissions) FROM Role r")
     List<RoleDto> findAllPrivate();
 
     @Query(
@@ -26,6 +29,10 @@ public interface RolesRepository extends JpaRepository<Role, Long> {
 
     @Query("SELECT r FROM Role r WHERE r.name = :name")
     Optional<Role> findByName(String name);
+
+    Role findByGuid(UUID guid);
+
+
 
     /**
      * Método para eliminar lógicamente un rol.

@@ -30,10 +30,12 @@ public class MenuItemResponse {
     private String label;
     private String icon;
     private List<String> routerLink;
+    private List<String> permissions;
 
-    public MenuItemResponse(String label, String icon, String link) {
+    public MenuItemResponse(String label, String icon, String link, List<String> permissions) {
         this.label = label;
         this.icon = icon;
         this.routerLink = List.of(link);
+        this.permissions = permissions;
     }
 }

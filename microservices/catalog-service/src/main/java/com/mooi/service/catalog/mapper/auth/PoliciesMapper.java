@@ -2,7 +2,7 @@ package com.mooi.service.catalog.mapper.auth;
 
 import com.mooi.service.catalog.dto.auth.PoliciesDto;
 import com.mooi.service.catalog.model.auth.Policies;
-import com.mooi.shared.enums.StatusEnum;
+import com.mooi.shared.constants.StatusConstants;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -31,6 +31,7 @@ public class PoliciesMapper {
         policies.setTargetResource(dto.getTargetResource());
         policies.setConditionExpr(dto.getConditionExpr());
         policies.setEffect(dto.getEffect());
+        policies.setStatus(dto.getStatus() != null ? dto.getStatus() : StatusConstants.ACTIVE);
         return policies;
     }
 
@@ -39,10 +40,10 @@ public class PoliciesMapper {
         if (dto.getTargetResource() != null) entity.setTargetResource(dto.getTargetResource());
         if (dto.getConditionExpr() != null) entity.setConditionExpr(dto.getConditionExpr());
         if (dto.getEffect() != null) entity.setEffect(dto.getEffect());
-//        if(dto.getStatus() != null) entity.setStatus(dto.getStatus());
+        if(dto.getStatus() != null) entity.setStatus(dto.getStatus());
     }
 
     public void deleteEntity(PoliciesDto dto) {
-        dto.setStatus(StatusEnum.DELETED);
+        dto.setStatus(StatusConstants.DELETED);
     }
 }

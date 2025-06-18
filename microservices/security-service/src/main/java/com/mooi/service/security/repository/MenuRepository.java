@@ -17,7 +17,7 @@ public interface MenuRepository extends JpaRepository<Menu, UUID> {
         join r.userRoles ur
         join ur.user u
         where u.id = :userId
-        and u.status = 'ACTIVE'
+        and m.status = 'ACTIVE'
         order by m.order asc
     """)
     List<Menu> findAllByUserId(@Param("userId") UUID userId);

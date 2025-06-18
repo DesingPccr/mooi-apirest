@@ -1,5 +1,6 @@
 package com.mooi.service.catalog.controller;
 
+import com.mooi.service.catalog.dto.auth.AssignPermissionsDto;
 import com.mooi.service.catalog.dto.ui.MenuDto;
 import com.mooi.service.catalog.service.ui.MenuService;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -41,4 +42,12 @@ public class MenuController {
     public void delete(@PathVariable Long id) {
         menuService.delete(id);
     }
+
+    @PostMapping("/private/{id}/permissions")
+    public void assignPermissions(@RequestBody AssignPermissionsDto dto) { menuService.assignPermissions(dto.getTableId(), dto.getPermissionIds()); }
+
+    @DeleteMapping("/private/{menuId}/permissions/{permissionId}")
+    @PreAuthorize("hasRole('developer')")
+    public void removePermission(@PathVariable Long menuId,
+                                 @PathVariable Long permissionId) { menuService.removePermission(menuId, permissionId); }
 }

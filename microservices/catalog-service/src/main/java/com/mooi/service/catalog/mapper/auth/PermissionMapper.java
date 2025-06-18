@@ -1,10 +1,8 @@
 package com.mooi.service.catalog.mapper.auth;
 
 import com.mooi.service.catalog.dto.auth.PermissionDto;
-import com.mooi.service.catalog.dto.auth.RoleDto;
 import com.mooi.service.catalog.model.auth.Permission;
-import com.mooi.service.catalog.model.auth.Role;
-import com.mooi.shared.enums.StatusEnum;
+import com.mooi.shared.constants.StatusConstants;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -16,9 +14,12 @@ public class PermissionMapper {
         PermissionDto dto = new PermissionDto();
         dto.setId(permission.getId());
         dto.setName(permission.getName());
-        dto.setResource(permission.getResource());
-        dto.setAction(permission.getAction());
+//        dto.setMenuId(permission.getMenu().getId());
+//        dto.setMenuName(permission.getMenu().getName());
+//        dto.setResource(permission.getResource());
+//        dto.setAction(permission.getAction());
         dto.setStatus(permission.getStatus());
+        dto.setGuid(permission.getGuid());
         return dto;
     }
 
@@ -29,19 +30,20 @@ public class PermissionMapper {
     public Permission toEntity(PermissionDto dto) {
         Permission entity = new Permission();
         entity.setName(dto.getName());
-        entity.setResource(dto.getResource());
-        entity.setAction(dto.getAction());
+//        entity.setResource(dto.getResource());
+//        entity.setAction(dto.getAction());
+        entity.setStatus(dto.getStatus() != null ? dto.getStatus() : StatusConstants.ACTIVE);
         return entity;
     }
 
     public void updateEntityFromDto(PermissionDto dto, Permission entity) {
         if (dto.getName() != null) entity.setName(dto.getName());
-        if (dto.getResource() != null) entity.setResource(dto.getResource());
-        if (dto.getAction() != null) entity.setAction(dto.getAction());
-//        if(dto.getStatus() != null) entity.setStatus(dto.getStatus());
+//        if (dto.getResource() != null) entity.setResource(dto.getResource());
+//        if (dto.getAction() != null) entity.setAction(dto.getAction());
+        if(dto.getStatus() != null) entity.setStatus(dto.getStatus());
     }
 
     public void deleteEntity(PermissionDto dto) {
-        dto.setStatus(StatusEnum.DELETED);
+        dto.setStatus(StatusConstants.DELETED);
     }
 }

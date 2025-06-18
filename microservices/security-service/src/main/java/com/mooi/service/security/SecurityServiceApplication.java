@@ -23,6 +23,7 @@ public class SecurityServiceApplication {
         registrationBean.addUrlPatterns("/auth/password/**");
         registrationBean.addUrlPatterns("/auth/me");
         registrationBean.addUrlPatterns("/access/sidebar");
+        registrationBean.addUrlPatterns("/access/permissions");
         return registrationBean;
     }
 //    @Bean

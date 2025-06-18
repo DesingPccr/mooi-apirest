@@ -19,6 +19,4 @@ public class SecurityConfig {
                 .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
                 .build();
     }
-
-
 }

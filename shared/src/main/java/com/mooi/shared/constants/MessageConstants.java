@@ -18,5 +18,9 @@ public class MessageConstants {
     public static final String PASSWORD_REQUIRED = "Campo password es obligatorio";
     public static final String LOGOUT_SUCCESS = "Sesión cerrada";
     public static final String USER_NOT_AUTHENTICATED = "Usuario no autenticado";
+    public static final String MENU_REGISTERED_SUCCESS = "Menú registrado correctamente";
+    public static final String MENU_REGISTER_ERROR = "Error al registrar el menú: ";
+    public static final String MENU_DELETE_SUCCESS = "Menú eliminado correctamente";
+    public static final String MENU_DELETE_ERROR = "Error al eliminar el menú: ";
 
 }

@@ -13,7 +13,9 @@ package com.mooi.service.security.service;
 //import java.util.stream.Collectors;
 
 import com.mooi.service.security.model.Menu;
+import com.mooi.service.security.model.Permission;
 import com.mooi.service.security.repository.MenuRepository;
+import com.mooi.service.security.repository.PermissionRepository;
 import org.slf4j.Logger;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,15 +30,25 @@ public class AccessService {
 
     private final MenuRepository menuRepository;
 
-    public AccessService(MenuRepository menuRepository) {
+    public final PermissionRepository permissionRepository;
+
+    public AccessService(MenuRepository menuRepository, PermissionRepository permissionRepository) {
         this.menuRepository = menuRepository;
+        this.permissionRepository = permissionRepository;
     }
 
     public List<Menu>  getMenuByUserId(UUID userId) {
         logger.info("Fetching menus for user with ID: {}", userId);
         List<Menu> menus = menuRepository.findAllByUserId(userId);
         logger.info("Found {} menus for user with ID: {}", menus.size(), userId);
+        logger.info("menus: {}", menus);
         return menus;
+    }
+
+    public List<String> getPermissionsForUser(Long roleId) {
+//        Users user = userRepository.findByUsername(username).orElseThrow();
+
+        return permissionRepository.findAllByRoleId(roleId).stream().map(Permission::getName).toList();
     }
 //
 //    public List<MenuModuleDto> getMenuAccess(Long roleId) {

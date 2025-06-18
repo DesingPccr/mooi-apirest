@@ -1,10 +1,16 @@
 package com.mooi.service.catalog.model.auth;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.mooi.service.catalog.model.ui.Menu;
 import com.mooi.shared.enums.StatusEnum;
 //import com.mooi.shared.enums.StatusEnumConverter;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -19,14 +25,14 @@ public class Permission {
     @Column(name = "name")
     private String name;
 
-    @Column(name = "resource")
-    private String resource;
+    @Column(name = "status", nullable = false)
+    private String status;
 
-    @Column(name = "action")
-    private String action;
+    @Column(name = "guid", nullable = false, updatable = false, insertable = false)
+    private UUID guid;
 
-    @Enumerated(EnumType.STRING)
-//    @Convert(converter = StatusEnumConverter.class)
-    @Column(name = "status", columnDefinition = "shared.status_enum")
-    private StatusEnum status;
+    @ManyToMany(mappedBy = "permissions")
+    @JsonIgnore // <--- importante
+    private Set<Menu> menus = new HashSet<>();
+
 }

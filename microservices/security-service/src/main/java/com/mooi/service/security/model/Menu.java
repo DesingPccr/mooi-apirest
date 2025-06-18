@@ -32,6 +32,8 @@ public class Menu {
     @Column(name = "menu_order")
     private Long order;
 
+
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "menu_permission",
@@ -40,6 +42,9 @@ public class Menu {
             inverseJoinColumns = @JoinColumn(name = "permission_id")
     )
     private Set<Permission> permissions = new HashSet<>();
+
+    @Column(name = "status", nullable = false)
+    private String status;
 }
 //@Entity
 //@Table(name = "menus", schema = "ui")
