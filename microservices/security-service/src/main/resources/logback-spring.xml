@@ -1,0 +1,42 @@
+<!--<configuration scan="true">-->
+
+<!--    <springProperty name="SEQ_HOST" source="logging.seq.host" defaultValue="host.docker.internal" />-->
+<!--    <springProperty name="SEQ_PORT" source="logging.seq.port" defaultValue="5341" />-->
+
+<!--    <property name="LOG_LEVEL_PATTERN" value="%5p"/>-->
+<!--    <property name="LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"/>-->
+
+<!--    <appender name="SEQ" class="net.logstash.logback.appender.LogstashTcpSocketAppender">-->
+<!--        <destination>${SEQ_HOST}:${SEQ_PORT}</destination>-->
+<!--        <encoder class="net.logstash.logback.encoder.LogstashEncoder" />-->
+<!--    </appender>-->
+
+<!--    <root level="INFO">-->
+<!--        <appender-ref ref="SEQ"/>-->
+<!--    </root>-->
+
+<!--</configuration>-->
+
+
+
+        <configuration scan="true">
+
+    <springProperty name="SEQ_HOST" source="logging.seq.host" defaultValue="http://host.docker.internal:5341" />
+    <springProperty name="SEQ_ENDPOINT" source="logging.seq.api-endpoint" defaultValue="/api/events/raw" />
+
+    <property name="LOG_LEVEL_PATTERN" value="%5p"/>
+    <property name="LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"/>
+
+    <appender name="SEQ" class="net.logstash.logback.appender.LogstashTcpSocketAppender">
+        <!-- Dirección del host donde corre Seq -->
+        <destination>host.docker.internal:5341</destination> <!-- Cambia "localhost" si Seq está en otro host -->
+
+        <!-- Encoder en formato JSON compatible con Seq -->
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder"/>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="SEQ" />
+    </root>
+
+</configuration>

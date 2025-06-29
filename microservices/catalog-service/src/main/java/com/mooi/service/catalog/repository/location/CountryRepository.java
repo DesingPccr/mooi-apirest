@@ -8,11 +8,14 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public interface CountryRepository extends JpaRepository<Country, Long> {
     @Query("SELECT CountryDto(r.id, r.name, r.localeName, r.abbreviation, r.currency, r.currencySymbol, r.phoneCode, r.nationality, r.launchStatus, r.status) FROM Country r")
     List<CountryDto> findAllPrivate();
+
+    Country findByGuid(UUID guid);
 
     @Query(
             value = "SELECT * FROM location.countries r WHERE r.status = CAST(:status AS shared.status_enum)",

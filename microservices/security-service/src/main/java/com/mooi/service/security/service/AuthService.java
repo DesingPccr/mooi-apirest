@@ -1,17 +1,16 @@
 package com.mooi.service.security.service;
 
 import com.mooi.service.security.dto.AuthRequest;
-import com.mooi.service.security.dto.RolesDto;
+import com.mooi.service.security.dto.RoleDto;
 import com.mooi.service.security.dto.SignupRequest;
-import com.mooi.service.security.dto.response.UserResponse;
-import com.mooi.service.security.model.Profile;
-import com.mooi.service.security.model.Role;
-import com.mooi.service.security.model.User;
+import com.mooi.service.security.model.*;
 import com.mooi.service.security.repository.ProfileRepository;
 import com.mooi.service.security.repository.UserRepository;
 import com.mooi.service.security.security.jwt.JwtService;
 import com.mooi.service.security.util.clients.CatalogServiceClient;
 import com.mooi.shared.constants.MessageConstants;
+import com.mooi.shared.constants.RolesConstants;
+import com.mooi.shared.constants.StatusConstants;
 import com.mooi.shared.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -50,7 +49,6 @@ public class AuthService {
             throw new BusinessException(MessageConstants.INVALID_CREDENTIALS);
         }
 
-//        return jwtService.generateToken(user);
         Map<String, String> response = new HashMap<>();
         response.put("accessToken", jwtService.generateToken(user));
         response.put("refreshToken", jwtService.generateRefreshToken(user.getEmail()));
@@ -58,55 +56,84 @@ public class AuthService {
         return response;
     }
 
-    public String register(SignupRequest request) {
+    @Transactional
+    public void register(SignupRequest request) {
         String email = request.getEmail().toLowerCase();
         validateEmail(email);
 
-        RolesDto roleDto = catalogServiceClient.getRoleByName(request.getRole());
+        RoleDto roleDto = catalogServiceClient.getRoleByName(RolesConstants.ROLE_BUSINESS_OWNER);
         if (roleDto == null) {
             throw new BusinessException(MessageConstants.ROLE_NOT_FOUND);
         }
-//        Role role = getRole(roleDto);
 
-        Optional<User> existingUser = userRepo.findByEmailAndIdentity(request.getEmail(), request.getIdentityDocument());
-
+        Optional<User> existingUser = userRepo.findByEmailAndIdentity(email, request.getIdentityDocument());
         if (existingUser.isPresent()) {
             User user = existingUser.get();
             if (user.getEmail().equalsIgnoreCase(email)) {
-                logger.error(MessageConstants.EMAIL_ALREADY_REGISTERED);
                 throw new BusinessException(MessageConstants.EMAIL_ALREADY_REGISTERED);
             }
             if (user.getProfile().getIdentityDocument().equals(request.getIdentityDocument())) {
-                logger.error(MessageConstants.USER_ALREADY_REGISTERED);
                 throw new BusinessException(MessageConstants.USER_ALREADY_REGISTERED);
             }
         }
 
-        Optional<Profile> optionalProfile = profileRepo.findByIdentityDocument(request.getIdentityDocument());
-        Profile profile = optionalProfile.orElseGet(() -> profileRepo.save(getProfile(request)));
+        // Primero crear y guardar el profile
+        Profile profile = getProfile(request); // crea el profile desde el request
+        profileRepo.save(profile);
 
-        User user = buildUser(request, profile);
-        userRepo.save(user);
+        // Crear el usuario y asociar el profile
+        User user = buildUser(request, profile); // asegura que user.setProfile(profile) está hecho
+        userRepo.save(user); // se guarda antes de crear UserRole, así tiene su ID
 
-        return jwtService.generateToken(user);
+        // Obtener entidad Role desde BD
+        logger.info("roleId: ", roleDto.getId());
+        Role role = new Role();
+        role.setId(roleDto.getId());
+//        Role role = catalogServiceClient.findById(roleDto.getId())
+//                .orElseThrow(() -> new BusinessException("Rol no encontrado en BD"));
+
+        // Crear el ID compuesto
+        UserRoleId userRoleId = new UserRoleId(user.getId(), role.getId());
+
+        // Crear la relación UserRole
+        UserRole userRole = new UserRole();
+        userRole.setId(userRoleId);
+        userRole.setUser(user);
+        userRole.setRole(role);
+        userRole.setDefault(true);
+
+        // Asociar
+        user.getUserRoles().add(userRole);
+
+        // Guardar el usuario actualizado con roles
+        userRepo.save(user); // o userRoleRepo.save(userRole) si manejas separado
     }
 
-    private User buildUser(SignupRequest request, Profile profile) {
-        User user = new User();
-        user.setUsername(request.getUsername());
-        user.setEmail(request.getEmail());
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setProfile(profile);
-//        user.setRoles(Set.of(role)); // Assuming a user can have multiple roles, but here we set just one
-        return user;
-    }
-
-    private static Role getRole(RolesDto dto) {
+    private Role RoleDtoToEntity(RoleDto dto) {
         Role role = new Role();
         role.setId(dto.getId());
         role.setName(dto.getName());
         role.setDescription(dto.getDescription());
+        role.setStatus(dto.getStatus() != null ? dto.getStatus() : StatusConstants.ACTIVE);
         return role;
+    }
+
+    private User buildUser(SignupRequest request, Profile profile) {
+        User user = new User();
+        user.setUsername(getUserName());
+        user.setEmail(request.getEmail());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setProfile(profile);
+
+        Map<String, Object> jsonData = Map.of(
+                "country", profile.getCountry(),
+                "countryCode", profile.getCountryCode(),
+                "region", profile.getRegion(),
+                "city", profile.getCity()
+        );
+
+        user.setAttributes(jsonData);
+        return user;
     }
 
     private static Profile getProfile(SignupRequest request) {
@@ -117,7 +144,11 @@ public class AuthService {
         profile.setIdentityDocument(request.getIdentityDocument());
         profile.setIdentityDocumentImage(request.getIdentityDocumentImage());
         profile.setPhone(request.getPhone());
-        profile.setCountryName(request.getCountry());
+        profile.setCountry(request.getCountry());
+        profile.setCountryCode(request.getCountryCode());
+        profile.setDialCode(request.getDialCode());
+        profile.setRegion(request.getRegion());
+        profile.setCity(request.getCity());
         return profile;
     }
 
@@ -135,6 +166,12 @@ public class AuthService {
         if (!isDomainValid(domain)) {
             throw new BusinessException(MessageConstants.EMAIL_DOMAIN_NOT_VALID);
         }
+    }
+
+    private static String getUserName() {
+        Random random = new Random();
+        int number = random.nextInt(100000);
+        return "user-" + String.format("%05d", number);
     }
 
     private static boolean isDomainValid(String domain) {

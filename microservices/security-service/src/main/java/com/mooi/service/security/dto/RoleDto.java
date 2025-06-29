@@ -5,9 +5,10 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class RolesDto {
+public class RoleDto {
     private Long id;
     private String name;
     private String description;
+    private String status;
     private boolean isDefault;
 }

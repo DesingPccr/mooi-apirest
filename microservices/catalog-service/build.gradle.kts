@@ -14,6 +14,7 @@ java {
 
 repositories {
     mavenCentral()
+//    maven("https://datalust.jfrog.io/artifactory/seq-releases")
 }
 
 dependencies {
@@ -32,6 +33,7 @@ dependencies {
     runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.11.5")
     // SEQ
     implementation("net.logstash.logback:logstash-logback-encoder:7.4")
+
     // SWAGGER
 //    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.2.0")
 }

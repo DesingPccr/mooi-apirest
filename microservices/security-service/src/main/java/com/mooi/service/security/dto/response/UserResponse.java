@@ -1,7 +1,7 @@
 package com.mooi.service.security.dto.response;
 
 import com.mooi.service.security.dto.ProfileDto;
-import com.mooi.service.security.dto.RolesDto;
+import com.mooi.service.security.dto.RoleDto;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -17,9 +17,9 @@ public class UserResponse {
     private String userStatus;
     private String createdAt;
     private ProfileDto profile;
-    private List<RolesDto> roles;
+    private List<RoleDto> roles;
 
-    public UserResponse(String id, String username, String email, String defaultRole, String userStatus, String createdAt, ProfileDto profile, List<RolesDto> roles) {
+    public UserResponse(String id, String username, String email, String defaultRole, String userStatus, String createdAt, ProfileDto profile, List<RoleDto> roles) {
         this.id = id;
         this.username = username;
         this.email = email;

@@ -1,10 +1,10 @@
 package com.mooi.service.catalog.model.catalog;
 
-import com.mooi.shared.enums.StatusEnum;
-//import com.mooi.shared.enums.StatusEnumConverter;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -25,8 +25,9 @@ public class MaestroDetalle {
     @Column(name = "description")
     private String description;
 
-    @Enumerated(EnumType.STRING)
-//    @Convert(converter = StatusEnumConverter.class)
-    @Column(name = "status", columnDefinition = "shared.status_enum")
-    private StatusEnum status;
+    @Column(name = "status", nullable = false)
+    private String status;
+
+    @Column(name = "guid", nullable = false, updatable = false, insertable = false)
+    private UUID guid;
 }

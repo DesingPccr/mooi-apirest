@@ -7,7 +7,6 @@ import com.mooi.service.catalog.model.auth.Permission;
 import com.mooi.service.catalog.model.auth.Role;
 import com.mooi.service.catalog.model.ui.Menu;
 import com.mooi.shared.constants.StatusConstants;
-import com.mooi.shared.enums.StatusEnum;
 import org.springframework.stereotype.Component;
 
 import java.util.HashSet;

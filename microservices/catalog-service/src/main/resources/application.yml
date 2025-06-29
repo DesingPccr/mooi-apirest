@@ -39,15 +39,24 @@ spring:
 
 logging:
   level:
-    org:
-      springframework=DEBUG:
+    root: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  seq:
+    host: http://localhost:5341
+    api-endpoint: /api/events/raw
+
+#logging:
+#  level:
+#    org:
+#      springframework=DEBUG:
 
 ## OPEN-API
-springdoc:
-  swagger-ui:
-    disable-swagger-default-url: true
-    urls[0]:
-      name: 'name'
-      url: '/v3/api-docs'
-    version:
-
+#springdoc:
+#  swagger-ui:
+#    disable-swagger-default-url: true
+#    urls[0]:
+#      name: 'name'
+#      url: '/v3/api-docs'
+#    version:
+#

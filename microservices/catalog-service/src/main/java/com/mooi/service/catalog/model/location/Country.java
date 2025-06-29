@@ -6,6 +6,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.UUID;
+
 @Getter
 @Setter
 @Entity
@@ -38,10 +40,11 @@ public class Country {
     private String nationality;
 
     @Column(name = "launch_status")
-    private String launchStatus;
+    private Boolean launchStatus;
 
-    @Enumerated(EnumType.STRING)
-//    @Convert(converter = StatusEnumConverter.class)
-    @Column(name = "status", columnDefinition = "shared.status_enum")
-    private StatusEnum status;
+    @Column(name = "status", nullable = false)
+    private String status;
+
+    @Column(name = "guid", nullable = false, updatable = false, insertable = false)
+    private UUID guid;
 }

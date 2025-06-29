@@ -19,7 +19,6 @@ public class MenuDto {
     private String description;
     private String link;
     private String icon;
-    private String resource;
     private Long parentId;
     private Integer menuOrder;
     private String status;

@@ -1,7 +1,8 @@
 plugins {
     id("org.springframework.boot") version "3.4.2"
     id("io.spring.dependency-management") version "1.1.7"
-    java
+    id("java")
+//    java
 }
 
 group = "com.mooi.service"
@@ -25,6 +26,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("com.vladmihalcea:hibernate-types-60:2.21.1")
     runtimeOnly("org.postgresql:postgresql")
     // Feign sin versión explícita
     implementation("org.springframework.cloud:spring-cloud-starter-openfeign")

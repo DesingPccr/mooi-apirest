@@ -1,4 +1,57 @@
+version: '3.8'
+
 services:
+
+  postgres:
+    image: postgres:15
+    restart: always
+    ports:
+      - "5432:5432"
+    env_file:
+      - .env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - backend
+
+  seq:
+    image: datalust/seq
+    ports:
+      - "5341:80"
+    environment:
+      - ACCEPT_EULA=Y
+    volumes:
+      - seq_data:/data
+    networks:
+      - backend
+
+  catalog-service:
+    build:
+      context: ./microservices/catalog-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      - postgres
+      - seq
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+    networks:
+      - app-network
+      - backend
+
+  security-service:
+    build:
+      context: ./microservices/security-service
+    ports:
+      - "8083:8083"
+    depends_on:
+      - postgres
+      - seq
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+    networks:
+      - app-network
+      - backend
 
   api-gateway-web:
     build:
@@ -30,70 +83,12 @@ services:
     networks:
       - app-network
 
-  catalog-service:
-    build:
-      context: ./microservices/catalog-service
-    ports:
-      - "8082:8082"
-    environment:
-      - SPRING_PROFILES_ACTIVE=dev
-    networks:
-      - app-network
-
-  security-service:
-    build:
-      context: ./microservices/security-service
-    ports:
-      - "8083:8083"
-    environment:
-      - SPRING_PROFILES_ACTIVE=dev
-    networks:
-      - app-network
-
 volumes:
-  mooi-db-data:
-
-#  postgres:
-#    image: postgres:15
-#    restart: always
-#    ports:
-#      - "5432:5432"
-#    env_file:
-#      - ../.env
-#    volumes:
-#      - postgres_data:/var/lib/postgresql/data
-#    networks:
-#      - backend
-#
-#  fileserver:
-#    image: minio/minio
-#    ports:
-#      - "9000:9000"
-#    environment:
-#      MINIO_ROOT_USER: minioadmin
-#      MINIO_ROOT_PASSWORD: minioadmin
-#    volumes:
-#      - minio_data:/data
-#    command: server /data
-#    networks:
-#      - backend
-#
-#  seq:
-#    image: datalust/seq
-#    ports:
-#      - "5341:80"
-#    environment:
-#      - ACCEPT_EULA=Y
-#    volumes:
-#      - seq_data:/data
-#    networks:
-#      - backend
-#
-#volumes:
-#  postgres_data:
-#  minio_data:
-#  seq_data:
+  postgres_data:
+  seq_data:
 
 networks:
   app-network:
+    driver: bridge
+  backend:
     driver: bridge

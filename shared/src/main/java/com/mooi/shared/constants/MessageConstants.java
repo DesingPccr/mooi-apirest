@@ -22,5 +22,19 @@ public class MessageConstants {
     public static final String MENU_REGISTER_ERROR = "Error al registrar el menú: ";
     public static final String MENU_DELETE_SUCCESS = "Menú eliminado correctamente";
     public static final String MENU_DELETE_ERROR = "Error al eliminar el menú: ";
+    public static final String COUNTRY_EDIT_SUCCESS = "País editado correctamente";
+    public static final String COUNTRY_EDIT_ERROR = "Error al editar el país: ";
+    public static final String MAESTRO_REGISTERED_SUCCESS = "Maestro registrado correctamente";
+    public static final String MAESTRO_REGISTER_ERROR = "Error al registrar el maestro: ";
+    public static final String MAESTRO_EDIT_SUCCESS = "Maestro editado correctamente";
+    public static final String MAESTRO_EDIT_ERROR = "Error al editar el maestro: ";
+    public static final String MAESTRO_DETAIL_REGISTERED_SUCCESS = "Detalle de maestro registrado correctamente";
+    public static final String MAESTRO_DETAIL_REGISTER_ERROR = "Error al registrar el detalle de maestro: ";
+    public static final String MAESTRO_DETAIL_EDIT_SUCCESS = "Detalle de maestro editado correctamente";
+    public static final String MAESTRO_DETAIL_EDIT_ERROR = "Error al editar el detalle de maestro: ";
+    public static final String PREFERENCIA_REGISTERED_SUCCESS = "Preferencia registrada correctamente";
+    public static final String PREFERENCIA_REGISTER_ERROR = "Error al registrar la preferencia";
+    public static final String PREFERENCIA_EDIT_SUCCESS = "Preferencia editada correctamente";
+    public static final String PREFERENCIA_EDIT_ERROR = "Error al editar la preferencia";
 
 }

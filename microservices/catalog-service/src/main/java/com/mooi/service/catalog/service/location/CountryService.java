@@ -1,6 +1,7 @@
 package com.mooi.service.catalog.service.location;
 
 import com.mooi.service.catalog.dto.location.CountryDto;
+import com.mooi.service.catalog.dto.location.CountryRequest;
 import com.mooi.service.catalog.mapper.location.CountryMapper;
 import com.mooi.service.catalog.model.location.Country;
 import com.mooi.service.catalog.repository.location.CountryRepository;
@@ -9,6 +10,7 @@ import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class CountryService {
@@ -41,19 +43,22 @@ public class CountryService {
         return countryMapper.toPrivateDto(saved);
     }
 
-    public CountryDto update(Long id, CountryDto dto) {
-        Country country = countryRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Country not found"));
-        countryMapper.updateEntityFromDto(dto, country);
+    public void update(UUID guid, CountryRequest request) {
+        Country country = countryRepository.findByGuid(guid);
+        if (country == null) {
+            throw new EntityNotFoundException("Country not found with guid: " + guid);
+        }
+        countryMapper.updateEntityFromDto(request, country);
         Country updated = countryRepository.save(country);
-        return countryMapper.toPrivateDto(updated);
+        countryMapper.toPrivateDto(updated);
     }
 
-    public void delete(Long id) {
-        if (!countryRepository.existsById(id)) {
-            throw new EntityNotFoundException("Country not found");
-        }
-        Country country = countryRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Country not found"));
-        countryMapper.deleteEntity(countryMapper.toPrivateDto(country));
-        countryRepository.save(country);
-    }
+//    public void delete(Long id) {
+//        if (!countryRepository.existsById(id)) {
+//            throw new EntityNotFoundException("Country not found");
+//        }
+//        Country country = countryRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Country not found"));
+//        countryMapper.deleteEntity(countryMapper.toPrivateDto(country));
+//        countryRepository.save(country);
+//    }
 }

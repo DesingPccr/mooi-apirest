@@ -18,7 +18,6 @@ public class MenuMapper {
         dto.setDescription(menu.getDescription());
         dto.setLink(menu.getLink());
         dto.setIcon(menu.getIcon());
-        dto.setResource(menu.getResource());
         dto.setParentId(menu.getParentId());
         dto.setMenuOrder(menu.getMenuOrder());
         dto.setStatus(menu.getStatus());
@@ -33,7 +32,6 @@ public class MenuMapper {
 
     public Menu toEntity(MenuDto dto) {
         Menu menu = new Menu();
-        menu.setResource(dto.getResource());
         menu.setName(dto.getName());
         menu.setDescription(dto.getDescription());
         menu.setLink(dto.getLink());

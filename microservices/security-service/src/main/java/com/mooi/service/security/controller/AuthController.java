@@ -2,7 +2,7 @@ package com.mooi.service.security.controller;
 
 import com.mooi.service.security.dto.AuthRequest;
 import com.mooi.service.security.dto.ProfileDto;
-import com.mooi.service.security.dto.RolesDto;
+import com.mooi.service.security.dto.RoleDto;
 import com.mooi.service.security.dto.SignupRequest;
 import com.mooi.service.security.dto.response.UserResponse;
 import com.mooi.service.security.model.Role;
@@ -15,6 +15,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import net.logstash.logback.marker.Markers;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -44,11 +45,11 @@ public class AuthController {
                                                         HttpServletRequest servletRequest
                                                         ) {
         try {
-            String token = authService.register(request);
+            authService.register(request);
             return ResponseEntity.ok(new ApiResponse<>(
                     true,
                     MessageConstants.USER_REGISTERED_SUCCESS,
-                    token,
+                    null,
                     servletRequest.getRequestURI(),
                     HttpStatus.OK.value()
             ));
@@ -63,6 +64,26 @@ public class AuthController {
             ));
         }
     }
+
+//    @RestController
+//    @RequestMapping("/api/test")
+//    public class TestController {
+//
+//        private static final Logger logger = LoggerFactory.getLogger(TestController.class);
+
+        @GetMapping("/test-error")
+        public ResponseEntity<?> throwError() {
+//            final Logger logger = LoggerFactory.getLogger(AuthController.class);
+            try {
+                throw new RuntimeException("Error de prueba para SEQ");
+            } catch (Exception ex) {
+                logger.error("Se capturó una excepción", ex);
+                logger.error(Markers.append("user_id", 1234), "Ocurrió un error inesperado", ex);
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error!");
+            }
+        }
+//    }
+
 
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<String>> login(@Valid @RequestBody AuthRequest request,
@@ -134,10 +155,10 @@ public class AuthController {
 //                .map(Role::getName)
 //                .toList();
 
-        List<RolesDto> roles = user.getUserRoles().stream()
+        List<RoleDto> roles = user.getUserRoles().stream()
                 .map(userRole -> {
                     Role role = userRole.getRole();
-                    RolesDto dto = new RolesDto();
+                    RoleDto dto = new RoleDto();
                     dto.setId(role.getId());
                     dto.setName(role.getName());
                     dto.setDescription(role.getDescription());

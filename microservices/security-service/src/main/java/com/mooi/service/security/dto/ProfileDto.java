@@ -5,7 +5,7 @@ import com.mooi.service.security.model.Profile;
 import java.util.UUID;
 
 public record ProfileDto(
-        UUID id,
+        Long id,
         String firstName,
         String lastName,
         String avatarUrl

@@ -1,6 +1,6 @@
 package com.mooi.service.security.security.jwt;
 
-import com.mooi.service.security.dto.RolesDto;
+import com.mooi.service.security.dto.RoleDto;
 import com.mooi.service.security.model.Permission;
 import com.mooi.service.security.model.Role;
 import com.mooi.service.security.model.User;
@@ -59,9 +59,9 @@ public String generateToken(User user) {
 //            .map(Role::getName)
 //            .toList();
 
-    List<RolesDto> roles = user.getUserRoles().stream().map(userRole -> {
+    List<RoleDto> roles = user.getUserRoles().stream().map(userRole -> {
         Role role = userRole.getRole();
-        RolesDto dto = new RolesDto();
+        RoleDto dto = new RoleDto();
         dto.setId(role.getId());
         dto.setName(role.getName());
         dto.setDefault(userRole.isDefault());
@@ -85,7 +85,7 @@ public String generateToken(User user) {
             .claim("email", user.getEmail())
             .claim("roles", roles)
             .claim("permissions", permissions)
-            .claim("country", user.getProfile().getCountryName())
+            .claim("country", user.getProfile().getCountry())
             .claim("profileId", user.getProfile().getId())
             .setIssuedAt(Date.from(issuedAt))
             .setExpiration(Date.from(expiresAt))

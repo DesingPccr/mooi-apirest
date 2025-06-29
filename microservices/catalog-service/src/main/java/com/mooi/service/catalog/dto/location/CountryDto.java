@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.UUID;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -17,8 +19,9 @@ public class CountryDto {
     private String currencySymbol;
     private String phoneCode;
     private String nationality;
-    private String launchStatus;
-    private StatusEnum status;
+    private Boolean launchStatus;
+    private String status;
+    private UUID guid; // Assuming guid is a String representation of UUID
 
   public CountryDto() {}
 

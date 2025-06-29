@@ -1,7 +1,9 @@
 package com.mooi.service.catalog.mapper.location;
 
 import com.mooi.service.catalog.dto.location.CountryDto;
+import com.mooi.service.catalog.dto.location.CountryRequest;
 import com.mooi.service.catalog.model.location.Country;
+import com.mooi.shared.constants.StatusConstants;
 import com.mooi.shared.enums.StatusEnum;
 import org.springframework.stereotype.Component;
 
@@ -40,6 +42,7 @@ public class CountryMapper {
         dto.setNationality(country.getNationality());
         dto.setLaunchStatus(country.getLaunchStatus());
         dto.setStatus(country.getStatus());
+        dto.setGuid(country.getGuid());
         return dto;
     }
 
@@ -59,18 +62,17 @@ public class CountryMapper {
         return country;
     }
 
-    public void updateEntityFromDto(CountryDto dto, Country entity) {
-        if (dto.getName() != null) entity.setName(dto.getName());
-        if (dto.getLocaleName() != null) entity.setLocaleName(dto.getLocaleName());
-        if (dto.getAbbreviation() != null) entity.setAbbreviation(dto.getAbbreviation());
-        if (dto.getCurrency() != null) entity.setCurrency(dto.getCurrency());
-        if (dto.getCurrencySymbol() != null) entity.setCurrencySymbol(dto.getCurrencySymbol());
-        if (dto.getPhoneCode() != null) entity.setPhoneCode(dto.getPhoneCode());
-        if (dto.getNationality() != null) entity.setNationality(dto.getNationality());
-        if( dto.getLaunchStatus() != null) entity.setLaunchStatus(dto.getLaunchStatus());
+    public void updateEntityFromDto(CountryRequest request, Country entity) {
+        if (request.getLocaleName() != null) entity.setLocaleName(request.getLocaleName());
+        if (request.getAbbreviation() != null) entity.setAbbreviation(request.getAbbreviation());
+        if (request.getCurrency() != null) entity.setCurrency(request.getCurrency());
+        if (request.getCurrencySymbol() != null) entity.setCurrencySymbol(request.getCurrencySymbol());
+        if (request.getPhoneCode() != null) entity.setPhoneCode(request.getPhoneCode());
+        if (request.getNationality() != null) entity.setNationality(request.getNationality());
+        if( request.getLaunchStatus() != null) entity.setLaunchStatus(request.getLaunchStatus());
     }
 
-    public void deleteEntity(CountryDto dto) {
-        dto.setStatus(StatusEnum.DELETED);
-    }
+//    public void deleteEntity(CountryDto dto) {
+//        dto.setStatus(StatusConstants.DELETED);
+//    }
 }

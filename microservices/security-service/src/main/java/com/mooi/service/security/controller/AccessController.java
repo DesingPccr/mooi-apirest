@@ -49,7 +49,7 @@ public class AccessController {
         }
 
         User user = userDetails.getUser();
-        List<Menu> menus = accessService.getMenuByUserId(user.getId());
+        List<Menu> menus = accessService.getMenuByUserGuid(user.getGuid());
 
         // Agrupar hijos por padre
         Map<Menu, List<Menu>> grouped = menus.stream()

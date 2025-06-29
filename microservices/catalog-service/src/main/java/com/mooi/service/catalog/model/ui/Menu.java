@@ -33,9 +33,6 @@ public class Menu {
     @Column(name = "icon")
     private String icon;
 
-    @Column(name = "resource")
-    private String resource;
-
     @Column(name = "parent_id")
     private Long parentId;
 

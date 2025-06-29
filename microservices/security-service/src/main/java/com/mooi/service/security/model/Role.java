@@ -8,6 +8,7 @@ import lombok.Setter;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -19,10 +20,12 @@ public class Role {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String name;
 
+    @Column(name = "description")
     private String description;
+
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
@@ -39,10 +42,11 @@ public class Role {
     @OneToMany(mappedBy = "role", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<UserRole> userRoles = new HashSet<>();
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false, columnDefinition = "shared.status_enum")
-//    @Convert(converter = StatusEnumConverter.class)
-    private StatusEnum status;
+    @Column(name = "status", nullable = false)
+    private String status;
+
+    @Column(name = "guid", nullable = false, updatable = false, insertable = false)
+    private UUID guid;
 }
 
 

@@ -37,10 +37,10 @@ public class AccessService {
         this.permissionRepository = permissionRepository;
     }
 
-    public List<Menu>  getMenuByUserId(UUID userId) {
-        logger.info("Fetching menus for user with ID: {}", userId);
-        List<Menu> menus = menuRepository.findAllByUserId(userId);
-        logger.info("Found {} menus for user with ID: {}", menus.size(), userId);
+    public List<Menu>  getMenuByUserGuid(UUID guidUser) {
+        logger.info("Fetching menus for user with ID: {}", guidUser);
+        List<Menu> menus = menuRepository.findAllByUserId(guidUser);
+        logger.info("Found {} menus for user with ID: {}", menus.size(), guidUser);
         logger.info("menus: {}", menus);
         return menus;
     }
