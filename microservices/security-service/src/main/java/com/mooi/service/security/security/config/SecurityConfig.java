@@ -33,7 +33,7 @@ public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticat
                             "/auth/register",
                             "/auth/login",
                             "/auth/logout",
-                            "auth/test-error",
+                            "/auth/test-error",
 //                            "/auth/me",
                             "/auth/token/refresh"
 //                            "/js/**",

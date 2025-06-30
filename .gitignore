@@ -30,6 +30,8 @@ gradle-wrapper.properties
 
 # Docker
 docker-compose.yml
+# Env
+.env
 
 # Eclipse
 .project

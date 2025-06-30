@@ -1,6 +1,9 @@
 package com.mooi.service.security;
 
 import com.mooi.service.security.security.filter.AuthFilter;
+import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration;
@@ -11,8 +14,16 @@ import org.springframework.context.annotation.Bean;
 @EnableFeignClients
 @SpringBootApplication(exclude = {UserDetailsServiceAutoConfiguration.class})
 public class SecurityServiceApplication {
+    private static final Logger logger = LoggerFactory.getLogger(SecurityServiceApplication.class);
+
+
     public static void main(String[] args) {
         SpringApplication.run(SecurityServiceApplication.class, args);
+    }
+
+    @PostConstruct
+    public void logOnStartup() {
+        logger.info("SecurityServiceApplication se ha iniciado correctamente y está reportando a SEQ.");
     }
 
     @Bean
@@ -26,30 +37,4 @@ public class SecurityServiceApplication {
         registrationBean.addUrlPatterns("/access/permissions");
         return registrationBean;
     }
-//    @Bean
-//    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-//        http
-//                .authorizeHttpRequests(auth -> auth
-//                        .requestMatchers(new AntPathRequestMatcher("/public/**")).permitAll()
-//                        .anyRequest().authenticated()
-//                )
-//                .formLogin(Customizer.withDefaults())
-//                .csrf(csrf -> csrf.disable());
-//        return http.build();
-//    }
-//
-//    @Bean
-//    public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
-//        UserDetails user = User.builder()
-//                .username("user")
-//                .password(passwordEncoder.encode("password"))
-//                .roles("USER")
-//                .build();
-//        return new InMemoryUserDetailsManager(user);
-//    }
-//
-//    @Bean
-//    public PasswordEncoder passwordEncoder() {
-//        return new BCryptPasswordEncoder();
-//    }
 }

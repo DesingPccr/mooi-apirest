@@ -39,8 +39,12 @@ dependencies {
     runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.11.5")
     // Crypt
     implementation("org.mindrot:jbcrypt:0.4")
-    // SEQ
+    // LOGGING PARA SEQ CON HTTP
     implementation("net.logstash.logback:logstash-logback-encoder:7.4")
+    implementation("ch.qos.logback:logback-classic")
+
+    // HTTP Client para el appender (usando Spring's WebClient que ya tienes)
+//    implementation("org.springframework.boot:spring-boot-starter-webflux")
 }
 
 dependencyManagement {

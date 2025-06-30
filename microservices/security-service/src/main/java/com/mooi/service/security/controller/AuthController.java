@@ -16,8 +16,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import net.logstash.logback.marker.Markers;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.slf4j.*;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -71,17 +70,36 @@ public class AuthController {
 //
 //        private static final Logger logger = LoggerFactory.getLogger(TestController.class);
 
-        @GetMapping("/test-error")
-        public ResponseEntity<?> throwError() {
-//            final Logger logger = LoggerFactory.getLogger(AuthController.class);
-            try {
-                throw new RuntimeException("Error de prueba para SEQ");
-            } catch (Exception ex) {
-                logger.error("Se capturó una excepción", ex);
-                logger.error(Markers.append("user_id", 1234), "Ocurrió un error inesperado", ex);
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error!");
+    @GetMapping("/test-error")
+    public ResponseEntity<String> testLogging(@RequestParam(defaultValue = "1234") String userId) {
+        try {
+            // Enriquecer el contexto del log con MDC
+            MDC.put("user_id", userId);
+            MDC.put("session_id", "ABC-XYZ-987");
+
+            // Log INFO simple
+            logger.info("Solicitud recibida en /test-log");
+
+            // Log con Marker (enriquecimiento estructurado)
+            Marker marker = MarkerFactory.getMarker("LOGIN_ATTEMPT");
+            logger.warn(marker, "Usuario intentando autenticarse");
+
+            // Simular un error
+            if (true) {
+                throw new RuntimeException("Fallo de autenticación simulado");
             }
+
+        } catch (Exception ex) {
+            // Log del error con excepción y Marker
+            logger.error(MarkerFactory.getMarker("ERROR_LOGIN"), "Se produjo un error inesperado", ex);
+            return ResponseEntity.status(500).body("Error interno");
+        } finally {
+            // Siempre limpiar el MDC al final
+            MDC.clear();
         }
+
+        return ResponseEntity.ok("Log generado correctamente");
+    }
 //    }
 
 

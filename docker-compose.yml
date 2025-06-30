@@ -6,24 +6,46 @@ services:
     image: postgres:15
     restart: always
     ports:
-      - "5432:5432"
+      - "5433:5432"
     env_file:
       - .env
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
-      - backend
+      - app-network
 
   seq:
-    image: datalust/seq
+    image: datalust/seq:latest
+    container_name: backend-seq-1
     ports:
-      - "5341:80"
+      - "5341:5341"  # Puerto para logs TCP
+      - "5380:80"    # Puerto para interfaz web
     environment:
       - ACCEPT_EULA=Y
+      - SEQ_FIRSTRUN_ADMINPASSWORDHASH=# (opcional)
     volumes:
       - seq_data:/data
+    restart: unless-stopped
     networks:
-      - backend
+      - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  n8n:
+    image: n8nio/n8n
+    ports:
+      - "5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=America/Lima
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=admin
+      - N8N_BASIC_AUTH_PASSWORD=admin123
+    volumes:
+      - n8n_data:/home/node/.n8n
+    restart: unless-stopped
 
   catalog-service:
     build:
@@ -35,11 +57,13 @@ services:
       - seq
     environment:
       - SPRING_PROFILES_ACTIVE=dev
+      - SEQ_HOST=backend-seq-1
+      - SEQ_PORT=5341
     networks:
       - app-network
-      - backend
 
   security-service:
+    container_name: backend-security-service-1
     build:
       context: ./microservices/security-service
     ports:
@@ -47,11 +71,19 @@ services:
     depends_on:
       - postgres
       - seq
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
-      - SPRING_PROFILES_ACTIVE=dev
+      # Configuración para SEQ HTTP
+      - SEQ_HOST=seq
+      - SEQ_WEB_PORT=80
+      - SEQ_API_KEY=${SEQ_API_KEY:-}
+      - SPRING_PROFILES_ACTIVE=docker
+      - HOSTNAME=security-service
+    volumes:
+      - ./logs:/app/logs  # Para logs locales si es necesario
     networks:
       - app-network
-      - backend
 
   api-gateway-web:
     build:
@@ -86,9 +118,248 @@ services:
 volumes:
   postgres_data:
   seq_data:
+  n8n_data:
 
 networks:
   app-network:
     driver: bridge
-  backend:
-    driver: bridge
+
+
+#version: '3.8'
+#
+#services:
+#
+#  postgres:
+#    image: postgres:15
+#    restart: always
+#    ports:
+#      - "5433:5432"
+#    env_file:
+#      - .env
+#    volumes:
+#      - postgres_data:/var/lib/postgresql/data
+#    networks:
+#      - app-network
+#
+#  seq:
+#    image: datalust/seq:latest
+#    container_name: backend-seq-1
+#    ports:
+#      - "5341:5341"  # Puerto para logs TCP
+#      - "5380:80"    # Puerto para interfaz web
+#    environment:
+#      - ACCEPT_EULA=Y
+#      - SEQ_FIRSTRUN_ADMINPASSWORDHASH=# (opcional)
+#    volumes:
+#      - seq_data:/data
+#    restart: unless-stopped
+#    networks:
+#      - app-network
+#    healthcheck:
+#      test: ["CMD", "curl", "-f", "http://localhost/health"]
+#      interval: 30s
+#      timeout: 10s
+#      retries: 3
+#
+#  n8n:
+#    image: n8nio/n8n
+#    ports:
+#      - "5678:5678"
+#    environment:
+#      - GENERIC_TIMEZONE=America/Lima
+#      - N8N_BASIC_AUTH_ACTIVE=true
+#      - N8N_BASIC_AUTH_USER=admin
+#      - N8N_BASIC_AUTH_PASSWORD=admin123
+#    volumes:
+#      - n8n_data:/home/node/.n8n
+#    restart: unless-stopped
+#
+#  catalog-service:
+#    build:
+#      context: ./microservices/catalog-service
+#    ports:
+#      - "8082:8082"
+#    depends_on:
+#      - postgres
+#      - seq
+#    environment:
+#      - SPRING_PROFILES_ACTIVE=dev
+#      - SEQ_HOST=seq
+#      - SEQ_PORT=5341
+#    networks:
+#      - app-network
+#
+#  security-service:
+#    container_name: backend-security-service-1
+#    build:
+#      context: ./microservices/security-service
+#    ports:
+#      - "8083:8083"
+#    depends_on:
+#      - postgres
+#      - seq
+#    extra_hosts:
+#      - "host.docker.internal:host-gateway"
+#    environment:
+#      # Configuración correcta para SEQ
+#      - SEQ_HOST=seq
+#      - SEQ_PORT=5341
+#      - SPRING_PROFILES_ACTIVE=docker
+#    networks:
+#      - app-network
+#
+#  api-gateway-web:
+#    build:
+#      context: ./microservices/api-gateway-web
+#    ports:
+#      - "8080:8080"
+#    depends_on:
+#      - catalog-service
+#      - security-service
+#    environment:
+#      - CATALOG_SERVICE_URL=http://catalog-service:8082
+#      - SECURITY_SERVICE_URL=http://security-service:8083
+#      - SPRING_PROFILES_ACTIVE=dev
+#    networks:
+#      - app-network
+#
+#  api-gateway-mobile:
+#    build:
+#      context: ./microservices/api-gateway-mobile
+#    ports:
+#      - "8081:8081"
+#    depends_on:
+#      - catalog-service
+#      - security-service
+#    environment:
+#      - CATALOG_SERVICE_URL=http://catalog-service:8082
+#      - SECURITY_SERVICE_URL=http://security-service:8083
+#      - SPRING_PROFILES_ACTIVE=dev
+#    networks:
+#      - app-network
+#
+#volumes:
+#  postgres_data:
+#  seq_data:
+#  n8n_data:
+#
+#networks:
+#  app-network:
+#    driver: bridge
+##version: '3.8'
+##
+##services:
+##
+##  postgres:
+##    image: postgres:15
+##    restart: always
+##    ports:
+##      - "5433:5432"
+##    env_file:
+##      - .env
+##    volumes:
+##      - postgres_data:/var/lib/postgresql/data
+##    networks:
+##      - app-network
+##
+##  seq:
+##    image: datalust/seq
+##    container_name: backend-seq-1
+##    ports:
+##      - "5341:5341"  # Puerto para logs TCP
+##      - "5380:80"    # Puerto para interfaz web
+##    env_file:
+##      - .env
+##    environment:
+##      - ACCEPT_EULA=Y
+##    volumes:
+##      - seq_data:/data
+##    restart: unless-stopped
+##    networks:
+##      - app-network
+##
+##  n8n:
+##    image: n8nio/n8n
+##    ports:
+##      - "5678:5678"
+##    environment:
+##      - GENERIC_TIMEZONE=America/Lima
+##      - N8N_BASIC_AUTH_ACTIVE=true
+##      - N8N_BASIC_AUTH_USER=admin
+##      - N8N_BASIC_AUTH_PASSWORD=admin123
+##    volumes:
+##      - n8n_data:/home/node/.n8n
+##    restart: unless-stopped
+##
+##  catalog-service:
+##    build:
+##      context: ./microservices/catalog-service
+##    ports:
+##      - "8082:8082"
+##    depends_on:
+##      - postgres
+##      - seq
+##    environment:
+##      - SPRING_PROFILES_ACTIVE=dev
+##      - SEQ_HOST=seq
+##      - SEQ_PORT=5341
+##    networks:
+##      - app-network
+##
+##  security-service:
+##    container_name: backend-security-service-1
+##    build:
+##      context: ./microservices/security-service
+##    ports:
+##      - "8083:8083"
+##    depends_on:
+##      - postgres
+##      - seq
+##    extra_hosts:
+##      - "host.docker.internal:host-gateway"
+##    environment:
+##      # Configuración correcta para SEQ
+##      - SEQ_HOST=seq
+##      - SEQ_PORT=5341
+##      - SPRING_PROFILES_ACTIVE=docker
+##    networks:
+##      - app-network
+##
+##  api-gateway-web:
+##    build:
+##      context: ./microservices/api-gateway-web
+##    ports:
+##      - "8080:8080"
+##    depends_on:
+##      - catalog-service
+##      - security-service
+##    environment:
+##      - CATALOG_SERVICE_URL=http://catalog-service:8082
+##      - SECURITY_SERVICE_URL=http://security-service:8083
+##      - SPRING_PROFILES_ACTIVE=dev
+##    networks:
+##      - app-network
+##
+##  api-gateway-mobile:
+##    build:
+##      context: ./microservices/api-gateway-mobile
+##    ports:
+##      - "8081:8081"
+##    depends_on:
+##      - catalog-service
+##      - security-service
+##    environment:
+##      - CATALOG_SERVICE_URL=http://catalog-service:8082
+##      - SECURITY_SERVICE_URL=http://security-service:8083
+##      - SPRING_PROFILES_ACTIVE=dev
+##    networks:
+##      - app-network
+##
+##volumes:
+##  postgres_data:
+##  seq_data:
+##  n8n_data:
+##
+##networks:
+##  app-network:
+##    driver: bridge
