@@ -1,0 +1,30 @@
+name: Deploy API Gateway Web
+
+on:
+  push:
+    paths:
+      - 'microservices/api-gateway-web/**'
+      - '.github/workflows/deploy-api-gateway-web.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Copy SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/github-backend-key
+          chmod 600 ~/.ssh/github-backend-key
+
+      - name: Deploy api-gateway-web to VPS
+        run: |
+          ssh -i ~/.ssh/github-backend-key -o StrictHostKeyChecking=no root@161.132.68.30 << 'EOF'
+            cd /opt/mooi/backend
+            docker compose build api-gateway-web
+            docker compose up -d api-gateway-web
+          EOF
