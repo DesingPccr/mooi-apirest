@@ -18,6 +18,6 @@ repositories {
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter")
-    implementation(project(":shared"))
+//    implementation(project(":shared"))
     testImplementation("org.springframework.boot:spring-boot-starter-test")
 }

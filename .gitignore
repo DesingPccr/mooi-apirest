@@ -28,6 +28,11 @@ gradle-wrapper.properties
 *.ipr
 **/*.iml
 
+# Docker
+docker-compose.yml
+# Env
+.env
+
 # Eclipse
 .project
 .classpath

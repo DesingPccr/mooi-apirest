@@ -1,16 +1,13 @@
 server:
-  port: 8081
+  port: 8082
 
 spring:
   application:
     name: catalog-service
 
-  security:
-    user:
-      name: admin
-      password: admin
-
   web:
+    resources:
+      add-mappings: false
     cors:
       allowed-origins: "http://localhost:4200,https://funny-repeatedly-whippet.ngrok-free.app"
       allowed-methods: "GET,POST,PUT,DELETE,OPTIONS"
@@ -18,9 +15,12 @@ spring:
       allow-credentials: true
 
   datasource:
-    url: jdbc:postgresql://host.docker.internal:5432/mooi
-    username: postgres
-    password: holamundo
+    url: ${DB_URL}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+#    url: jdbc:postgresql://host.docker.internal:5433/mooi
+#    username: mooiuser
+#    password: holamundo
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 10
@@ -35,10 +35,31 @@ spring:
     show-sql: true
     properties:
       hibernate:
-        default_schema: maestros
+        default_schema: catalog
         format_sql: true
     hibernate:
       ddl-auto: none
 
+logging:
+  level:
+    root: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  seq:
+    host: http://localhost:5341
+    api-endpoint: /api/events/raw
 
+#logging:
+#  level:
+#    org:
+#      springframework=DEBUG:
 
+## OPEN-API
+#springdoc:
+#  swagger-ui:
+#    disable-swagger-default-url: true
+#    urls[0]:
+#      name: 'name'
+#      url: '/v3/api-docs'
+#    version:
+#
