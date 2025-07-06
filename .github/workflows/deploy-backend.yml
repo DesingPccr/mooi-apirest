@@ -1,4 +1,4 @@
-name: Deploy to VPS
+name: Deploy Backend to VPS
 
 on:
   push:
@@ -7,27 +7,28 @@ on:
 
 jobs:
   deploy:
+    name: Build & Deploy to VPS
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout código
+      - name: Checkout repository
         uses: actions/checkout@v3
 
-      - name: Copiar archivos al VPS
-        uses: appleboy/scp-action@master
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_KEY }}
-          source: "."
-          target: "/opt/mooi/backend"
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VPS_KEY }}" > ~/.ssh/github-backend-key
+          chmod 600 ~/.ssh/github-backend-key
+          ssh-keyscan -H 161.132.68.30 >> ~/.ssh/known_hosts
 
-      - name: Ejecutar docker-compose en el VPS
-        uses: appleboy/ssh-action@master
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_KEY }}
-          script: |
-            cd /opt/mooi/backend
-            docker compose -f docker-compose.prod.yml pull
-            docker compose -f docker-compose.prod.yml up -d --build
+      - name: Copy project to VPS
+        run: |
+          rsync -avz -e "ssh -i ~/.ssh/github-backend-key" ./ root@161.132.68.30:/opt/mooi/backend/
+
+      - name: Restart containers on VPS
+        run: |
+          ssh -i ~/.ssh/github-backend-key root@161.132.68.30 << 'EOF'
+          cd /opt/mooi/backend
+          docker compose down
+          docker compose up -d --build
+          EOF
