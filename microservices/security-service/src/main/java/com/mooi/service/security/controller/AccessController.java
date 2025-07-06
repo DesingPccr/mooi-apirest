@@ -4,6 +4,7 @@ import com.mooi.service.security.dto.response.MenuGroupResponse;
 import com.mooi.service.security.dto.response.MenuItemResponse;
 import com.mooi.service.security.model.Menu;
 import com.mooi.service.security.model.Permission;
+import com.mooi.service.security.model.Role;
 import com.mooi.service.security.model.User;
 import com.mooi.service.security.security.CustomUserDetails;
 import com.mooi.service.security.security.jwt.JwtService;
@@ -47,9 +48,17 @@ public class AccessController {
                     HttpStatus.UNAUTHORIZED.value()
             ));
         }
+        List<Menu> menus = List.of();
+
 
         User user = userDetails.getUser();
-        List<Menu> menus = accessService.getMenuByUserGuid(user.getGuid());
+        Role role = user.getDefaultUserRole().get().getRole();
+        if( role.getSuperAdmin() ) {
+            menus = accessService.getMenuSuperAdmin();
+        } else {
+            menus = accessService.getMenuByUserGuid(user.getGuid());
+        }
+
 
         // Agrupar hijos por padre
         Map<Menu, List<Menu>> grouped = menus.stream()

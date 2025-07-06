@@ -14,8 +14,10 @@ package com.mooi.service.security.service;
 
 import com.mooi.service.security.model.Menu;
 import com.mooi.service.security.model.Permission;
+import com.mooi.service.security.model.Role;
 import com.mooi.service.security.repository.MenuRepository;
 import com.mooi.service.security.repository.PermissionRepository;
+import com.mooi.service.security.repository.RoleRepository;
 import org.slf4j.Logger;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,19 +30,29 @@ import java.util.UUID;
 public class AccessService {
     private static final Logger logger = org.slf4j.LoggerFactory.getLogger(AccessService.class);
 
-    private final MenuRepository menuRepository;
+    private final MenuRepository _menuRepository;
+    private final RoleRepository _roleRepository;
 
-    public final PermissionRepository permissionRepository;
+    public final PermissionRepository _permissionRepository;
 
-    public AccessService(MenuRepository menuRepository, PermissionRepository permissionRepository) {
-        this.menuRepository = menuRepository;
-        this.permissionRepository = permissionRepository;
+    public AccessService(MenuRepository menuRepository, RoleRepository roleRepository, PermissionRepository permissionRepository) {
+        this._menuRepository = menuRepository;
+        this._roleRepository = roleRepository;
+        this._permissionRepository = permissionRepository;
     }
 
     public List<Menu>  getMenuByUserGuid(UUID guidUser) {
         logger.info("Fetching menus for user with ID: {}", guidUser);
-        List<Menu> menus = menuRepository.findAllByUserId(guidUser);
+        List<Menu> menus = _menuRepository.findAllByUserGuid(guidUser);
         logger.info("Found {} menus for user with ID: {}", menus.size(), guidUser);
+        logger.info("menus: {}", menus);
+        return menus;
+    }
+
+    public List<Menu> getMenuSuperAdmin() {
+        logger.info("Fetching menus for super admin");
+        List<Menu> menus = _menuRepository.findAll();
+        logger.info("Found {} menus for user super admin", menus.size());
         logger.info("menus: {}", menus);
         return menus;
     }
@@ -48,7 +60,7 @@ public class AccessService {
     public List<String> getPermissionsForUser(Long roleId) {
 //        Users user = userRepository.findByUsername(username).orElseThrow();
 
-        return permissionRepository.findAllByRoleId(roleId).stream().map(Permission::getName).toList();
+        return _permissionRepository.findAllByRoleId(roleId).stream().map(Permission::getName).toList();
     }
 //
 //    public List<MenuModuleDto> getMenuAccess(Long roleId) {

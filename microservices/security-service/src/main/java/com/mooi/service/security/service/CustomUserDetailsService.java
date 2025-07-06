@@ -3,11 +3,11 @@ package com.mooi.service.security.service;
 import com.mooi.service.security.model.User;
 import com.mooi.service.security.repository.UserRepository;
 import com.mooi.service.security.security.CustomUserDetails;
-import org.slf4j.Logger;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
 
 @Service
 public class CustomUserDetailsService implements UserDetailsService {

@@ -26,6 +26,11 @@ public class Role {
     @Column(name = "description")
     private String description;
 
+    @Column(name = "is_manageable")
+    private Boolean isManageable;
+
+    @Column(name = "super_admin")
+    private Boolean superAdmin;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(

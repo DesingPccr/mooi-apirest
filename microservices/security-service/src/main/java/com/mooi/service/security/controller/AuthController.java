@@ -15,6 +15,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import net.logstash.logback.argument.StructuredArguments;
 import net.logstash.logback.marker.Markers;
 import org.slf4j.*;
 import org.springframework.http.HttpHeaders;
@@ -64,54 +65,10 @@ public class AuthController {
         }
     }
 
-//    @RestController
-//    @RequestMapping("/api/test")
-//    public class TestController {
-//
-//        private static final Logger logger = LoggerFactory.getLogger(TestController.class);
-
-    @GetMapping("/test-error")
-    public ResponseEntity<String> testLogging(@RequestParam(defaultValue = "1234") String userId) {
-        try {
-            // Enriquecer el contexto del log con MDC
-            MDC.put("user_id", userId);
-            MDC.put("session_id", "ABC-XYZ-987");
-
-            // Log INFO simple
-            logger.info("Solicitud recibida en /test-log");
-
-            // Log con Marker (enriquecimiento estructurado)
-            Marker marker = MarkerFactory.getMarker("LOGIN_ATTEMPT");
-            logger.warn(marker, "Usuario intentando autenticarse");
-
-            // Simular un error
-            if (true) {
-                throw new RuntimeException("Fallo de autenticación simulado");
-            }
-
-        } catch (Exception ex) {
-            // Log del error con excepción y Marker
-            logger.error(MarkerFactory.getMarker("ERROR_LOGIN"), "Se produjo un error inesperado", ex);
-            return ResponseEntity.status(500).body("Error interno");
-        } finally {
-            // Siempre limpiar el MDC al final
-            MDC.clear();
-        }
-
-        return ResponseEntity.ok("Log generado correctamente");
-    }
-//    }
-
-
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<String>> login(@Valid @RequestBody AuthRequest request,
                                                      HttpServletRequest servletRequest) {
-        logger.info("Login request: {}", request);
-        logger.info("Request URI: {}", servletRequest.getRequestURI());
-        logger.info("username: {}", request.getEmail());
-        logger.info("password: {}", request.getPassword());
         try {
-//            String token = authService.login(request);
             Map<String, String> response = authService.login(request);
 
             ResponseCookie cookie = ResponseCookie.from("refreshToken", response.get("refreshToken"))
@@ -135,7 +92,17 @@ public class AuthController {
                     .body(apiResponse);
 
         }  catch (Exception ex) {
-            logger.error(MessageConstants.LOGIN_ERROR+ ex.getMessage());
+            logger.warn(
+                    "Login fallido para usuario '{}': {}",
+                    request.getEmail(),
+                    ex.getMessage(),
+                    StructuredArguments.keyValue("user_id", request.getEmail()),
+                    StructuredArguments.keyValue("session_id", "N/A"),
+                    StructuredArguments.keyValue("tags", new String[]{"LOGIN_ERROR", "SECURITY"}),
+                    StructuredArguments.keyValue("service", "security-service"),
+                    StructuredArguments.keyValue("environment", "docker")
+            );
+
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse<>(
                     false,
                     MessageConstants.LOGIN_ERROR + ex.getMessage(),

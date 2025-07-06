@@ -1,125 +1,81 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<configuration>
+<configuration scan="false">
 
-    <springProfile name="!test">
+    <property name="LOG_PATH" value="/app/logs"/>
+    <property name="LOG_FILE" value="${LOG_PATH}/app.json"/>
+    <property name="LOG_LEVEL" value="INFO"/>
+    <property name="SERVICE_NAME" value="security-service"/>
+    <property name="ENVIRONMENT" value="docker"/>
 
-        <!-- Console Appender -->
-        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
-            <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
-                <providers>
-                    <timestamp/>
-                    <logLevel/>
-                    <loggerName/>
-                    <message/>
-                    <stackTrace/>
-                    <mdc/>
-                    <arguments/>
-                    <pattern>
-                        <pattern>
-                            {
-                            "service": "security-service",
-                            "environment": "${SPRING_PROFILES_ACTIVE:-default}",
-                            "host": "${HOSTNAME:-unknown}"
-                            }
-                        </pattern>
-                    </pattern>
-                </providers>
-            </encoder>
-        </appender>
+    <!-- Appender JSON para archivo -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_FILE}</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/app.%d{yyyy-MM-dd}.json</fileNamePattern>
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+        <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+            <providers>
+                <timestamp>
+                    <fieldName>@timestamp</fieldName>
+                </timestamp>
+                <logLevel>
+                    <fieldName>level</fieldName>
+                </logLevel>
+                <loggerName>
+                    <fieldName>logger_name</fieldName>
+                </loggerName>
+                <threadName>
+                    <fieldName>thread_name</fieldName>
+                </threadName>
+                <message>
+                    <fieldName>message</fieldName>
+                </message>
+                <stackTrace>
+                    <fieldName>stack_trace</fieldName>
+                </stackTrace>
+                <arguments/>
+                <structuredArguments>
+                    <includeNonStructuredArguments>false</includeNonStructuredArguments>
+                </structuredArguments>
+                <globalCustomFields>{"service":"${SERVICE_NAME}","environment":"${ENVIRONMENT}"}</globalCustomFields>
+                <mdc/>
+            </providers>
+        </encoder>
+    </appender>
 
-        <!-- File Appender (opcional) -->
-        <appender name="SEQ_HTTP" class="ch.qos.logback.core.rolling.RollingFileAppender">
-            <file>logs/app.log</file>
-            <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
-                <providers>
-                    <timestamp/>
-                    <logLevel/>
-                    <loggerName/>
-                    <message/>
-                    <stackTrace/>
-                    <mdc/>
-                    <arguments/>
-                    <pattern>
-                        <pattern>
-                            {
-                            "service": "security-service",
-                            "environment": "${SPRING_PROFILES_ACTIVE:-default}",
-                            "host": "${HOSTNAME:-unknown}"
-                            }
-                        </pattern>
-                    </pattern>
-                </providers>
-            </encoder>
-            <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-                <fileNamePattern>logs/app.%d{yyyy-MM-dd}.log</fileNamePattern>
-                <maxHistory>30</maxHistory>
-            </rollingPolicy>
-        </appender>
+    <!-- Appender consola opcional -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+            <providers>
+                <timestamp/>
+                <logLevel/>
+                <loggerName/>
+                <threadName/>
+                <message/>
+                <stackTrace/>
+                <arguments/>
+                <structuredArguments/>
+            </providers>
+        </encoder>
+    </appender>
 
-        <!-- SEQ HTTP Appender personalizado -->
-        <appender name="SEQ" class="com.mooi.service.security.security.config.SeqSimpleHttpAppender">
-            <seqUrl>http://${SEQ_HOST:-seq}:${SEQ_WEB_PORT:-80}/api/events/raw</seqUrl>
-            <apiKey>${SEQ_API_KEY:-}</apiKey>
-            <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
-                <providers>
-                    <timestamp/>
-                    <logLevel/>
-                    <loggerName/>
-                    <message/>
-                    <stackTrace/>
-                    <mdc/>
-                    <arguments/>
-                    <pattern>
-                        <pattern>
-                            {
-                            "service": "security-service",
-                            "environment": "${SPRING_PROFILES_ACTIVE:-default}",
-                            "host": "${HOSTNAME:-unknown}"
-                            }
-                        </pattern>
-                    </pattern>
-                </providers>
-            </encoder>
-        </appender>
+    <!-- 🎯 SOLO logs de clases dentro de 'controller' -->
+    <logger name="com.mooi.service.security.controller" level="INFO" additivity="false">
+        <appender-ref ref="FILE"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
 
-        <!-- Async Appender para SEQ -->
-        <appender name="SEQ_ASYNC" class="ch.qos.logback.classic.AsyncAppender">
-            <appender-ref ref="SEQ"/>
-            <queueSize>500</queueSize>
-            <discardingThreshold>0</discardingThreshold>
-            <includeCallerData>true</includeCallerData>
-        </appender>
+    <!-- 📦 Evitar logs informativos de librerías -->
+    <logger name="org.springframework" level="WARN"/>
+    <logger name="org.apache" level="WARN"/>
+    <logger name="org.hibernate" level="WARN"/>
+    <logger name="org.jboss" level="WARN"/>
+    <logger name="com.mooi.service.security" level="WARN"/> <!-- limitar todo el resto de tu app -->
 
-        <!-- Logger específico -->
-        <logger name="com.mooi.service.security" level="DEBUG" additivity="false">
-            <appender-ref ref="CONSOLE"/>
-            <appender-ref ref="SEQ_ASYNC"/>
-        </logger>
+    <!-- 🌐 Root al mínimo (por si algo se escapa) -->
+    <root level="ERROR">
+        <appender-ref ref="FILE"/>
+    </root>
 
-        <!-- Logger para Spring Security -->
-        <logger name="org.springframework.security" level="INFO" additivity="false">
-            <appender-ref ref="CONSOLE"/>
-            <appender-ref ref="SEQ_ASYNC"/>
-        </logger>
-
-        <!-- Root logger -->
-        <root level="INFO">
-            <appender-ref ref="CONSOLE"/>
-            <appender-ref ref="SEQ_ASYNC"/>
-        </root>
-
-    </springProfile>
-
-    <!-- Configuración para pruebas -->
-    <springProfile name="test">
-        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
-            <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
-                <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
-            </encoder>
-        </appender>
-
-        <root level="INFO">
-            <appender-ref ref="CONSOLE"/>
-        </root>
-    </springProfile>
 </configuration>

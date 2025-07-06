@@ -38,18 +38,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String jwt = authHeader.substring(7);
         String username = jwtService.extractUsername(jwt); // Asegúrate que esto funcione
 
-        logger.info("Authenticating user: " + username);
-
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            logger.info("nose que: " + SecurityContextHolder.getContext().getAuthentication());
 //            UserDetails userDetails = userDetailsService.loadUserByUsername(username);
             CustomUserDetails userDetails = (CustomUserDetails) userDetailsService.loadUserByUsername(username);
-            logger.info("User details: " + userDetails.getEmail());
             if (jwtService.isTokenValid(jwt, userDetails.getEmail())) {
-                logger.info("el token es valido");
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                logger.info("auth token: " + authToken.getAuthorities());
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }

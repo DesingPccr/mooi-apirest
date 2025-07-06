@@ -15,9 +15,12 @@ spring:
       allow-credentials: true
 
   datasource:
-    url: jdbc:postgresql://host.docker.internal:5433/mooi
-    username: mooiuser
-    password: holamundo
+    url: ${DB_URL}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+#    url: jdbc:postgresql://host.docker.internal:5433/mooi
+#    username: mooiuser
+#    password: holamundo
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 10

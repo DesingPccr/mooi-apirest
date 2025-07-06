@@ -31,9 +31,6 @@ public class JwtService {
     @Value("${jwt.secret}")
     private String jwtSecret;
 
-    Logger logger = org.slf4j.LoggerFactory.getLogger(JwtService.class);
-
-
 //    public String generateToken(User user) {
 //        Instant issuedAt = Instant.now();
 //        Instant expiresAt = issuedAt.plus(Duration.ofHours(AuthConstants.ACCESS_WEB_TOKEN_EXPIRATION_HOURS));
@@ -129,11 +126,7 @@ public String generateToken(User user) {
     }
 
     public boolean isTokenValid(String token, String expectedUsername) {
-        logger.info("Validando token: {}", token);
-        logger.info("Validando usuario: {}", expectedUsername);
         final String username = extractUsername(token);
-        logger.info("Usuario extraído del token: {}", username);
-        logger.info("Is token expired: {}", isTokenExpired(token));
         return (username.equals(expectedUsername) && !isTokenExpired(token));
     }
 
