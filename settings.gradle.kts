@@ -17,10 +17,21 @@ pluginManagement {
     repositories {
         gradlePluginPortal()
         mavenCentral()
+        maven("https://repo.spring.io/release")
+        maven("https://repo.spring.io/milestone")
+        maven("https://plugins.gradle.org/m2/")
     }
 }
 
 dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+        google()
+        maven("https://repo.spring.io/release")
+        maven("https://repo.spring.io/milestone")
+        maven("https://plugins.gradle.org/m2/")
+    }
+
     versionCatalogs {
         create("springboot") {
             version("spring", "3.4.2")
