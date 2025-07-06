@@ -18,7 +18,7 @@ jobs:
       - name: Copy SSH key
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/github-backend-key
+          echo "${{ secrets.VPS_KEY }}" > ~/.ssh/github-backend-key
           chmod 600 ~/.ssh/github-backend-key
 
       - name: Deploy catalog-service to VPS
