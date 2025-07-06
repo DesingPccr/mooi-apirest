@@ -110,22 +110,22 @@ services:
     networks:
       - app-network
 
-  api-gateway-mobile:
-    build:
-      context: ./microservices/api-gateway-mobile
-    ports:
-      - "8081:8081"
-    depends_on:
-      - catalog-service
-      - security-service
-    environment:
-      - CATALOG_SERVICE_URL=http://catalog-service:8082
-      - SECURITY_SERVICE_URL=http://security-service:8083
-      - SPRING_PROFILES_ACTIVE=dev
-    volumes:
-      - ./logs/gateway-mobile:/app/logs
-    networks:
-      - app-network
+#  api-gateway-mobile:
+#    build:
+#      context: ./microservices/api-gateway-mobile
+#    ports:
+#      - "8081:8081"
+#    depends_on:
+#      - catalog-service
+#      - security-service
+#    environment:
+#      - CATALOG_SERVICE_URL=http://catalog-service:8082
+#      - SECURITY_SERVICE_URL=http://security-service:8083
+#      - SPRING_PROFILES_ACTIVE=dev
+#    volumes:
+#      - ./logs/gateway-mobile:/app/logs
+#    networks:
+#      - app-network
 
 volumes:
   postgres_data:
