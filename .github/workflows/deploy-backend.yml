@@ -27,8 +27,9 @@ jobs:
 
       - name: Restart containers on VPS
         run: |
-          ssh -i ~/.ssh/github-backend-key root@161.132.68.30 << 'EOF'
-          cd /opt/mooi/backend
-          docker compose down
-          docker compose up -d --build
-          EOF
+          ssh -i ~/.ssh/github-backend-key root@161.132.68.30 'bash -l -c "
+            cd /opt/mooi/backend &&
+            docker compose down &&
+            docker compose up -d --build
+          "'
+
