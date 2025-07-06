@@ -1,0 +1,34 @@
+name: Deploy Backend to VPS
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    name: Build & Deploy to VPS
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VPS_KEY }}" > ~/.ssh/github-backend-key
+          chmod 600 ~/.ssh/github-backend-key
+          ssh-keyscan -H 161.132.68.30 >> ~/.ssh/known_hosts
+
+      - name: Copy project to VPS
+        run: |
+          rsync -avz -e "ssh -i ~/.ssh/github-backend-key -o StrictHostKeyChecking=no" ./ root@161.132.68.30:/opt/mooi/backend/
+
+      - name: Restart containers on VPS
+        run: |
+          ssh -i ~/.ssh/github-backend-key -o StrictHostKeyChecking=no root@161.132.68.30 'bash -lc "
+            cd /opt/mooi/backend
+            docker compose -f docker-compose.prod.yml pull
+            docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
+          "'
