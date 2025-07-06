@@ -23,13 +23,12 @@ jobs:
 
       - name: Copy project to VPS
         run: |
-          rsync -avz -e "ssh -i ~/.ssh/github-backend-key" ./ root@161.132.68.30:/opt/mooi/backend/
+          rsync -avz -e "ssh -i ~/.ssh/github-backend-key -o StrictHostKeyChecking=no" ./ root@161.132.68.30:/opt/mooi/backend/
 
       - name: Restart containers on VPS
         run: |
-          ssh -i ~/.ssh/github-backend-key root@161.132.68.30 'bash -l -c "
-            cd /opt/mooi/backend &&
-            docker compose down &&
-            docker compose up -d --build
+          ssh -i ~/.ssh/github-backend-key -o StrictHostKeyChecking=no root@161.132.68.30 'bash -lc "
+            cd /opt/mooi/backend
+            docker compose -f docker-compose.prod.yml pull
+            docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
           "'
-
