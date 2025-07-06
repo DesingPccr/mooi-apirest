@@ -28,10 +28,20 @@ gradle-wrapper.properties
 *.ipr
 **/*.iml
 
+#Loggers
+logs/
+
 # Docker
 docker-compose.yml
-# Env
-.env
+#Docker files
+microservices/api-gateway-mobile/Dockerfile
+microservices/api-gateway-web/Dockerfile
+microservices/business-service/Dockerfile
+microservices/catalog-service/Dockerfile
+microservices/fileserver-service/Dockerfile
+microservices/notification-service/Dockerfile
+microservices/security-service/Dockerfile
+microservices/user-service/Dockerfile
 
 # Eclipse
 .project
