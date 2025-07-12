@@ -28,9 +28,6 @@ gradle-wrapper.properties
 *.ipr
 **/*.iml
 
-#Loggers
-logs/
-
 # Docker
 docker-compose.yml
 #Docker files
