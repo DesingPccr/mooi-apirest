@@ -22,7 +22,7 @@ public interface RolesRepository extends JpaRepository<Role, Long> {
     List<RoleDto> findAllPrivate();
 
     @Query(
-            value = "SELECT * FROM auth.roles r WHERE r.status = CAST(:status AS shared.status_enum)",
+            value = "SELECT * FROM auth.roles r WHERE r.status = :status",
             nativeQuery = true
     )
     List<Role> findByStatus(String status);
