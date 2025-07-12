@@ -52,11 +52,6 @@ logging:
     org.apache.http: WARN
     org.apache.hc: WARN
 
-#logging:
-#  level:
-#    org:
-#      springframework=DEBUG:
-
 ## OPEN-API
 #springdoc:
 #  swagger-ui:
