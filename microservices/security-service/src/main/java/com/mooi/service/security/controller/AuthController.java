@@ -136,9 +136,6 @@ public class AuthController {
         User user = userDetails.getUser();
         logger.info("Current username: {}", user.getUsername());
 
-//        List<String> roleNames = user.getRoles().stream()
-//                .map(Role::getName)
-//                .toList();
 
         List<RoleDto> roles = user.getUserRoles().stream()
                 .map(userRole -> {

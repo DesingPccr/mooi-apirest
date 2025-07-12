@@ -34,7 +34,7 @@ logs/
 # Docker
 docker-compose.yml
 #Docker files
-microservices/api-gateway-mobile/Dockerfile
+#microservices/api-gateway-mobile/Dockerfile
 #microservices/api-gateway-web/Dockerfile
 #microservices/business-service/Dockerfile
 #microservices/catalog-service/Dockerfile
