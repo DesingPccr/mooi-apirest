@@ -43,6 +43,15 @@ docker-compose.yml
 #microservices/security-service/Dockerfile
 #microservices/user-service/Dockerfile
 
+# Application-specific files Catalog Service
+#microservices/catalog-service/src/main/resources/application.yml
+microservices/catalog-service/src/main/resources/application-dev.yml
+#microservices/catalog-service/src/main/resources/application-prod.yml
+# Application configuration files Security Service
+#microservices/security-service/src/main/resources/application.yml
+microservices/security-service/src/main/resources/application-dev.yml
+#microservices/security-service/src/main/resources/application-prod.yml
+
 # Eclipse
 .project
 .classpath
