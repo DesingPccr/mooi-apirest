@@ -26,7 +26,7 @@ services:
     networks:
       - app-network
 
-api-gateway-web:
+  api-gateway-web:
     build:
       context: ./microservices/api-gateway-web
     ports:
@@ -45,7 +45,7 @@ api-gateway-web:
     networks:
       - app-network
       
-catalog-service:
+  catalog-service:
     build:
       context: ./microservices/catalog-service
     ports:
