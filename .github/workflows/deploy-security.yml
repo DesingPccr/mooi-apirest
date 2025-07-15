@@ -1,0 +1,30 @@
+name: Deploy Security Service
+
+on:
+  push:
+    paths:
+      - 'microservices/security-service/**'
+      - '.github/workflows/deploy-security.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Copy SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VPS_KEY }}" > ~/.ssh/github-backend-key
+          chmod 600 ~/.ssh/github-backend-key
+
+      - name: Deploy security-service to VPS
+        run: |
+          ssh -i ~/.ssh/github-backend-key -o StrictHostKeyChecking=no root@161.132.68.30 << 'EOF'
+            cd /opt/mooi/backend
+            docker compose build security-service
+            docker compose up -d security-service
+          EOF

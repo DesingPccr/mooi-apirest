@@ -1,0 +1,83 @@
+version: '3.8'
+
+services:
+
+  postgres:
+    image: postgres:15
+    restart: always
+    ports:
+      - "5433:5432"
+    env_file:
+      - .env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: mooi-pgadmin
+    env_file:
+      - .env
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - app-network
+
+  api-gateway-web:
+    build:
+      context: ./microservices/api-gateway-web
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    depends_on:
+      - catalog-service
+      - security-service
+    environment:
+      - CATALOG_SERVICE_URL=http://catalog-service:8082
+      - SECURITY_SERVICE_URL=http://security-service:8083
+    volumes:
+      - ./logs/gateway-web:/app/logs
+    networks:
+      - app-network
+      
+  catalog-service:
+    build:
+      context: ./microservices/catalog-service
+    ports:
+      - "8082:8082"
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+    volumes:
+      - ./logs/catalog:/app/logs
+    networks:
+      - app-network
+
+  security-service:
+    build:
+      context: ./microservices/security-service
+    ports:
+      - "8083:8083"
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./logs/security:/app/logs
+    networks:
+      - app-network
+
+volumes:
+  postgres_data:
+  pgdata:
+
+networks:
+  app-network:
+    driver: bridge
