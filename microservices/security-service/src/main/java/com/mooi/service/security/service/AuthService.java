@@ -49,10 +49,13 @@ public class AuthService {
         User user = userRepo.findByEmailWithRolesAndPermissions(email)
                 .orElseThrow(() -> new BusinessException(MessageConstants.INVALID_CREDENTIALS));
 
+        logger.info("User Email" + user.getEmail());
+        logger.info("User name" + user.getUsername());
+        logger.info("Password In: " + request.getPassword() + "  user password: " + user.getPassword());
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+
             throw new BusinessException(MessageConstants.INVALID_CREDENTIALS);
         }
-
         Map<String, String> response = new HashMap<>();
         response.put("accessToken", jwtService.generateToken(user));
         response.put("refreshToken", jwtService.generateRefreshToken(user.getEmail()));
