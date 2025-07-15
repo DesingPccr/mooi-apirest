@@ -43,9 +43,6 @@ spring:
     hibernate:
       ddl-auto: none
 
-profiles:
-  active: dev
-
 jwt:
   secret: dev-secret
 
@@ -57,15 +54,6 @@ logging:
     org.springframework.security: INFO
     org.apache.http: WARN
     org.apache.hc: WARN
-
-# Variables para SEQ HTTP
-#seq:
-#  host: ${SEQ_HOST:localhost}
-#  web-port: ${SEQ_WEB_PORT:80}
-#  api-key: ${SEQ_API_KEY:}
-#  url: http://${SEQ_HOST:localhost}:${SEQ_WEB_PORT:80}/api/events/raw
-
-
 
 #logging:
 #  config: classpath:logback-spring.xml

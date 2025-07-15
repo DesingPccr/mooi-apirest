@@ -1,4 +1,4 @@
-package com.mooi.service.security.util.clients;
+package com.mooi.service.security.clients;
 
 //import com.mooi.service.security.dto.PaisDto;
 import com.mooi.service.security.dto.RegionDto;

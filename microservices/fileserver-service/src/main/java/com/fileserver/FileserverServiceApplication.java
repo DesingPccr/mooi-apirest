@@ -1,4 +1,4 @@
-package com.mooi.service.fileserver;
+package com.fileserver;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

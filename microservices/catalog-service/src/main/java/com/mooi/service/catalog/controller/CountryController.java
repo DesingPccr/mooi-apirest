@@ -71,10 +71,4 @@ public class CountryController {
             ));
         }
     }
-
-//    @DeleteMapping("/private/{id}")
-//    @PreAuthorize("hasRole('developer')")
-//    public void delete(@PathVariable Long id) {
-//        countryService.delete(id);
-//    }
 }

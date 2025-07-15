@@ -14,7 +14,6 @@ import com.mooi.shared.dto.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -31,7 +30,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Validated
 public class AccessController {
-    private static final Logger logger = org.slf4j.LoggerFactory.getLogger(AccessController.class);
 
     private final JwtService jwtService;
 
@@ -50,7 +48,6 @@ public class AccessController {
         }
         List<Menu> menus = List.of();
 
-
         User user = userDetails.getUser();
         Role role = user.getDefaultUserRole().get().getRole();
         if( role.getSuperAdmin() ) {
@@ -59,13 +56,10 @@ public class AccessController {
             menus = accessService.getMenuByUserGuid(user.getGuid());
         }
 
-
         // Agrupar hijos por padre
         Map<Menu, List<Menu>> grouped = menus.stream()
                 .filter(menu -> menu.getParent() != null)
                 .collect(Collectors.groupingBy(Menu::getParent));
-        logger.info("Menus grouped by parent: {}", grouped);
-        logger.info(grouped.toString());
 
         // Asegurarse de que los padres e hijos estén ordenados por 'menu_order'
         List<MenuGroupResponse> sidebar = menus.stream()
@@ -83,10 +77,6 @@ public class AccessController {
                     return new MenuGroupResponse(parent.getName(), parent.getIcon(), parent.getPermissions().stream().map(Permission::getName).toList(), items);
                 })
                 .toList();
-
-        logger.info("Sidebar response: {}", sidebar);
-
-        logger.info(sidebar.toString());
 
         return ResponseEntity.ok(sidebar);
     }

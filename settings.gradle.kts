@@ -6,10 +6,11 @@ include(
     ":microservices:api-gateway-mobile",
     ":microservices:catalog-service",
     ":microservices:security-service",
+    ":microservices:notification-service",
+    ":microservices:logger-service",
 
     ":microservices:business-service",
     ":microservices:fileserver-service",
-    ":microservices:notification-service",
     ":microservices:user-service"
 )
 

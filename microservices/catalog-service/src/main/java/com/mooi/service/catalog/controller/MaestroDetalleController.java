@@ -1,8 +1,6 @@
 package com.mooi.service.catalog.controller;
 
 import com.mooi.service.catalog.dto.catalog.MaestroDetalleDto;
-import com.mooi.service.catalog.dto.catalog.MaestroDto;
-import com.mooi.service.catalog.dto.ui.MenuDto;
 import com.mooi.service.catalog.service.catalog.MaestroDetalleService;
 import com.mooi.shared.constants.MessageConstants;
 import com.mooi.shared.dto.ApiResponse;

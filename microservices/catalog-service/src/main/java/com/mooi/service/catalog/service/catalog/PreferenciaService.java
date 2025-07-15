@@ -1,9 +1,7 @@
 package com.mooi.service.catalog.service.catalog;
 
-import com.mooi.service.catalog.dto.catalog.MaestroDto;
 import com.mooi.service.catalog.dto.catalog.PreferenciaDto;
 import com.mooi.service.catalog.mapper.catalog.PreferenciaMapper;
-import com.mooi.service.catalog.model.catalog.Maestro;
 import com.mooi.service.catalog.model.catalog.Preferencia;
 import com.mooi.service.catalog.repository.catalog.PreferenciaRepository;
 import jakarta.persistence.EntityNotFoundException;

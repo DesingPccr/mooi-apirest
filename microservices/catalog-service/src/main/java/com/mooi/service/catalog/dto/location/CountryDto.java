@@ -1,6 +1,5 @@
 package com.mooi.service.catalog.dto.location;
 
-import com.mooi.shared.enums.StatusEnum;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;

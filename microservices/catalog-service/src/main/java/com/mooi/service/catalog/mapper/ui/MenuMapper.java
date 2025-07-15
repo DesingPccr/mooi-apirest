@@ -1,6 +1,7 @@
 package com.mooi.service.catalog.mapper.ui;
 
 import com.mooi.service.catalog.dto.ui.MenuDto;
+import com.mooi.service.catalog.dto.ui.MenuRequest;
 import com.mooi.service.catalog.model.ui.Menu;
 import com.mooi.shared.constants.StatusConstants;
 import org.springframework.stereotype.Component;
@@ -42,14 +43,14 @@ public class MenuMapper {
         return menu;
     }
 
-    public void updateEntityFromDto(MenuDto dto, Menu entity) {
-        if (dto.getName() != null) entity.setName(dto.getName());
-        if (dto.getDescription() != null) entity.setDescription(dto.getDescription());
-        if (dto.getLink() != null) entity.setLink(dto.getLink());
-        if (dto.getIcon() != null) entity.setIcon(dto.getIcon());
-        if (dto.getParentId() != null) entity.setParentId(dto.getParentId());
-        if (dto.getMenuOrder() != null) entity.setMenuOrder(dto.getMenuOrder());
-        if(dto.getStatus() != null) entity.setStatus(dto.getStatus());
+    public void updateEntityFromDto(MenuRequest request, Menu entity) {
+        if (request.getName() != null) entity.setName(request.getName());
+        if (request.getDescription() != null) entity.setDescription(request.getDescription());
+        if (request.getLink() != null) entity.setLink(request.getLink());
+        if (request.getIcon() != null) entity.setIcon(request.getIcon());
+        if (request.getParentId() != null) entity.setParentId(request.getParentId());
+        if (request.getMenuOrder() != null) entity.setMenuOrder(request.getMenuOrder());
+        if(request.getStatus() != null) entity.setStatus(request.getStatus());
     }
 
     public void deleteEntity(MenuDto dto) {

@@ -1,7 +1,6 @@
 package com.mooi.service.security.repository;
 
 import com.mooi.service.security.model.Profile;
-import com.mooi.service.security.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 

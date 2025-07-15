@@ -16,7 +16,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import net.logstash.logback.argument.StructuredArguments;
-import net.logstash.logback.marker.Markers;
 import org.slf4j.*;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -118,7 +117,6 @@ public class AuthController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             HttpServletRequest request
     ) {
-        logger.info("Entré en /me");
 
         if (userDetails == null) {
             logger.warn("Current user is null");
@@ -134,8 +132,6 @@ public class AuthController {
         }
 
         User user = userDetails.getUser();
-        logger.info("Current username: {}", user.getUsername());
-
 
         List<RoleDto> roles = user.getUserRoles().stream()
                 .map(userRole -> {
@@ -148,7 +144,6 @@ public class AuthController {
                     return dto;
                 }).collect(Collectors.toList());
 
-        logger.info("Roles: {}", roles);
 
         // Cargar explícitamente el perfil antes de usarlo en DTO
         ProfileDto profileDto = new ProfileDto(user.getProfile());

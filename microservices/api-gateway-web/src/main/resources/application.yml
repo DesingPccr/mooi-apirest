@@ -32,6 +32,13 @@ spring:
           filters:
             - StripPrefix=2
 
+        - id: logger-service
+          uri: http://logger-service:8085
+          predicates:
+            - Path=/api/logger/**
+          filters:
+            - StripPrefix=2
+
 profiles:
   active: dev
 
