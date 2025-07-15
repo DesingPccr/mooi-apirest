@@ -1,7 +1,6 @@
 package com.mooi.service.catalog.dto.ui;
 
 import com.mooi.service.catalog.model.auth.Permission;
-import com.mooi.shared.enums.StatusEnum;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;

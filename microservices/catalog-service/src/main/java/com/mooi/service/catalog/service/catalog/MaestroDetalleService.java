@@ -1,9 +1,7 @@
 package com.mooi.service.catalog.service.catalog;
 
-import com.mooi.service.catalog.dto.auth.RoleDto;
 import com.mooi.service.catalog.dto.catalog.MaestroDetalleDto;
 import com.mooi.service.catalog.mapper.catalog.MaestroDetalleMapper;
-import com.mooi.service.catalog.model.auth.Role;
 import com.mooi.service.catalog.model.catalog.MaestroDetalle;
 import com.mooi.service.catalog.repository.catalog.MaestroDetalleRepository;
 import com.mooi.service.catalog.repository.catalog.MaestroRepository;

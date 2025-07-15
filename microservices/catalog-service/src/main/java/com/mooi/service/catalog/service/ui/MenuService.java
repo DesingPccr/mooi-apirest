@@ -1,9 +1,9 @@
 package com.mooi.service.catalog.service.ui;
 
 import com.mooi.service.catalog.dto.ui.MenuDto;
+import com.mooi.service.catalog.dto.ui.MenuRequest;
 import com.mooi.service.catalog.mapper.ui.MenuMapper;
 import com.mooi.service.catalog.model.auth.Permission;
-import com.mooi.service.catalog.model.auth.Role;
 import com.mooi.service.catalog.model.ui.Menu;
 import com.mooi.service.catalog.repository.auth.PermissionRepository;
 import com.mooi.service.catalog.repository.ui.MenuRepository;
@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 @Service
 public class MenuService {
@@ -41,12 +42,22 @@ public class MenuService {
         return menuMapper.toPrivateDto(saved);
     }
 
-    public MenuDto update(Long id, MenuDto dto) {
-        Menu menu = menuRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Menu not found"));
-        menuMapper.updateEntityFromDto(dto, menu);
+//    public MenuDto update(Long id, MenuDto dto) {
+//        Menu menu = menuRepository.findById(id)
+//                .orElseThrow(() -> new EntityNotFoundException("Menu not found"));
+//        menuMapper.updateEntityFromDto(dto, menu);
+//        Menu updated = menuRepository.save(menu);
+//        return menuMapper.toPrivateDto(updated);
+//    }
+
+    public void update(UUID guid, MenuRequest request) {
+        Menu menu = menuRepository.findByGuid(guid);
+        if (menu == null) {
+            throw new EntityNotFoundException("Menu not found with guid: " + guid);
+        }
+        menuMapper.updateEntityFromDto(request, menu);
         Menu updated = menuRepository.save(menu);
-        return menuMapper.toPrivateDto(updated);
+        menuMapper.toPrivateDto(updated);
     }
 
     public void delete(Long id) {

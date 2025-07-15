@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
 
   postgres:
@@ -14,49 +12,38 @@ services:
     networks:
       - app-network
 
-#  grafana:
-#    image: grafana/grafana:latest
-#    ports:
-#      - "3000:3000"
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"     # Puerto para apps (Spring Boot)
+      - "15672:15672"   # UI Web
+    env_file:
+      - .rabbitmq.env
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - app-network
+
+  api-gateway-web:
+    build:
+      context: ./microservices/api-gateway-web
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    depends_on:
+      - catalog-service
+      - security-service
+      - logger-service
 #    environment:
-#      - GF_SECURITY_ADMIN_USER=admin
-#      - GF_SECURITY_ADMIN_PASSWORD=admin
-#    volumes:
-#      - grafana_data:/var/lib/grafana
-#    networks:
-#      - app-network
-#
-#  loki:
-#    image: grafana/loki:2.9.4
-#    ports:
-#      - "3100:3100"
-#    command: -config.file=/etc/loki/local-config.yaml
-#    networks:
-#      - app-network
-#
-#  promtail:
-#    image: grafana/promtail:2.9.4
-#    volumes:
-#      - ./logs:/var/log/app  # Ruta de logs compartida
-#      - ./promtail-config.yaml:/etc/promtail/config.yaml
-#    command: -config.file=/etc/promtail/config.yaml
-#    networks:
-#      - app-network
-#
-#  n8n:
-#    image: n8nio/n8n
-#    ports:
-#      - "5678:5678"
-#    environment:
-#      - GENERIC_TIMEZONE=America/Lima
-#      - N8N_BASIC_AUTH_ACTIVE=true
-#      - N8N_BASIC_AUTH_USER=admin
-#      - N8N_BASIC_AUTH_PASSWORD=admin123
-#    volumes:
-#      - n8n_data:/home/node/.n8n
-#    restart: unless-stopped
-#    networks:
-#      - app-network
+#      - CATALOG_SERVICE_URL=http://catalog-service:8082
+#      - SECURITY_SERVICE_URL=http://security-service:8083
+#      - LOGGER_SERVICE_URL=http://logger-service:8085
+    volumes:
+      - ./logs/gateway-web:/app/logs
+    networks:
+      - app-network
 
   catalog-service:
     build:
@@ -77,40 +64,48 @@ services:
   security-service:
     build:
       context: ./microservices/security-service
-#    container_name: backend-security-service-1
     ports:
       - "8083:8083"
     env_file:
       - .env
+      - .rabbitmq.env
     depends_on:
       - postgres
     extra_hosts:
       - "host.docker.internal:host-gateway"
-#    environment:
-#      - SPRING_PROFILES_ACTIVE=dev
     volumes:
       - ./logs/security:/app/logs
     networks:
       - app-network
 
-  api-gateway-web:
+  notification-service:
     build:
-      context: ./microservices/api-gateway-web
+      context: ./microservices/notification-service
     ports:
-      - "8080:8080"
+      - "8084:8084"
     env_file:
       - .env
+      - .rabbitmq.env
     depends_on:
-      - catalog-service
-      - security-service
-    environment:
-      - CATALOG_SERVICE_URL=http://catalog-service:8082
-      - SECURITY_SERVICE_URL=http://security-service:8083
-#      - SPRING_PROFILES_ACTIVE=dev
+      - rabbitmq
     volumes:
-      - ./logs/gateway-web:/app/logs
+      - ./logs/notification:/app/logs
     networks:
       - app-network
+
+  logger-service:
+    build:
+      context: ./microservices/logger-service
+    ports:
+      - "8085:8085"
+    env_file:
+      - .env
+    volumes:
+      - ./logs:/app/logs
+#      - ./logs/logger:/app/logs
+    networks:
+      - app-network
+
 
 #  api-gateway-mobile:
 #    build:
@@ -131,8 +126,7 @@ services:
 
 volumes:
   postgres_data:
-  grafana_data:
-  n8n_data:
+  rabbitmq_data:
 
 networks:
   app-network:

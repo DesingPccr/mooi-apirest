@@ -2,7 +2,6 @@ package com.mooi.service.catalog.model.auth;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.mooi.service.catalog.model.ui.Menu;
-import com.mooi.shared.enums.StatusEnum;
 //import com.mooi.shared.enums.StatusEnumConverter;
 import jakarta.persistence.*;
 import lombok.Getter;

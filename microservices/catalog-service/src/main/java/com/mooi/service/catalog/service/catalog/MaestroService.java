@@ -1,10 +1,8 @@
 package com.mooi.service.catalog.service.catalog;
 
 import com.mooi.service.catalog.dto.catalog.MaestroDto;
-import com.mooi.service.catalog.dto.ui.MenuDto;
 import com.mooi.service.catalog.mapper.catalog.MaestroMapper;
 import com.mooi.service.catalog.model.catalog.Maestro;
-import com.mooi.service.catalog.model.ui.Menu;
 import com.mooi.service.catalog.repository.catalog.MaestroRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;

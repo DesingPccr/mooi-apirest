@@ -1,6 +1,5 @@
 package com.mooi.service.catalog.model.location;
 
-import com.mooi.shared.enums.StatusEnum;
 //import com.mooi.shared.enums.StatusEnumConverter;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -42,7 +41,7 @@ public class Country {
     @Column(name = "launch_status")
     private Boolean launchStatus;
 
-    @Column(name = "status", nullable = false)
+    @Column(name = "status", nullable = false, updatable = false, insertable = false)
     private String status;
 
     @Column(name = "guid", nullable = false, updatable = false, insertable = false)

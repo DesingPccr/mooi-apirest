@@ -8,9 +8,8 @@ import com.mooi.service.security.repository.NotificationsRepository;
 import com.mooi.service.security.repository.ProfileRepository;
 import com.mooi.service.security.repository.UserRepository;
 import com.mooi.service.security.security.jwt.JwtService;
-import com.mooi.service.security.util.clients.CatalogServiceClient;
+import com.mooi.service.security.clients.CatalogServiceClient;
 import com.mooi.shared.constants.MessageConstants;
-import com.mooi.shared.constants.NotificationsConstants;
 import com.mooi.shared.constants.RolesConstants;
 import com.mooi.shared.constants.StatusConstants;
 import com.mooi.shared.exception.BusinessException;
@@ -39,7 +38,10 @@ public class AuthService {
     private final NotificationsRepository notificationsRepo;
     private final PasswordEncoder passwordEncoder;
     private final CatalogServiceClient catalogServiceClient;
+    private final EmailVerificationService emailVerificationService;
     private final JwtService jwtService;
+    private final NotificationPublisher notificationPublisher;
+
 
 
     public Map<String, String> login(AuthRequest request) {
@@ -109,6 +111,12 @@ public class AuthService {
         // Guardar el usuario actualizado con roles
         User userSaved = userRepo.save(user); // o userRoleRepo.save(userRole) si manejas separado
 
+        // Generar y guardar el código de verificación
+        EmailVerificationCode verificationCode = emailVerificationService.createVerificationCode(userSaved);
+
+        // Prueba de notificacion con RabbitMQ
+        notificationPublisher.sendWelcomeEmail(userSaved.getEmail(), userSaved.getProfile().getFirstName(), verificationCode.getCode());
+
         // Guardamos la notificación de Bienvenida
         Notifications notification = Notifications.builder()
                 .user(userSaved)
@@ -124,6 +132,12 @@ public class AuthService {
         notificationsRepo.save(notification);
 
     }
+
+//    private String getActivationCode(){
+//        Random random = new Random();
+//        int code = random.nextInt(999999); // Genera un número entre 0 y 999999
+//        return String.format("%06d", code); // Formatea a 6 dígitos con ceros a la izquierda
+//    }
 
     private Role RoleDtoToEntity(RoleDto dto) {
         Role role = new Role();

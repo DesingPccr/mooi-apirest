@@ -20,4 +20,11 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter")
     implementation(project(":shared"))
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    // RabbitMQ
+    implementation("org.springframework.boot:spring-boot-starter-amqp")
+    implementation("org.springframework.boot:spring-boot-starter-mail")
+    // LOGGER
+    implementation("net.logstash.logback:logstash-logback-encoder:7.4")
+    // Thymeleaf
+    implementation("org.springframework.boot:spring-boot-starter-thymeleaf")
 }

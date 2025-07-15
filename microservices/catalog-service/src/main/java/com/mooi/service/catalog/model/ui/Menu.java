@@ -1,7 +1,6 @@
 package com.mooi.service.catalog.model.ui;
 
 import com.mooi.service.catalog.model.auth.Permission;
-import com.mooi.shared.enums.StatusEnum;
 //import com.mooi.shared.enums.StatusEnumConverter;
 import jakarta.persistence.*;
 import lombok.Getter;

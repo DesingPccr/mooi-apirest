@@ -3,8 +3,6 @@ package com.mooi.service.catalog.mapper.location;
 import com.mooi.service.catalog.dto.location.CountryDto;
 import com.mooi.service.catalog.dto.location.CountryRequest;
 import com.mooi.service.catalog.model.location.Country;
-import com.mooi.shared.constants.StatusConstants;
-import com.mooi.shared.enums.StatusEnum;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -59,6 +57,7 @@ public class CountryMapper {
         country.setCurrencySymbol(dto.getCurrencySymbol());
         country.setPhoneCode(dto.getPhoneCode());
         country.setNationality(dto.getNationality());
+        country.setLaunchStatus(dto.getLaunchStatus());
         return country;
     }
 

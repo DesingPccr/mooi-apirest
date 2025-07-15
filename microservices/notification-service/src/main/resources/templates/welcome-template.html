@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <title>Bienvenido a Mooi</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #fafafa;
+            color: #333;
+            padding: 20px;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 600px;
+            margin: auto;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #2b6cb0;
+        }
+        .code {
+            font-size: 20px;
+            font-weight: bold;
+            background-color: #f1f5f9;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 20px 0;
+        }
+        .footer {
+            font-size: 13px;
+            color: #777;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>¡Bienvenido a Mooi Business!</h2>
+    <p>Hola <strong th:text="${username}">Usuario</strong>,</p>
+
+    <p>Gracias por registrarte en <strong>Mooi Business</strong>. Estamos encantados de tenerte con nosotros.</p>
+
+    <p>Para activar tu cuenta, utiliza el siguiente código:</p>
+
+    <div class="code" th:text="${activationCode}">XXXXXX</div>
+
+    <p>¡Nos alegra tenerte a bordo!</p>
+
+    <div class="footer">
+        Este correo fue enviado automáticamente por <a href="https://mooibusiness.com">MooiBusiness</a>. Por favor, no respondas a este mensaje.
+    </div>
+</div>
+</body>
+</html>

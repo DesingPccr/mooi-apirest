@@ -2,11 +2,18 @@ package com.mooi.service.catalog.controller;
 
 import com.mooi.service.catalog.dto.auth.AssignPermissionsDto;
 import com.mooi.service.catalog.dto.ui.MenuDto;
+import com.mooi.service.catalog.dto.ui.MenuRequest;
 import com.mooi.service.catalog.service.ui.MenuService;
+import com.mooi.shared.constants.MessageConstants;
+import com.mooi.shared.dto.ApiResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/menus")
@@ -31,11 +38,36 @@ public class MenuController {
         return menuService.create(dto);
     }
 
-    @PutMapping("/private/{id}")
+    @PutMapping("/private/{guid}")
     @PreAuthorize("hasRole('developer')")
-    public MenuDto update(@PathVariable Long id, @RequestBody MenuDto dto) {
-        return menuService.update(id, dto);
+    public ResponseEntity<ApiResponse<String>> update(@PathVariable UUID guid,
+                                                      @RequestBody MenuRequest request,
+                                                      HttpServletRequest servletRequest) {
+        try {
+            menuService.update(guid, request);
+            return ResponseEntity.ok(new ApiResponse<>(
+                    true,
+                    MessageConstants.MENU_EDIT_SUCCESS,
+                    null,
+                    servletRequest.getRequestURI(),
+                    HttpStatus.OK.value()
+            ));
+        }  catch (Exception ex) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse<>(
+                    false,
+                    MessageConstants.MENU_EDIT_ERROR + ex.getMessage(),
+                    null,
+                    servletRequest.getRequestURI(),
+                    HttpStatus.BAD_REQUEST.value()
+            ));
+        }
     }
+
+//    @PutMapping("/private/{id}")
+//    @PreAuthorize("hasRole('developer')")
+//    public MenuDto update(@PathVariable Long id, @RequestBody MenuDto dto) {
+//        return menuService.update(id, dto);
+//    }
 
     @DeleteMapping("/private/{id}")
     @PreAuthorize("hasRole('developer')")

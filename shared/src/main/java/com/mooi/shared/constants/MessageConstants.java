@@ -20,6 +20,8 @@ public class MessageConstants {
     public static final String USER_NOT_AUTHENTICATED = "Usuario no autenticado";
     public static final String MENU_REGISTERED_SUCCESS = "Menú registrado correctamente";
     public static final String MENU_REGISTER_ERROR = "Error al registrar el menú: ";
+    public static final String MENU_EDIT_SUCCESS = "Menú editado correctamente";
+    public static final String MENU_EDIT_ERROR = "Error al editar el menú: ";
     public static final String MENU_DELETE_SUCCESS = "Menú eliminado correctamente";
     public static final String MENU_DELETE_ERROR = "Error al eliminar el menú: ";
     public static final String COUNTRY_EDIT_SUCCESS = "País editado correctamente";

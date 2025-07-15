@@ -2,14 +2,9 @@ package com.mooi.service.catalog.repository.auth;
 
 import com.mooi.service.catalog.dto.auth.RoleDto;
 import com.mooi.service.catalog.model.auth.Role;
-import com.mooi.service.catalog.model.ui.Menu;
-import com.mooi.shared.enums.StatusEnum;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;

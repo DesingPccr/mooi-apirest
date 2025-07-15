@@ -1,7 +1,6 @@
 package com.mooi.service.catalog.model.catalog;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.mooi.service.catalog.model.auth.Permission;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

@@ -2,8 +2,6 @@ package com.mooi.service.security.dto;
 
 import com.mooi.service.security.model.Profile;
 
-import java.util.UUID;
-
 public record ProfileDto(
         Long id,
         String firstName,
