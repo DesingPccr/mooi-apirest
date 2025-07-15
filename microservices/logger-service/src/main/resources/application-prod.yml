@@ -1,0 +1,18 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: logger-service
+
+  web:
+    resources:
+      add-mappings: false
+    cors:
+      allowed-origins: "https://api.mooibusiness.com"
+      allowed-methods: "GET,POST,PUT,DELETE,OPTIONS"
+      allowed-headers: "*"
+      allow-credentials: true
+
+logs:
+  base-path: /logs

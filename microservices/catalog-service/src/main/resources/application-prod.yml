@@ -38,9 +38,6 @@ spring:
     hibernate:
       ddl-auto: none
 
-profiles:
-  active: dev
-
 logging:
   config: classpath:logback-spring.xml
   level:

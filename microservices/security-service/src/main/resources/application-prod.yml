@@ -43,9 +43,6 @@ spring:
     hibernate:
       ddl-auto: none
 
-profiles:
-  active: dev
-
 jwt:
   secret: dev-secret
 
