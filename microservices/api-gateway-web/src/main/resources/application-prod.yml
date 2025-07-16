@@ -1,0 +1,40 @@
+server:
+  port: 8080
+
+spring:
+  jackson:
+    time-zone: America/Lima
+  application:
+    name: apigateway-web
+
+  security:
+    user: {}
+
+  cloud:
+    gateway:
+      default-filters:
+        - RemoveRequestHeader=Cookie
+      routes:
+        - id: catalog-service
+          uri: http://catalog-service:8082
+          predicates:
+            - Path=/api/catalog/**
+          filters:
+            - StripPrefix=2
+
+        - id: security-service
+          uri: http://security-service:8083
+          predicates:
+            - Path=/api/security/**
+          filters:
+            - StripPrefix=2
+
+        - id: logger-service
+          uri: http://logger-service:8085
+          predicates:
+            - Path=/api/logger/**
+          filters:
+            - StripPrefix=2
+
+jwt:
+  secret: dev-secret
