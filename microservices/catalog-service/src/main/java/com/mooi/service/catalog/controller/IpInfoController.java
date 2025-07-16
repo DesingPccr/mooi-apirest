@@ -1,4 +1,4 @@
-package com.mooi.service.catalog;
+package com.mooi.service.catalog.controller;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
