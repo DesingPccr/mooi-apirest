@@ -5,6 +5,8 @@ catalog-service:
   url: http://catalog-service:8082
 
 spring:
+  jackson:
+    time-zone: America/Lima
   application:
     name: security-service
 
