@@ -30,6 +30,7 @@ gradle-wrapper.properties
 
 # Docker
 docker-compose.yml
+docker-compose.prod.yml
 #Docker files
 #microservices/api-gateway-mobile/Dockerfile
 #microservices/api-gateway-web/Dockerfile
@@ -41,13 +42,17 @@ docker-compose.yml
 #microservices/user-service/Dockerfile
 
 # Application-specific files Catalog Service
-#microservices/catalog-service/src/main/resources/application.yml
 microservices/catalog-service/src/main/resources/application-dev.yml
-#microservices/catalog-service/src/main/resources/application-prod.yml
+microservices/catalog-service/src/main/resources/application-prod.yml
 # Application configuration files Security Service
-#microservices/security-service/src/main/resources/application.yml
 microservices/security-service/src/main/resources/application-dev.yml
-#microservices/security-service/src/main/resources/application-prod.yml
+microservices/security-service/src/main/resources/application-prod.yml
+# Application Notification files Security Service
+microservices/notification-service/src/main/resources/application-dev.yml
+microservices/notification-service/src/main/resources/application-prod.yml
+# Application Logger files Security Service
+microservices/logger-service/src/main/resources/application-dev.yml
+microservices/logger-service/src/main/resources/application-prod.yml
 
 # Eclipse
 .project
@@ -74,6 +79,7 @@ logs/
 
 # Environment files
 .env
+.rabbitmq.env
 *.env
 
 # OS-specific files
