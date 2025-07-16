@@ -1,6 +1,7 @@
 package com.mooi.service.security.security.config;
 
-import com.mooi.service.security.security.filter.JwtAuthenticationFilter;
+//import com.mooi.service.security.security.filter.JwtAuthenticationFilter;
+import com.mooi.shared.security.JwtAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
