@@ -21,7 +21,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                                 .requestMatchers(
                                         "/roles/public/**",
-                                        "/ipinfo/public/**"
+                                        "/ipinfo/public"
                                 ).permitAll()
                                 .anyRequest().authenticated()
                 )
