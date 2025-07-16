@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration scan="false">
+
+    <property name="LOG_PATH" value="/app/logs"/>
+    <property name="LOG_FILE" value="${LOG_PATH}/app.json"/>
+    <property name="LOG_LEVEL" value="INFO"/>
+    <property name="SERVICE_NAME" value="api-gateway-web"/>
+    <property name="ENVIRONMENT" value="docker"/>
+
+    <!-- Appender JSON para archivo -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_FILE}</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/app.%d{yyyy-MM-dd}.json</fileNamePattern>
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+        <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+            <providers>
+                <timestamp>
+                    <fieldName>@timestamp</fieldName>
+                </timestamp>
+                <logLevel>
+                    <fieldName>level</fieldName>
+                </logLevel>
+                <loggerName>
+                    <fieldName>logger_name</fieldName>
+                </loggerName>
+                <threadName>
+                    <fieldName>thread_name</fieldName>
+                </threadName>
+                <message>
+                    <fieldName>message</fieldName>
+                </message>
+                <stackTrace>
+                    <fieldName>stack_trace</fieldName>
+                </stackTrace>
+                <arguments/>
+                <structuredArguments>
+                    <includeNonStructuredArguments>false</includeNonStructuredArguments>
+                </structuredArguments>
+                <globalCustomFields>{"service":"${SERVICE_NAME}","environment":"${ENVIRONMENT}"}</globalCustomFields>
+                <mdc/>
+            </providers>
+        </encoder>
+    </appender>
+
+    <!-- Appender consola opcional -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+            <providers>
+                <timestamp/>
+                <logLevel/>
+                <loggerName/>
+                <threadName/>
+                <message/>
+                <stackTrace/>
+                <arguments/>
+                <structuredArguments/>
+            </providers>
+        </encoder>
+    </appender>
+
+    <!-- 🎯 SOLO logs de clases dentro de 'controller' -->
+    <logger name="com.mooi.web.apigateway.controller" level="INFO" additivity="false">
+        <appender-ref ref="FILE"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <!-- 📦 Evitar logs informativos de librerías -->
+    <logger name="org.springframework" level="WARN"/>
+    <logger name="org.apache" level="WARN"/>
+    <logger name="org.hibernate" level="WARN"/>
+    <logger name="org.jboss" level="WARN"/>
+    <logger name="com.mooi.web.apigateway" level="WARN"/> <!-- limitar todo el resto de tu app -->
+
+    <!-- 🌐 Root al mínimo (por si algo se escapa) -->
+    <root level="ERROR">
+        <appender-ref ref="FILE"/>
+    </root>
+
+</configuration>

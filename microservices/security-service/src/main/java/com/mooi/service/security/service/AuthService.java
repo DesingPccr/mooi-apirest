@@ -51,8 +51,8 @@ public class AuthService {
 
         logger.info("User Email" + user.getEmail());
         logger.info("User name" + user.getUsername());
-        logger.info("Password In: " + request.getPassword() + "  user password: " + user.getPassword());
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            logger.warn("Incorrect password");
 
             throw new BusinessException(MessageConstants.INVALID_CREDENTIALS);
         }
