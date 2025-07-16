@@ -5,14 +5,14 @@ spring:
   application:
     name: catalog-service
 
-  web:
-    resources:
-      add-mappings: false
-    cors:
-      allowed-origins: "https://api.mooibusiness.com"
-      allowed-methods: "GET,POST,PUT,DELETE,OPTIONS"
-      allowed-headers: "*"
-      allow-credentials: true
+#  web:
+#    resources:
+#      add-mappings: false
+#    cors:
+#      allowed-origins: "https://api.mooibusiness.com"
+#      allowed-methods: "GET,POST,PUT,DELETE,OPTIONS"
+#      allowed-headers: "*"
+#      allow-credentials: true
 
 
   datasource:
