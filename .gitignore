@@ -41,6 +41,9 @@ docker-compose.prod.yml
 #microservices/security-service/Dockerfile
 #microservices/user-service/Dockerfile
 
+# Application-specific files Api Gateway Web Service
+microservices/api-gateway-web/src/main/resources/application-dev.yml
+microservices/api-gateway-web/src/main/resources/application-prod.yml
 # Application-specific files Catalog Service
 microservices/catalog-service/src/main/resources/application-dev.yml
 microservices/catalog-service/src/main/resources/application-prod.yml
