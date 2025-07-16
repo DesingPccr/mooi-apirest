@@ -64,6 +64,13 @@ logging:
     org.apache.http: WARN
     org.apache.hc: WARN
 
+# application-dev.yml
+app:
+  cors:
+    allowed-origins:
+      - "http://localhost:4200"
+
+
 # Variables para SEQ HTTP
 #seq:
 #  host: ${SEQ_HOST:localhost}
