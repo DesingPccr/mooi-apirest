@@ -51,3 +51,9 @@ logging:
     org.springframework.security: INFO
     org.apache.http: WARN
     org.apache.hc: WARN
+
+# application-prod.yml
+app:
+  cors:
+    allowed-origins:
+      - "https://api.mooibusiness.com"
