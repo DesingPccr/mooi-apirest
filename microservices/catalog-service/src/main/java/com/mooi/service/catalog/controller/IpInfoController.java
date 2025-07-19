@@ -1,5 +1,8 @@
 package com.mooi.service.catalog.controller;
 
+import com.maxmind.geoip2.DatabaseReader;
+import com.maxmind.geoip2.exception.AddressNotFoundException;
+import com.maxmind.geoip2.model.CityResponse;
 import com.mooi.service.catalog.service.geoip.GeoLocationService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
@@ -14,6 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
+import java.io.File;
+import java.net.InetAddress;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -29,6 +34,7 @@ public class IpInfoController {
     @GetMapping("/public")
     public ResponseEntity<Map<String, Object>> getGeoInfo(HttpServletRequest request) {
         Map<String, Object> response = new HashMap<>();
+
         try {
             String ip = getClientIp(request);
             String location = geoLocationService.getLocation(ip);
@@ -48,20 +54,4 @@ public class IpInfoController {
         }
         return request.getRemoteAddr();
     }
-
-//    @GetMapping("/public")
-//    public ResponseEntity<String> getIpInfo() {
-//        try {
-//            RestTemplate restTemplate = new RestTemplate();
-//            String url = "http://ip-api.com/json"; // usa http en backend
-//            String result = restTemplate.getForObject(url, String.class);
-//            return ResponseEntity.ok(result);
-//        } catch (RestClientException e) {
-//            logger.error("Error al obtener la IP pública: {}", e.getMessage(), e);
-//            return ResponseEntity.status(500).body("No se pudo obtener la información de IP.");
-//        } catch (Exception e) {
-//            logger.error("Error inesperado al obtener la IP: {}", e.getMessage(), e);
-//            return ResponseEntity.status(500).body("Error inesperado al procesar la solicitud.");
-//        }
-//    }
 }
