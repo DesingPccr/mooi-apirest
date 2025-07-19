@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @RestController
 @RequestMapping("/ipinfo")
 public class IpInfoController {
@@ -24,23 +27,26 @@ public class IpInfoController {
     GeoLocationService geoLocationService;
 
     @GetMapping("/public")
-    public ResponseEntity<String> getGeoInfo(HttpServletRequest request) {
+    public ResponseEntity<Map<String, Object>> getGeoInfo(HttpServletRequest request) {
+        Map<String, Object> response = new HashMap<>();
         try {
-//            String ip = request.getRemoteAddr(); // Puedes usar X-Forwarded-For si estás detrás de proxy
-//            String location = geoLocationService.getLocation(ip);
-//            return ResponseEntity.ok(location);
-            String ip = request.getHeader("X-Forwarded-For");
-            if (ip == null || ip.isEmpty()) {
-                ip = request.getRemoteAddr();
-            }
+            String ip = getClientIp(request);
             String location = geoLocationService.getLocation(ip);
-            return ResponseEntity.ok(location);
+            response.put("ip", ip);
+            response.put("location", location);
+            return ResponseEntity.ok(response);
         } catch (Exception e) {
-            // Loguea el error para diagnóstico
-            logger.error("Error obteniendo ubicación para IP", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("No se pudo obtener la ubicación de la IP.");
+            response.put("error", "No se pudo determinar la ubicación");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
+    }
+
+    private String getClientIp(HttpServletRequest request) {
+        String header = request.getHeader("X-Forwarded-For");
+        if (header != null && !header.isEmpty() && !"unknown".equalsIgnoreCase(header)) {
+            return header.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
     }
 
 //    @GetMapping("/public")
