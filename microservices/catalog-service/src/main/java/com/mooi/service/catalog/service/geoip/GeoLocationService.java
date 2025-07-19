@@ -18,7 +18,7 @@ public class GeoLocationService {
     @PostConstruct
     public void init() {
         try {
-            InputStream database = getClass().getClassLoader().getResourceAsStream("GeoLite2-City.mmdb");
+            InputStream database = getClass().getClassLoader().getResourceAsStream("geo/GeoLite2-City.mmdb");
             if (database == null) {
                 throw new RuntimeException("GeoLite2-City.mmdb no encontrado en resources");
             }
