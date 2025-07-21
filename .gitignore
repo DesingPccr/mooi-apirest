@@ -43,19 +43,19 @@ docker-compose.prod.yml
 
 # Application-specific files Api Gateway Web Service
 microservices/api-gateway-web/src/main/resources/application-dev.yml
-microservices/api-gateway-web/src/main/resources/application-prod.yml
+# microservices/api-gateway-web/src/main/resources/application-prod.yml
 # Application-specific files Catalog Service
 microservices/catalog-service/src/main/resources/application-dev.yml
-microservices/catalog-service/src/main/resources/application-prod.yml
-# Application configuration files Security Service
+# microservices/catalog-service/src/main/resources/application-prod.yml
+# Application-specific files Security Service
 microservices/security-service/src/main/resources/application-dev.yml
-microservices/security-service/src/main/resources/application-prod.yml
-# Application Notification files Security Service
+# microservices/security-service/src/main/resources/application-prod.yml
+# Application-specific files Notification Service
 microservices/notification-service/src/main/resources/application-dev.yml
-microservices/notification-service/src/main/resources/application-prod.yml
-# Application Logger files Security Service
+# microservices/notification-service/src/main/resources/application-prod.yml
+# Application-specific files Logger Service
 microservices/logger-service/src/main/resources/application-dev.yml
-microservices/logger-service/src/main/resources/application-prod.yml
+# microservices/logger-service/src/main/resources/application-prod.yml
 
 # Eclipse
 .project
