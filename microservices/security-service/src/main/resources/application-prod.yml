@@ -19,6 +19,12 @@ spring:
 #      allowed-headers: "*"
 #      allow-credentials: true
 
+  rabbitmq:
+    host: rabbitmq
+    port: ${RABBITMQ_PORT}
+    username: ${RABBITMQ_DEFAULT_USER}
+    password: ${RABBITMQ_DEFAULT_PASS}
+
   datasource:
     url: ${DB_URL}
     username: ${POSTGRES_USER}
