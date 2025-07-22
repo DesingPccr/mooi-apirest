@@ -65,6 +65,7 @@ public class AuthService {
     @Transactional
     public void register(SignupRequest request) {
         String email = request.getEmail().toLowerCase();
+        logger.info("--===> Inicio de creación de cuenta para Email" + email);
         validateEmail(email);
 
         RoleDto roleDto = catalogServiceClient.getRoleByName(RolesConstants.ROLE_BUSINESS_OWNER);
@@ -84,10 +85,12 @@ public class AuthService {
         }
 
         // Primero crear y guardar el profile
+        logger.info("Primero crear y guardar el profile");
         Profile profile = getProfile(request); // crea el profile desde el request
         profileRepo.save(profile);
 
         // Crear el usuario y asociar el profile
+        logger.info("Crear el usuario y asociar el profile");
         User user = buildUser(request, profile); // asegura que user.setProfile(profile) está hecho
         userRepo.save(user); // se guarda antes de crear UserRole, así tiene su ID
 
@@ -98,9 +101,12 @@ public class AuthService {
 //                .orElseThrow(() -> new BusinessException("Rol no encontrado en BD"));
 
         // Crear el ID compuesto
+        logger.info("Crear el ID compuesto");
         UserRoleId userRoleId = new UserRoleId(user.getId(), role.getId());
 
+
         // Crear la relación UserRole
+        logger.info("Crear la relación UserRole");
         UserRole userRole = new UserRole();
         userRole.setId(userRoleId);
         userRole.setUser(user);
@@ -108,18 +114,24 @@ public class AuthService {
         userRole.setDefault(true);
 
         // Asociar
+        logger.info("Asociar UserRole al usuario");
         user.getUserRoles().add(userRole);
 
         // Guardar el usuario actualizado con roles
+        logger.info("Guardar el usuario actualizado con roles");
         User userSaved = userRepo.save(user); // o userRoleRepo.save(userRole) si manejas separado
 
         // Generar y guardar el código de verificación
+        logger.info("Generar y guardar el código de verificación");
         EmailVerificationCode verificationCode = emailVerificationService.createVerificationCode(userSaved);
+        logger.info("Codigo de verificación generado: " + verificationCode.getCode());
 
-        // Prueba de notificacion con RabbitMQ
+        // Notificacion con RabbitMQ
+        logger.info("Notificación de bienvenida enviada a RabbitMQ");
         notificationPublisher.sendWelcomeEmail(userSaved.getEmail(), userSaved.getProfile().getFirstName(), verificationCode.getCode());
 
         // Guardamos la notificación de Bienvenida
+        logger.info("Guardamos la notificación de Bienvenida");
         Notifications notification = Notifications.builder()
                 .user(userSaved)
                 .type("WELCOME")
