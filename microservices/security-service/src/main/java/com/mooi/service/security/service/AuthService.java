@@ -42,8 +42,6 @@ public class AuthService {
     private final JwtService jwtService;
     private final NotificationPublisher notificationPublisher;
 
-
-
     public Map<String, String> login(AuthRequest request) {
         String email = request.getEmail().toLowerCase();
         User user = userRepo.findByEmailWithRolesAndPermissions(email)
@@ -58,6 +56,7 @@ public class AuthService {
         }
         Map<String, String> response = new HashMap<>();
         response.put("accessToken", jwtService.generateToken(user));
+        logger.info("User Token" + response.getOrDefault("accessToken", ""));
         response.put("refreshToken", jwtService.generateRefreshToken(user.getEmail()));
 
         return response;
@@ -195,10 +194,10 @@ public class AuthService {
             throw new BusinessException(MessageConstants.EMAIL_NOT_VALID);
         }
 
-        String domain = email.substring(email.indexOf("@") + 1);
-        if (!isDomainValid(domain)) {
-            throw new BusinessException(MessageConstants.EMAIL_DOMAIN_NOT_VALID);
-        }
+//        String domain = email.substring(email.indexOf("@") + 1);
+//        if (!isDomainValid(domain)) {
+//            throw new BusinessException(MessageConstants.EMAIL_DOMAIN_NOT_VALID + ", Email: " + email);
+//        }
     }
 
     private static String getUserName() {
@@ -207,18 +206,18 @@ public class AuthService {
         return "user-" + String.format("%05d", number);
     }
 
-    private static boolean isDomainValid(String domain) {
-        Hashtable<String, String> env = new Hashtable<>();
-        env.put("java.naming.factory.initial", "com.sun.jndi.dns.DnsContextFactory");
-
-        try {
-            DirContext dirContext = new InitialDirContext(env);
-            Attributes attrs = dirContext.getAttributes(domain, new String[]{"MX"});
-            String mxValue = (String) attrs.get("MX").get();
-
-            return (attrs.get("MX") != null && !mxValue.equals("0 localhost."));
-        } catch (Exception e) {
-            return false;
-        }
-    }
+//    private static boolean isDomainValid(String domain) {
+//        Hashtable<String, String> env = new Hashtable<>();
+//        env.put("java.naming.factory.initial", "com.sun.jndi.dns.DnsContextFactory");
+//
+//        try {
+//            DirContext dirContext = new InitialDirContext(env);
+//            Attributes attrs = dirContext.getAttributes(domain, new String[]{"MX"});
+//            String mxValue = (String) attrs.get("MX").get();
+//
+//            return (attrs.get("MX") != null && !mxValue.equals("0 localhost."));
+//        } catch (Exception e) {
+//            return false;
+//        }
+//    }
 }
