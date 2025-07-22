@@ -127,8 +127,15 @@ public class AuthService {
         logger.info("Codigo de verificación generado: " + verificationCode.getCode());
 
         // Notificacion con RabbitMQ
-        logger.info("Notificación de bienvenida enviada a RabbitMQ");
-        notificationPublisher.sendWelcomeEmail(userSaved.getEmail(), userSaved.getProfile().getFirstName(), verificationCode.getCode());
+//        logger.info("Notificación de bienvenida enviada a RabbitMQ");
+//        notificationPublisher.sendWelcomeEmail(userSaved.getEmail(), userSaved.getProfile().getFirstName(), verificationCode.getCode());
+        logger.info(">> Preparando envío de mensaje a RabbitMQ...");
+        try {
+            notificationPublisher.sendWelcomeEmail(userSaved.getEmail(), userSaved.getProfile().getFirstName(), verificationCode.getCode());
+            logger.info(">> Mensaje enviado a RabbitMQ correctamente.");
+        } catch (Exception e) {
+            logger.error(">> Error al enviar mensaje a RabbitMQ", e);
+        }
 
         // Guardamos la notificación de Bienvenida
         logger.info("Guardamos la notificación de Bienvenida");
