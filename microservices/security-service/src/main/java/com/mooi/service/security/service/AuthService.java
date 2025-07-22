@@ -144,7 +144,6 @@ public class AuthService {
                 .build();
 
         notificationsRepo.save(notification);
-
     }
 
 //    private String getActivationCode(){
