@@ -50,9 +50,9 @@ public class CountryMapper {
 
     public Country toEntity(CountryDto dto) {
         Country country = new Country();
-        country.setName(dto.getName());
-        country.setLocaleName(dto.getLocaleName());
-        country.setAbbreviation(dto.getAbbreviation());
+        country.setName(dto.getName().toUpperCase());
+        country.setLocaleName(dto.getLocaleName().toUpperCase());
+        country.setAbbreviation(dto.getAbbreviation().toUpperCase());
         country.setCurrency(dto.getCurrency());
         country.setCurrencySymbol(dto.getCurrencySymbol());
         country.setPhoneCode(dto.getPhoneCode());
@@ -70,8 +70,4 @@ public class CountryMapper {
         if (request.getNationality() != null) entity.setNationality(request.getNationality());
         if( request.getLaunchStatus() != null) entity.setLaunchStatus(request.getLaunchStatus());
     }
-
-//    public void deleteEntity(CountryDto dto) {
-//        dto.setStatus(StatusConstants.DELETED);
-//    }
 }
