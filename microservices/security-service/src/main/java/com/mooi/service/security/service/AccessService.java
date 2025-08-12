@@ -41,18 +41,13 @@ public class AccessService {
     }
 
     public List<Menu>  getMenuByUserGuid(UUID guidUser) {
-        logger.info("Fetching menus for user with ID: {}", guidUser);
         List<Menu> menus = _menuRepository.findAllByUserGuid(guidUser);
-        logger.info("Found {} menus for user with ID: {}", menus.size(), guidUser);
-        logger.info("menus: {}", menus);
         return menus;
     }
 
     public List<Menu> getMenuSuperAdmin() {
-        logger.info("Fetching menus for super admin");
-        List<Menu> menus = _menuRepository.findAll();
-        logger.info("Found {} menus for user super admin", menus.size());
-        logger.info("menus: {}", menus);
+//        List<Menu> menus = _menuRepository.findAllByStatus();
+        List<Menu> menus = _menuRepository.findAllByStatus("ACTIVE");
         return menus;
     }
 

@@ -1,6 +1,7 @@
 package com.mooi.service.catalog.controller;
 
 import com.mooi.service.catalog.dto.catalog.PreferenciaDto;
+import com.mooi.service.catalog.dto.location.CountryDto;
 import com.mooi.service.catalog.service.catalog.PreferenciaService;
 import com.mooi.shared.constants.MessageConstants;
 import com.mooi.shared.dto.ApiResponse;
@@ -22,11 +23,17 @@ public class PreferenciaController {
         this.preferenciaService = preferenciaService;
     }
 
+    @GetMapping("/public")
+    public List<PreferenciaDto> getPublic() {
+        return preferenciaService.getPublic();
+    }
+
     @GetMapping("/private")
     @PreAuthorize("hasRole('developer')")
     public List<PreferenciaDto> getPrivate() {
         return preferenciaService.getPrivate();
     }
+
 
     @PostMapping("/private")
     @PreAuthorize("hasRole('developer')")
