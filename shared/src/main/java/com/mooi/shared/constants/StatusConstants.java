@@ -8,3 +8,4 @@ public class StatusConstants {
     public static final String SUSPENDED = "SUSPENDED";
     public static final String DELETED = "DELETED";
 }
+

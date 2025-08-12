@@ -17,9 +17,6 @@ public class Preferencia {
     @Column(name = "id")
     private Long id;
 
-//    @Column(name = "maestro_id")
-//    private Long maestroId;
-
     @Column(name = "question")
     private String question;
 

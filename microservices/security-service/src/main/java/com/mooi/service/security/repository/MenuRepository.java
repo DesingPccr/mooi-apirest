@@ -21,5 +21,7 @@ public interface MenuRepository extends JpaRepository<Menu, UUID> {
         order by m.order asc
     """)
     List<Menu> findAllByUserGuid(@Param("guid") UUID guid);
+
+    List<Menu> findAllByStatus(String status);
 }
 
