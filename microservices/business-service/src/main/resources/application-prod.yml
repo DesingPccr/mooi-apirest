@@ -1,0 +1,61 @@
+server:
+  port: 8083
+
+catalog-service:
+  url: http://catalog-service:8082
+
+spring:
+  jackson:
+    time-zone: America/Lima
+  application:
+    name: security-service
+
+#  web:
+#    resources:
+#      add-mappings: false
+#    cors:
+#      allowed-origins: "https://mooibusiness.com"
+#      allowed-methods: "GET,POST,PUT,DELETE,OPTIONS"
+#      allowed-headers: "*"
+#      allow-credentials: true
+
+  rabbitmq:
+    host: rabbitmq
+    port: ${RABBITMQ_PORT}
+    username: ${RABBITMQ_DEFAULT_USER}
+    password: ${RABBITMQ_DEFAULT_PASS}
+
+  datasource:
+    url: ${DB_URL}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      idle-timeout: 30000
+      connection-timeout: 30000
+      max-lifetime: 600000
+      auto-commit: true
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: true
+    properties:
+      hibernate:
+        default_schema: auth
+        format_sql: true
+    hibernate:
+      ddl-auto: none
+
+jwt:
+  secret: dev-secret
+
+logging:
+  config: classpath:logback-spring.xml
+  level:
+    com.mooi.service.security: DEBUG
+    org.springframework.web: INFO
+    org.springframework.security: INFO
+    org.apache.http: WARN
+    org.apache.hc: WARN
