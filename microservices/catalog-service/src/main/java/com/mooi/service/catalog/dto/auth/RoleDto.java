@@ -1,6 +1,5 @@
 package com.mooi.service.catalog.dto.auth;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -17,7 +16,6 @@ public class RoleDto {
     private String status;
     private OffsetDateTime createdAt;
     private UUID guid;
-//    private Set<Permission> permissions = new HashSet<>();
 
     public RoleDto() {}
 
@@ -27,6 +25,5 @@ public class RoleDto {
         this.description = description;
         this.createdAt = createdAt;
         this.guid = guid;
-
     }
 }

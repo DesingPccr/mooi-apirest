@@ -1,7 +1,5 @@
 package com.mooi.service.catalog.model.location;
 
-import com.mooi.shared.enums.StatusEnum;
-//import com.mooi.shared.enums.StatusEnumConverter;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

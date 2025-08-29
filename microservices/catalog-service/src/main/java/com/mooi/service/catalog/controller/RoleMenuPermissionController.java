@@ -2,9 +2,7 @@ package com.mooi.service.catalog.controller;
 
 import com.mooi.service.catalog.dto.auth.RoleMenuPermissionAssignRequest;
 import com.mooi.service.catalog.dto.auth.RoleMenuPermissionDto;
-import com.mooi.service.catalog.dto.ui.MenuDto;
 import com.mooi.service.catalog.service.auth.RoleMenuPermissionService;
-import org.apache.logging.log4j.Logger;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -15,7 +13,6 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/role-menu-permissions")
 public class RoleMenuPermissionController {
-    private final Logger logger = org.apache.logging.log4j.LogManager.getLogger(RoleMenuPermissionController.class);
 
     private final RoleMenuPermissionService roleMenuPermissionService;
 

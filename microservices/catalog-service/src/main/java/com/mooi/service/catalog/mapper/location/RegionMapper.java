@@ -3,7 +3,6 @@ package com.mooi.service.catalog.mapper.location;
 import com.mooi.service.catalog.dto.location.RegionDto;
 import com.mooi.service.catalog.dto.location.RegionPublicDto;
 import com.mooi.service.catalog.model.location.Region;
-import com.mooi.shared.enums.StatusEnum;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -11,14 +10,6 @@ import java.util.stream.Collectors;
 
 @Component
 public class RegionMapper {
-//    public RegionDto toDto(Region region) {
-//        RegionDto dto = new RegionDto();
-//        dto.setId(region.getId());
-//        dto.setCountryId(dto.getCountryId());
-//        dto.setName(region.getName());
-//        dto.setCode(region.getCode());
-//        return dto;
-//    }
 
     public RegionPublicDto toPublicDto(Region region) {
         RegionPublicDto dto = new RegionPublicDto();
@@ -61,8 +52,4 @@ public class RegionMapper {
         if (dto.getCode() != null) entity.setCode(dto.getCode());
         if (dto.getZipCode() != null) entity.setZipCode(dto.getZipCode());
     }
-
-//    public void deleteEntity(RegionDto dto) {
-//        dto.setStatus(StatusEnum.DELETED);
-//    }
 }

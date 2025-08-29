@@ -1,7 +1,6 @@
 package com.mooi.service.catalog.controller;
 
 import com.mooi.service.catalog.dto.catalog.PreferenciaDto;
-import com.mooi.service.catalog.dto.location.CountryDto;
 import com.mooi.service.catalog.service.catalog.PreferenciaService;
 import com.mooi.shared.constants.MessageConstants;
 import com.mooi.shared.dto.ApiResponse;

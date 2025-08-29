@@ -3,13 +3,11 @@ package com.mooi.service.security.controller;
 import com.mooi.service.security.model.User;
 import com.mooi.service.security.model.UserRole;
 import com.mooi.service.security.security.CustomUserDetails;
-import com.mooi.service.security.security.jwt.JwtService;
 import com.mooi.service.security.service.AccessService;
 import com.mooi.shared.constants.MessageConstants;
 import com.mooi.shared.dto.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -28,9 +26,6 @@ import java.util.Optional;
 @Validated
 public class PermissionController {
 
-    private static final Logger logger = org.slf4j.LoggerFactory.getLogger(AccessController.class);
-
-    private final JwtService jwtService;
 
     private final AccessService accessService;
 
@@ -58,15 +53,4 @@ public class PermissionController {
 
         return ResponseEntity.ok(permissions);
     }
-
-
-//    ✅ PermissionController (/permissions)
-//    Gestiona los permisos asignables a roles o acciones específicas del sistema.
-//
-//    Método	Ruta	Descripción
-//    GET	/permissions	Obtener todos los permisos
-//    GET	/permissions/{id}	Obtener permiso por ID
-//    POST	/permissions	Crear nuevo permiso
-//    PUT	/permissions/{id}	Actualizar permiso
-//    DELETE	/permissions/{id}	Eliminar permiso
 }

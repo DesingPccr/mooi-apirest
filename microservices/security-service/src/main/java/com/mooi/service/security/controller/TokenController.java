@@ -31,7 +31,6 @@ public class TokenController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid or expired refresh token");
         }
 
-        String username = jwtService.extractUsername(refreshToken);
         String newAccessToken = jwtService.generateToken(userDetails.getUser());
 
         Map<String, String> response = new HashMap<>();
@@ -40,7 +39,4 @@ public class TokenController {
         return ResponseEntity.ok(response);
 
     }
-//
-//    @PostMapping("/validate")
-//    public ResponseEntity<?> validateToken(@RequestBody TokenValidationRequest request) { ... }
 }

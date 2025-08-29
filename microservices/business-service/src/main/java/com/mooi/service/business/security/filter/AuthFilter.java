@@ -1,6 +1,5 @@
 package com.mooi.service.business.security.filter;
 
-import com.mooi.shared.constants.AuthConstants;
 import com.mooi.shared.service.JwtService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -14,7 +13,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.filter.GenericFilterBean;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 
 public class AuthFilter extends GenericFilterBean {
 

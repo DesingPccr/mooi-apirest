@@ -1,6 +1,5 @@
 package com.mooi.service.security.security;
 
-import com.mooi.service.security.model.Permission;
 import com.mooi.service.security.model.Role;
 import com.mooi.service.security.model.User;
 import com.mooi.service.security.model.UserRole;
@@ -34,15 +33,9 @@ public class CustomUserDetails implements UserDetails {
 
         if (defaultUserRole.isPresent()) {
             Role role = defaultUserRole.get().getRole();
-            logger.info("Role: {}", role.getName());
 
             // Agregar el rol como autoridad (opcional, pero común en Spring)
             authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getName()));
-
-            // Agregar los permisos del rol
-//            for (Permission permission : role.getPermissions()) {
-//                authorities.add(new SimpleGrantedAuthority(permission.getName()));
-//            }
         }
 
         return authorities;

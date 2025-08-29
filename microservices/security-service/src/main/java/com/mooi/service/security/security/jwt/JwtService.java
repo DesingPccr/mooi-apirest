@@ -1,10 +1,8 @@
 package com.mooi.service.security.security.jwt;
 
 import com.mooi.service.security.dto.RoleDto;
-import com.mooi.service.security.model.Permission;
 import com.mooi.service.security.model.Role;
 import com.mooi.service.security.model.User;
-import com.mooi.service.security.model.UserRole;
 import com.mooi.shared.constants.AuthConstants;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -14,12 +12,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
-import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
@@ -53,28 +49,16 @@ public String generateToken(User user) {
         return dto;
     }).collect(Collectors.toList());
 
-//    List<String> permissions = user.getUserRoles().stream()
-//            .filter(UserRole::isDefault)
-//            .findFirst()
-//            .map(UserRole::getRole)
-//            .map(role -> role.getPermissions().stream()
-//                    .map(Permission::getName)
-//                    .distinct()
-//                    .toList()
-//            )
-//            .orElse(Collections.emptyList());
-
     return Jwts.builder()
             .setSubject(user.getId().toString())
             .claim("username", user.getUsername())
             .claim("email", user.getEmail())
             .claim("roles", roles)
-//            .claim("permissions", permissions)
             .claim("country", user.getProfile().getCountry())
             .claim("profileId", user.getProfile().getId())
             .setIssuedAt(Date.from(issuedAt))
             .setExpiration(Date.from(expiresAt))
-            .setId(UUID.randomUUID().toString()) // jti, útil para revocación
+            .setId(UUID.randomUUID().toString()) 
             .signWith(this.key, SignatureAlgorithm.HS256)
             .compact();
 }
@@ -85,7 +69,7 @@ public String generateToken(User user) {
         Instant expiresAt = issuedAt.plus(AuthConstants.REFRESH_WEB_TOKEN_EXPIRATION_DAYS, ChronoUnit.DAYS);
         return Jwts.builder()
                 .setSubject(userId)
-                .setId(UUID.randomUUID().toString()) // jti
+                .setId(UUID.randomUUID().toString())
                 .setIssuedAt(Date.from(issuedAt))
                 .setExpiration(Date.from(expiresAt))
                 .signWith(this.key, SignatureAlgorithm.HS256)

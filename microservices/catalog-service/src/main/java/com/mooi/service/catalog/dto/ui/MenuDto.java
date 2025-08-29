@@ -1,12 +1,9 @@
 package com.mooi.service.catalog.dto.ui;
 
-import com.mooi.service.catalog.model.auth.Permission;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.HashSet;
-import java.util.Set;
 import java.util.UUID;
 
 @Getter
@@ -22,8 +19,6 @@ public class MenuDto {
     private Integer menuOrder;
     private String status;
     private UUID guid;
-//    private Set<Permission> permissions = new HashSet<>();
-
 
     public MenuDto() {}
 
