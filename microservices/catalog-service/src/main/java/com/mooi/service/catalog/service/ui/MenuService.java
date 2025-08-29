@@ -1,5 +1,6 @@
 package com.mooi.service.catalog.service.ui;
 
+import com.mooi.service.catalog.controller.MenuController;
 import com.mooi.service.catalog.dto.ui.MenuDto;
 import com.mooi.service.catalog.dto.ui.MenuRequest;
 import com.mooi.service.catalog.mapper.ui.MenuMapper;
@@ -9,7 +10,7 @@ import com.mooi.service.catalog.repository.auth.PermissionRepository;
 import com.mooi.service.catalog.repository.ui.MenuRepository;
 import com.mooi.shared.constants.StatusConstants;
 import jakarta.persistence.EntityNotFoundException;
-import org.slf4j.Logger;
+import org.apache.logging.log4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
@@ -20,11 +21,13 @@ import java.util.UUID;
 
 @Service
 public class MenuService {
+    private final Logger logger = org.apache.logging.log4j.LogManager.getLogger(MenuService.class);
     private final MenuRepository menuRepository;
     private final MenuMapper menuMapper;
     private final PermissionRepository permissionRepository;
 
-    private final static Logger logger = LoggerFactory.getLogger(MenuService.class);
+//    private final static Logger logger = LoggerFactory.getLogger(MenuService.class);
+
 
     public MenuService(MenuRepository menuRepository, MenuMapper menuMapper, PermissionRepository permissionRepository) {
         this.menuRepository = menuRepository;
@@ -33,6 +36,7 @@ public class MenuService {
     }
 
     public List<MenuDto> getPrivate() {
+        logger.info("Getting private menus");
         return menuMapper.toPrivateDtoList(menuRepository.findAll());
     }
 
@@ -67,25 +71,25 @@ public class MenuService {
         menuRepository.save(menu);
     }
 
-    public void assignPermissions(Long tableId, Set<Long> permissionIds) {
-        Menu menu = menuRepository.findById(tableId)
-                .orElseThrow(() -> new RuntimeException("Role not found"));
-
-        Set<Permission> permissions = new HashSet<>(permissionRepository.findAllById(permissionIds));
-        menu.setPermissions(permissions);
-
-        menuRepository.save(menu); // Actualiza la tabla menu_permissions
-    }
-
-    public void removePermission(Long menuId, Long permissionId) {
-        logger.info("Remove permission {} from table {}", permissionId, menuId);
-        Menu menu = menuRepository.findById(menuId)
-                .orElseThrow(() -> new RuntimeException("Role not found"));
-
-        Permission permission = permissionRepository.findById(permissionId)
-                .orElseThrow(() -> new RuntimeException("Permission not found"));
-
-        menu.getPermissions().remove(permission); // Remueve el permiso del set
-        menuRepository.save(menu); // Actualiza la relación en la tabla intermedia
-    }
+//    public void assignPermissions(Long tableId, Set<Long> permissionIds) {
+//        Menu menu = menuRepository.findById(tableId)
+//                .orElseThrow(() -> new RuntimeException("Role not found"));
+//
+//        Set<Permission> permissions = new HashSet<>(permissionRepository.findAllById(permissionIds));
+//        menu.setPermissions(permissions);
+//
+//        menuRepository.save(menu); // Actualiza la tabla menu_permissions
+//    }
+//
+//    public void removePermission(Long menuId, Long permissionId) {
+//        logger.info("Remove permission {} from table {}", permissionId, menuId);
+//        Menu menu = menuRepository.findById(menuId)
+//                .orElseThrow(() -> new RuntimeException("Role not found"));
+//
+//        Permission permission = permissionRepository.findById(permissionId)
+//                .orElseThrow(() -> new RuntimeException("Permission not found"));
+//
+//        menu.getPermissions().remove(permission); // Remueve el permiso del set
+//        menuRepository.save(menu); // Actualiza la relación en la tabla intermedia
+//    }
 }

@@ -57,7 +57,7 @@ public class AuthService {
         Map<String, String> response = new HashMap<>();
         response.put("accessToken", jwtService.generateToken(user));
         logger.info("User Token" + response.getOrDefault("accessToken", ""));
-        response.put("refreshToken", jwtService.generateRefreshToken(user.getEmail()));
+        response.put("refreshToken", jwtService.generateRefreshToken(user.getId().toString()));
 
         return response;
     }

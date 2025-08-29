@@ -35,7 +35,7 @@ public class RegionMapper {
     public RegionDto toPrivateDto(Region region) {
         RegionDto dto = new RegionDto();
         dto.setId(region.getId());
-        dto.setCountryId(dto.getCountryId());
+        dto.setCountry(dto.getCountry());
         dto.setName(region.getName());
         dto.setCode(region.getCode());
         dto.setZipCode(region.getZipCode());
@@ -49,7 +49,7 @@ public class RegionMapper {
 
     public Region toEntity(RegionDto dto) {
         Region entity = new Region();
-        entity.setCountryId(dto.getCountryId());
+        entity.setCountry(dto.getCountry());
         entity.setName(dto.getName());
         entity.setCode(dto.getCode());
         entity.setZipCode(dto.getZipCode());
@@ -62,7 +62,7 @@ public class RegionMapper {
         if (dto.getZipCode() != null) entity.setZipCode(dto.getZipCode());
     }
 
-    public void deleteEntity(RegionDto dto) {
-        dto.setStatus(StatusEnum.DELETED);
-    }
+//    public void deleteEntity(RegionDto dto) {
+//        dto.setStatus(StatusEnum.DELETED);
+//    }
 }

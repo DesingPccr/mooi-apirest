@@ -8,11 +8,15 @@ spring:
   web:
     resources:
       add-mappings: false
-    cors:
-      allowed-origins: "http://localhost:4200,https://funny-repeatedly-whippet.ngrok-free.app"
-      allowed-methods: "GET,POST,PUT,DELETE,OPTIONS"
-      allowed-headers: "*"
-      allow-credentials: true
+#    cors:
+#      allowed-origins: "http://localhost:4200,https://funny-repeatedly-whippet.ngrok-free.app"
+#      allowed-methods: "GET,POST,PUT,DELETE,OPTIONS"
+#      allowed-headers: "*"
+#      allow-credentials: true
+
+security:
+  jwt:
+    secret: ${JWT_SECRET}
 
 logs:
   base-path: /logs

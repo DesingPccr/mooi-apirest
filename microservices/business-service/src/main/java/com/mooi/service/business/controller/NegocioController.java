@@ -14,16 +14,16 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/business")
+@RequestMapping("/negocios")
 @Validated
-public class BusinessController {
+public class NegocioController {
     private final NegocioService negocioService;
 
     private final JwtService jwtService;
 
-    private static final Logger logger = LoggerFactory.getLogger(BusinessController.class);
+    private static final Logger logger = LoggerFactory.getLogger(NegocioController.class);
 
-    public BusinessController(NegocioService negocioService, JwtService jwtService) {
+    public NegocioController(NegocioService negocioService, JwtService jwtService) {
         this.negocioService = negocioService;
         this.jwtService = jwtService;
     }
@@ -33,13 +33,10 @@ public class BusinessController {
     public List<NegocioDto> getMyBusinesses(HttpServletRequest request) {
         // Extraer token del header
         String token = jwtService.resolveToken(request);
-        Long userId = jwtService.extractUserId(token); // solo el ID del usuario autenticado
+        Long userId = jwtService.extractUserId(token);
         if (userId == null) {
-            logger.warn("User ID not found in token");
             return List.of(); // o lanzar una excepción si prefieres
         }
-
-        logger.info("User ID: " + userId);
 
         return negocioService.getBusinessesByUser(userId);
     }

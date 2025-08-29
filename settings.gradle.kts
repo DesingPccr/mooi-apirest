@@ -8,8 +8,8 @@ include(
     ":microservices:security-service",
     ":microservices:notification-service",
     ":microservices:logger-service",
-
     ":microservices:business-service",
+
     ":microservices:fileserver-service",
     ":microservices:user-service"
 )

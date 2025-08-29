@@ -34,6 +34,11 @@ public class CountryController {
         return countryService.getPublicByName(name);
     }
 
+    @GetMapping("/public/business")
+    public  List<CountryDto> getPublicBusiness() {
+        return countryService.getPublicBusiness();
+    }
+
     // Métodos CRUD solo accesibles por usuarios con rol ADMIN
     @GetMapping("/private")
     @PreAuthorize("hasRole('developer')")

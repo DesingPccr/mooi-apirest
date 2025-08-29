@@ -30,53 +30,53 @@ public class PermissionController {
     }
 
 
-    @PostMapping("/private")
-    @PreAuthorize("hasRole('developer')")
-    public ResponseEntity<ApiResponse<String>> create(@RequestBody PermissionRequest request,
-                                                      HttpServletRequest servletRequest) {
-        try {
-            permissionService.create(request);
-            return ResponseEntity.ok(new ApiResponse<>(
-                    true,
-                    MessageConstants.MENU_REGISTERED_SUCCESS,
-                    null,
-                    servletRequest.getRequestURI(),
-                    HttpStatus.OK.value()
-            ));
-        }  catch (Exception ex) {
-//            logger.error(MessageConstants.USER_REGISTER_ERROR + ex.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse<>(
-                    false,
-                    MessageConstants.MENU_REGISTER_ERROR + ex.getMessage(),
-                    null,
-                    servletRequest.getRequestURI(),
-                    HttpStatus.BAD_REQUEST.value()
-            ));
-        }
-    }
-
-    @DeleteMapping("/private")
-    @PreAuthorize("hasRole('developer')")
-    public ResponseEntity<ApiResponse<String>> delete(@RequestBody PermissionRequest request,
-                                                      HttpServletRequest servletRequest) {
-        try {
-            permissionService.delete(request);
-            return ResponseEntity.ok(new ApiResponse<>(
-                    true,
-                    MessageConstants.MENU_DELETE_SUCCESS,
-                    null,
-                    servletRequest.getRequestURI(),
-                    HttpStatus.OK.value()
-            ));
-        }  catch (Exception ex) {
-//            logger.error(MessageConstants.USER_REGISTER_ERROR + ex.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse<>(
-                    false,
-                    MessageConstants.MENU_DELETE_ERROR + ex.getMessage(),
-                    null,
-                    servletRequest.getRequestURI(),
-                    HttpStatus.BAD_REQUEST.value()
-            ));
-        }
-    }
+//    @PostMapping("/private")
+//    @PreAuthorize("hasRole('developer')")
+//    public ResponseEntity<ApiResponse<String>> create(@RequestBody PermissionRequest request,
+//                                                      HttpServletRequest servletRequest) {
+//        try {
+//            permissionService.create(request);
+//            return ResponseEntity.ok(new ApiResponse<>(
+//                    true,
+//                    MessageConstants.MENU_REGISTERED_SUCCESS,
+//                    null,
+//                    servletRequest.getRequestURI(),
+//                    HttpStatus.OK.value()
+//            ));
+//        }  catch (Exception ex) {
+////            logger.error(MessageConstants.USER_REGISTER_ERROR + ex.getMessage());
+//            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse<>(
+//                    false,
+//                    MessageConstants.MENU_REGISTER_ERROR + ex.getMessage(),
+//                    null,
+//                    servletRequest.getRequestURI(),
+//                    HttpStatus.BAD_REQUEST.value()
+//            ));
+//        }
+//    }
+//
+//    @DeleteMapping("/private")
+//    @PreAuthorize("hasRole('developer')")
+//    public ResponseEntity<ApiResponse<String>> delete(@RequestBody PermissionRequest request,
+//                                                      HttpServletRequest servletRequest) {
+//        try {
+//            permissionService.delete(request);
+//            return ResponseEntity.ok(new ApiResponse<>(
+//                    true,
+//                    MessageConstants.MENU_DELETE_SUCCESS,
+//                    null,
+//                    servletRequest.getRequestURI(),
+//                    HttpStatus.OK.value()
+//            ));
+//        }  catch (Exception ex) {
+////            logger.error(MessageConstants.USER_REGISTER_ERROR + ex.getMessage());
+//            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse<>(
+//                    false,
+//                    MessageConstants.MENU_DELETE_ERROR + ex.getMessage(),
+//                    null,
+//                    servletRequest.getRequestURI(),
+//                    HttpStatus.BAD_REQUEST.value()
+//            ));
+//        }
+//    }
 }

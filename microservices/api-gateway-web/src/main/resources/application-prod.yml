@@ -36,8 +36,14 @@ spring:
           filters:
             - StripPrefix=2
 
-jwt:
-  secret: dev-secret
+        - id: business-service
+          uri: http://business-service:8086
+          predicates:
+            - Path=/api/business/**
+          filters:
+            - StripPrefix=2
+
+
 
 logging:
   config: classpath:logback-spring.xml
@@ -47,3 +53,6 @@ logging:
     org.springframework.security: INFO
     org.apache.http: WARN
     org.apache.hc: WARN
+
+jwt:
+  secret: ${JWT_SECRET}

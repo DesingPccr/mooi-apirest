@@ -8,6 +8,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/region")
@@ -17,9 +18,9 @@ public class RegionController {
 
     public RegionController(RegionService regionService) { this.regionService = regionService; }
 
-    @GetMapping("/public/{countryId}")
-    public List<Region> getPublic(@PathVariable Long countryId) {
-        return regionService.getPublic(countryId);
+    @GetMapping("/public/{countryGuid}")
+    public List<RegionPublicDto> getPublic(@PathVariable UUID countryGuid) {
+        return regionService.getPublic(countryGuid);
     }
 
     @GetMapping("/public/name/{name}")
@@ -28,27 +29,27 @@ public class RegionController {
     }
 
     // Métodos CRUD solo accesibles por usuarios con rol ADMIN
-    @GetMapping("/private/{countryId}")
+    @GetMapping("/private/{countryGuid}")
     @PreAuthorize("hasRole('developer')")
-    public List<Region> getPrivate(@PathVariable Long countryId) {
-        return regionService.getPrivate(countryId);
+    public List<RegionDto> getPrivate(@PathVariable UUID countryGuid) {
+        return regionService.getPrivate(countryGuid);
     }
 
-    @PostMapping("/private")
+    @PostMapping("/private/{countryGuid}")
     @PreAuthorize("hasRole('developer')")
-    public RegionDto create(@RequestBody RegionDto dto) {
-        return regionService.create(dto);
+    public RegionDto create(@PathVariable UUID countryGuid, @RequestBody RegionDto dto) {
+        return regionService.create(countryGuid, dto);
     }
 
-    @PutMapping("/private/{id}")
+    @PutMapping("/private/{countryGuid}")
     @PreAuthorize("hasRole('developer')")
-    public RegionDto update(@PathVariable Long id, @RequestBody RegionDto dto) {
-        return regionService.update(id, dto);
+    public RegionDto update(@PathVariable UUID countryGuid, @RequestBody RegionDto dto) {
+        return regionService.update(countryGuid, dto);
     }
 
-    @DeleteMapping("/private/{id}")
-    @PreAuthorize("hasRole('developer')")
-    public void delete(@PathVariable Long id) {
-        regionService.delete(id);
-    }
+//    @DeleteMapping("/private/{id}")
+//    @PreAuthorize("hasRole('developer')")
+//    public void delete(@PathVariable Long id) {
+//        regionService.delete(id);
+//    }
 }

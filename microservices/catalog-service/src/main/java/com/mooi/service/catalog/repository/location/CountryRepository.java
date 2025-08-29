@@ -23,6 +23,12 @@ public interface CountryRepository extends JpaRepository<Country, Long> {
     )
     List<Country> findByStatus(String status);
 
+    @Query(
+            value = "SELECT * FROM location.countries r WHERE r.launch_status = :launchStatus",
+            nativeQuery = true
+    )
+    List<Country> findByLaunchStatus(boolean launchStatus);
+
     @Query("SELECT r FROM Country r WHERE r.name = :name")
     Optional<Country> findByName(String name);
 }

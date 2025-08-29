@@ -14,6 +14,8 @@ public class PermissionMapper {
         PermissionDto dto = new PermissionDto();
         dto.setId(permission.getId());
         dto.setName(permission.getName());
+        dto.setDescription(permission.getDescription());
+        dto.setCode(permission.getCode());
 //        dto.setMenuId(permission.getMenu().getId());
 //        dto.setMenuName(permission.getMenu().getName());
 //        dto.setResource(permission.getResource());

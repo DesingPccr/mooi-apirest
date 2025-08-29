@@ -31,14 +31,19 @@ spring:
       auto-commit: true
 
   jpa:
-    database-platform: org.hibernate.dialect.PostgreSQLDialect
-    show-sql: true
+    open-in-view: false
+    show-sql: false
     properties:
       hibernate:
         default_schema: catalog
         format_sql: true
     hibernate:
       ddl-auto: none
+
+security:
+  jwt:
+    secret: ${JWT_SECRET}
+
 
 logging:
   config: classpath:logback-spring.xml

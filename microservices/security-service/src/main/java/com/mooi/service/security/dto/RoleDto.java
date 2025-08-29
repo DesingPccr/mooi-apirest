@@ -3,6 +3,8 @@ package com.mooi.service.security.dto;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.UUID;
+
 @Getter
 @Setter
 public class RoleDto {
@@ -10,5 +12,6 @@ public class RoleDto {
     private String name;
     private String description;
     private String status;
+    private UUID guid;
     private boolean isDefault;
 }

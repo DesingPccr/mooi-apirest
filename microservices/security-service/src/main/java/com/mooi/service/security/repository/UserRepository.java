@@ -14,7 +14,6 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     JOIN FETCH u.profile
     JOIN FETCH u.userRoles ur
     JOIN FETCH ur.role r
-    JOIN FETCH r.permissions
     WHERE u.email = :email
     """)
     Optional<User> findByEmailWithRolesAndPermissions(String email);
@@ -24,7 +23,6 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     JOIN FETCH u.profile
     JOIN FETCH u.userRoles ur
     JOIN FETCH ur.role r
-    JOIN FETCH r.permissions
     WHERE u.email = :email
         AND u.profile.identityDocument = :identityDocument
 """)

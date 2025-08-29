@@ -22,11 +22,12 @@ public class MenuDto {
     private Integer menuOrder;
     private String status;
     private UUID guid;
-    private Set<Permission> permissions = new HashSet<>();
+//    private Set<Permission> permissions = new HashSet<>();
+
 
     public MenuDto() {}
 
-    public MenuDto(Long id, String name, String description, String link, String icon, Long parentId, Integer menuOrder, UUID guid, Set<Permission> permissions) {
+    public MenuDto(Long id, String name, String description, String link, String icon, Long parentId, Integer menuOrder, UUID guid) {
         this.id = id;
         this.name = name;
         this.description = description;

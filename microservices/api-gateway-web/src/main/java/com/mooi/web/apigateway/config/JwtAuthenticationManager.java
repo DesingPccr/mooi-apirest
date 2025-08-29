@@ -2,6 +2,7 @@ package com.mooi.web.apigateway.config;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.ReactiveAuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -17,15 +18,15 @@ import java.util.List;
 @Component
 public class JwtAuthenticationManager implements ReactiveAuthenticationManager {
 
-    @Value("${jwt.secret}")
-    private String jwtSecret;
+    @Value("${security.jwt.secret}")
+    private String secret;
 
     @Override
     public Mono<Authentication> authenticate(Authentication authentication) {
         String token = authentication.getCredentials().toString();
         try {
             Claims claims = Jwts.parserBuilder()
-                    .setSigningKey(jwtSecret.getBytes(StandardCharsets.UTF_8))
+                    .setSigningKey(Keys.hmacShaKeyFor(secret.getBytes()))
                     .build()
                     .parseClaimsJws(token)
                     .getBody();

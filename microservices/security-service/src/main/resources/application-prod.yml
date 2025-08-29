@@ -39,8 +39,8 @@ spring:
       auto-commit: true
 
   jpa:
-    database-platform: org.hibernate.dialect.PostgreSQLDialect
-    show-sql: true
+    open-in-view: false
+    show-sql: false
     properties:
       hibernate:
         default_schema: auth
@@ -48,8 +48,9 @@ spring:
     hibernate:
       ddl-auto: none
 
-jwt:
-  secret: dev-secret
+security:
+  jwt:
+    secret: ${JWT_SECRET}
 
 logging:
   config: classpath:logback-spring.xml

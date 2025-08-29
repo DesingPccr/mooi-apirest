@@ -16,5 +16,10 @@ spring:
 #      allowed-headers: "*"
 #      allow-credentials: true
 
+security:
+  jwt:
+    secret: ${JWT_SECRET}
+
+
 logs:
   base-path: /logs

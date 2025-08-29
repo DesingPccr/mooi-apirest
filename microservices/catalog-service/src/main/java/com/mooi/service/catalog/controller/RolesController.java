@@ -1,9 +1,9 @@
 package com.mooi.service.catalog.controller;
 
-import com.mooi.service.catalog.dto.auth.AssignPermissionsDto;
 import com.mooi.service.catalog.dto.auth.RoleDto;
 import com.mooi.service.catalog.dto.auth.RolePermissionWithMenuIdDto;
 import com.mooi.service.catalog.service.auth.RolesService;
+import org.apache.logging.log4j.Logger;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,8 +12,10 @@ import java.util.List;
 @RestController
 @RequestMapping("/roles")
 public class RolesController {
+    private final Logger logger = org.apache.logging.log4j.LogManager.getLogger(RolesController.class);
 
     private final RolesService rolesService;
+
 
     public RolesController(RolesService rolesService) {
         this.rolesService = rolesService;
@@ -33,6 +35,7 @@ public class RolesController {
     @GetMapping("/private")
     @PreAuthorize("hasRole('developer')")
     public List<RoleDto> getPrivate() {
+        logger.info("GET /roles/private");
         return rolesService.getPrivate();
     }
 
@@ -60,11 +63,11 @@ public class RolesController {
         rolesService.delete(id);
     }
 
-    @PostMapping("/private/{id}/permissions")
-    public void assignPermissions(@RequestBody AssignPermissionsDto dto) { rolesService.assignPermissions(dto.getTableId(), dto.getPermissionIds()); }
-
-    @DeleteMapping("/private/{roleId}/permissions/{permissionId}")
-    @PreAuthorize("hasRole('developer')")
-    public void removePermission(@PathVariable Long roleId,
-                                 @PathVariable Long permissionId) { rolesService.removePermission(roleId, permissionId); }
+//    @PostMapping("/private/{id}/permissions")
+//    public void assignPermissions(@RequestBody AssignPermissionsDto dto) { rolesService.assignPermissions(dto.getTableId(), dto.getPermissionIds()); }
+//
+//    @DeleteMapping("/private/{roleId}/permissions/{permissionId}")
+//    @PreAuthorize("hasRole('developer')")
+//    public void removePermission(@PathVariable Long roleId,
+//                                 @PathVariable Long permissionId) { rolesService.removePermission(roleId, permissionId); }
 }

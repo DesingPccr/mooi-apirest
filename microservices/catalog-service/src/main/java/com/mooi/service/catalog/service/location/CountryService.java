@@ -33,6 +33,10 @@ public class CountryService {
         return countryMapper.toPublicDtoList(countryRepository.findByStatus(StatusConstants.ACTIVE));
     }
 
+    public List<CountryDto> getPublicBusiness() {
+        return countryMapper.toPublicDtoList(countryRepository.findByLaunchStatus(StatusConstants.LAUNCHED));
+    }
+
     public List<CountryDto> getPrivate() {
         return countryMapper.toPrivateDtoList(countryRepository.findAll());
     }

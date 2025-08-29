@@ -34,8 +34,6 @@ public class PreferenciaService {
 
     public List<PreferenciaDto> getPublic() {
         List<PreferenciaFlatDto> flatList = preferenciaRepository.findPreferenciasConItems(PreferencesConstants.NEGOCIO);
-        logger.info("PreferenciaService.getPublic() - flatList size: {}", flatList.size());
-        logger.info(flatList.toString());
 
         Map<Long, PreferenciaDto> map = new LinkedHashMap<>();
 

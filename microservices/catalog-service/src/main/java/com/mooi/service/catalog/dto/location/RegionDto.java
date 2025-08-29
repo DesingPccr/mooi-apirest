@@ -1,5 +1,6 @@
 package com.mooi.service.catalog.dto.location;
 
+import com.mooi.service.catalog.model.location.Country;
 import com.mooi.shared.enums.StatusEnum;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -10,17 +11,18 @@ import lombok.Setter;
 @AllArgsConstructor
 public class RegionDto {
     private Long id;
-    private Long countryId;
+    private Country country;
+//    private Long countryId;
     private String name;
     private String code;
     private String zipCode;
-    private StatusEnum status;
+    private String status;
 
     public RegionDto() {}
 
-    public RegionDto(Long id, Long countryId, String name, String code, String zipCode) {
+    public RegionDto(Long id, Country country, String name, String code, String zipCode) {
         this.id = id;
-        this.countryId = countryId;
+        this.country = country;
         this.name = name;
         this.code = code;
         this.zipCode = zipCode;

@@ -1,4 +1,9 @@
 package com.mooi.service.business.repository.negocio;
 
-public interface NegocioRepository {
+import com.mooi.service.business.model.business.Businesses;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface NegocioRepository extends JpaRepository<Businesses, Long> {
 }

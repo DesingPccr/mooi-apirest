@@ -13,6 +13,7 @@ public class CountryMapper {
     public CountryDto toPublicDto(Country country) {
         CountryDto dto = new CountryDto();
         dto.setId(country.getId());
+        dto.setGuid(country.getGuid());
         dto.setName(country.getName());
         dto.setLocaleName(country.getLocaleName());
         dto.setAbbreviation(country.getAbbreviation());

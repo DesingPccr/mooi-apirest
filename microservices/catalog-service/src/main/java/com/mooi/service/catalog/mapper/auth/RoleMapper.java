@@ -36,7 +36,7 @@ public class RoleMapper {
         dto.setStatus(role.getStatus());
         dto.setCreatedAt(role.getCreatedAt());
         dto.setGuid(role.getGuid());
-        dto.setPermissions(role.getPermissions());
+//        dto.setPermissions(role.getPermissions());
         return dto;
     }
 

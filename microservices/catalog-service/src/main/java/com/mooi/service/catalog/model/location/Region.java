@@ -6,6 +6,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.UUID;
+
 @Getter
 @Setter
 @Entity
@@ -16,10 +18,9 @@ public class Region {
     @Column(name = "id")
     private Long id;
 
-//    @ManyToOne(fetch = FetchType.LAZY)
-//    @JoinColumn(name = "country_id", nullable = false)
-    @Column(name = "country_id")
-    private Long countryId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "country_id", referencedColumnName = "id")
+    private Country country;
 
     @Column(name = "name")
     private String name;
@@ -30,8 +31,9 @@ public class Region {
     @Column(name = "zip_code")
     private String zipCode;
 
-//    @Enumerated(EnumType.STRING)
-//    @Convert(converter = StatusEnumConverter.class)
-    @Column(name = "status", columnDefinition = "shared.status_enum")
-    private StatusEnum status;
+    @Column(name = "status", nullable = false, updatable = false, insertable = false)
+    private String status;
+
+    @Column(name = "guid", nullable = false, updatable = false, insertable = false)
+    private UUID guid;
 }

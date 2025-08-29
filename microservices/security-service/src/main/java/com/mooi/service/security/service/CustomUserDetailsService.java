@@ -12,7 +12,7 @@ import org.slf4j.Logger;
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
 
-    Logger logger = org.slf4j.LoggerFactory.getLogger(CustomUserDetailsService.class);
+//    Logger logger = org.slf4j.LoggerFactory.getLogger(CustomUserDetailsService.class);
 
     private final UserRepository userRepository; // tu repositorio
 
@@ -22,10 +22,13 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        logger.info("Buscando usuario: {}", username);
+//        logger.info("Buscando usuario: {}", username);
         User user = userRepository.findByEmailWithRolesAndPermissions(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado---"));
 //        System.out.println("User role: " + user.getRoles().getName());
+//        logger.info("Usuario logeado: {}", user.getUsername());
+//        logger.info("Usuario encontrado: {}", user);
+
         return new CustomUserDetails(user);
     }
 }

@@ -23,7 +23,7 @@ public class MenuMapper {
         dto.setMenuOrder(menu.getMenuOrder());
         dto.setStatus(menu.getStatus());
         dto.setGuid(menu.getGuid());
-        dto.setPermissions(menu.getPermissions());
+//        dto.setPermissions(menu.getPermissions());
         return dto;
     }
 

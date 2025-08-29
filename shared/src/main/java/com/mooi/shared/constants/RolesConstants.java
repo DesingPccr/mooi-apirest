@@ -5,5 +5,5 @@ public class RolesConstants {
     public static final String ROLE_USER = "user";
     public static final String ROLE_MODERATOR = "moderator";
     public static final String ROLE_DEVELOPER = "developer";
-    public static final String ROLE_BUSINESS_OWNER = "business_owner";
+    public static final String ROLE_BUSINESS_OWNER = "business";
 }

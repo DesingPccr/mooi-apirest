@@ -4,7 +4,7 @@
     <property name="LOG_PATH" value="/app/logs"/>
     <property name="LOG_FILE" value="${LOG_PATH}/app.json"/>
     <property name="LOG_LEVEL" value="INFO"/>
-    <property name="SERVICE_NAME" value="security-service"/>
+    <property name="SERVICE_NAME" value="business-service"/>
     <property name="ENVIRONMENT" value="docker"/>
 
     <!-- Appender JSON para archivo -->
@@ -61,7 +61,7 @@
     </appender>
 
     <!-- 🎯 SOLO logs de clases dentro de 'controller' -->
-    <logger name="com.mooi.service.security.controller" level="INFO" additivity="false">
+    <logger name="com.mooi.service.business.controller" level="INFO" additivity="false">
         <appender-ref ref="FILE"/>
         <appender-ref ref="CONSOLE"/>
     </logger>
@@ -71,7 +71,7 @@
     <logger name="org.apache" level="WARN"/>
     <logger name="org.hibernate" level="WARN"/>
     <logger name="org.jboss" level="WARN"/>
-    <logger name="com.mooi.service.security" level="WARN"/> <!-- limitar todo el resto de tu app -->
+    <logger name="com.mooi.service.business" level="WARN"/> <!-- limitar todo el resto de tu app -->
 
     <!-- 🌐 Root al mínimo (por si algo se escapa) -->
     <root level="ERROR">

@@ -7,7 +7,7 @@ import org.springframework.context.annotation.ComponentScan;
 @SpringBootApplication
 @ComponentScan(basePackages = {
         "com.mooi.service.logger",          // el paquete local de este microservicio
-        "com.mooi.shared.security"   // el paquete de beans compartidos
+        "com.mooi.shared"   // el paquete de beans compartidos
 })
 public class LoggerServiceApplication {
     public static void main(String[] args) {

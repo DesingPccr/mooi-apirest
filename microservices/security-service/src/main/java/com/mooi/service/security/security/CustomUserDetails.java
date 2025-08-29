@@ -4,6 +4,8 @@ import com.mooi.service.security.model.Permission;
 import com.mooi.service.security.model.Role;
 import com.mooi.service.security.model.User;
 import com.mooi.service.security.model.UserRole;
+import lombok.Getter;
+import org.slf4j.Logger;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -12,32 +14,15 @@ import java.util.*;
 
 public class CustomUserDetails implements UserDetails {
 
+    Logger logger = org.slf4j.LoggerFactory.getLogger(CustomUserDetails.class);
+
+    @Getter
     private final User user;
 
     public CustomUserDetails(User user) {
         this.user = user;
-    }
 
-    public User getUser() {
-        return user;
     }
-
-//    @Override
-//    public Collection<? extends GrantedAuthority> getAuthorities() {
-//        Set<GrantedAuthority> authorities = new HashSet<>();
-//
-//        for (Role role : user.getRoles()) {
-//            // Agregar el rol como autoridad (opcional, prefijado)
-//            authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getName()));
-//
-//            // Agregar los permisos del rol
-//            for (Permission permission : role.getPermissions()) {
-//                authorities.add(new SimpleGrantedAuthority(permission.getName()));
-//            }
-//        }
-//
-//        return authorities;
-//    }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -49,19 +34,19 @@ public class CustomUserDetails implements UserDetails {
 
         if (defaultUserRole.isPresent()) {
             Role role = defaultUserRole.get().getRole();
+            logger.info("Role: {}", role.getName());
 
             // Agregar el rol como autoridad (opcional, pero común en Spring)
             authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getName()));
 
             // Agregar los permisos del rol
-            for (Permission permission : role.getPermissions()) {
-                authorities.add(new SimpleGrantedAuthority(permission.getName()));
-            }
+//            for (Permission permission : role.getPermissions()) {
+//                authorities.add(new SimpleGrantedAuthority(permission.getName()));
+//            }
         }
 
         return authorities;
     }
-
 
     public String getEmail() {
         return  user.getEmail();

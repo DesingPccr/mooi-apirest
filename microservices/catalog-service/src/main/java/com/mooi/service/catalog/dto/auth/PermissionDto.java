@@ -12,6 +12,8 @@ import java.util.UUID;
 public class PermissionDto {
     private Long id;
     private String name;
+    private String code;
+    private String description;
 
 //    private String resource;
 //    private String action;

@@ -22,17 +22,29 @@ dependencies {
 //    implementation("org.springframework.boot:spring-boot-starter-web")
 //    implementation("org.springframework.boot:spring-boot-starter")
 ////    implementation("org.postgresql:postgresql:42.7.3")
-    implementation("org.springframework.boot:spring-boot-starter-web:3.4.2")
+//    implementation("org.springframework.boot:spring-boot-starter-web:3.4.2")
 
 //    implementation("org.springframework.boot:spring-boot-starter-actuator")
 
-    implementation(("jakarta.persistence:jakarta.persistence-api:3.1.0"))
+//    implementation(("jakarta.persistence:jakarta.persistence-api:3.1.0"))
 
     implementation("org.springframework.boot:spring-boot-starter-security")
+
+    // JWT (jjwt API + impl + jackson)
+    implementation("io.jsonwebtoken:jjwt-api:0.11.5")
+    implementation("io.jsonwebtoken:jjwt-impl:0.11.5")
+    implementation("io.jsonwebtoken:jjwt-jackson:0.11.5") // usa Jackson para deserializar claims
+
+    // Jakarta Servlet (para HttpServletRequest)
+    implementation("jakarta.servlet:jakarta.servlet-api:6.0.0")
+
+    // Spring Context (para @Component y @Value)
+    implementation("org.springframework:spring-context")
 
 //    implementation("com.datalust:logback-encoder:7.4")
 
 //    implementation("org.springframework.boot:spring-boot-starter-data-jpa:3.2.5")
+
 //
 //    implementation("org.springframework.boot:spring-boot-starter-security:3.2.5")
 //
@@ -54,6 +66,8 @@ dependencies {
     // Lombok
     compileOnly("org.projectlombok:lombok:1.18.34")
     annotationProcessor("org.projectlombok:lombok:1.18.34")
+    // LOGGER
+    implementation("net.logstash.logback:logstash-logback-encoder:7.4")
 //    implementation(springboot.security)
 ////    implementation(database.dataJpa)
 //    implementation(jjwt.api)

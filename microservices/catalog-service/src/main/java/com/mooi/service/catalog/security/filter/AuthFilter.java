@@ -1,6 +1,7 @@
 package com.mooi.service.catalog.security.filter;
 
 import com.mooi.shared.constants.AuthConstants;
+import com.mooi.shared.service.JwtService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import jakarta.servlet.FilterChain;
@@ -16,6 +17,13 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 public class AuthFilter extends GenericFilterBean {
+
+    private final JwtService jwtService;
+
+    public AuthFilter(JwtService jwtService) {
+        this.jwtService = jwtService;
+    }
+
     @Override
     public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain filterChain) throws IOException, ServletException {
         HttpServletRequest httpRequest = (HttpServletRequest) servletRequest;
@@ -30,7 +38,7 @@ public class AuthFilter extends GenericFilterBean {
                 try {
                     Claims claims = Jwts
                             .parserBuilder()
-                            .setSigningKey(AuthConstants.API_SECRET_KEY.getBytes(StandardCharsets.UTF_8)) // usa una key en bytes
+                            .setSigningKey(jwtService.getKey())
                             .build()
                             .parseClaimsJws(token)
                             .getBody();

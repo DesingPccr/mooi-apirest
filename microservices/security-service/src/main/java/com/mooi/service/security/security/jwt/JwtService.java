@@ -12,6 +12,7 @@ import io.jsonwebtoken.security.Keys;
 import io.jsonwebtoken.SignatureAlgorithm;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
@@ -25,35 +26,23 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Component
+@Service
 public class JwtService {
 
-    @Value("${jwt.secret}")
-    private String jwtSecret;
+//    @Value("${security.jwt.secret}")
+    private final Key key;
 
-//    public String generateToken(User user) {
-//        Instant issuedAt = Instant.now();
-//        Instant expiresAt = issuedAt.plus(Duration.ofHours(AuthConstants.ACCESS_WEB_TOKEN_EXPIRATION_HOURS));
-//        return Jwts.builder()
-//                .setSubject(user.getId().toString())
-//                .claim("username", user.getUsername())
-//                .claim("role", user.getRole().getName())
-//                .claim("email", user.getEmail())
-//                .claim("country", user.getProfile().getCountryName())
-//                .claim("permissions", "")
-//                .claim("profileId", user.getProfile().getId())
-//                .setIssuedAt(Date.from(issuedAt))
-//                .setExpiration(Date.from(expiresAt))
-//                .setId(UUID.randomUUID().toString())
-//                .signWith(getSignInKey(), SignatureAlgorithm.HS256)
-//                .compact();
-//    }
+    public JwtService(@Value("${security.jwt.secret}") String secret) {
+        this.key = Keys.hmacShaKeyFor(secret.getBytes());
+    }
+
+    public Key getKey() {
+        return key;
+    }
+
 public String generateToken(User user) {
     Instant issuedAt = Instant.now();
     Instant expiresAt = issuedAt.plus(Duration.ofHours(AuthConstants.ACCESS_WEB_TOKEN_EXPIRATION_HOURS));
-
-//    List<RolesDto> roles = user.getRoles().stream()
-//            .map(Role::getName)
-//            .toList();
 
     List<RoleDto> roles = user.getUserRoles().stream().map(userRole -> {
         Role role = userRole.getRole();
@@ -64,61 +53,56 @@ public String generateToken(User user) {
         return dto;
     }).collect(Collectors.toList());
 
-    List<String> permissions = user.getUserRoles().stream()
-            .filter(UserRole::isDefault)
-            .findFirst()
-            .map(UserRole::getRole)
-            .map(role -> role.getPermissions().stream()
-                    .map(Permission::getName)
-                    .distinct()
-                    .toList()
-            )
-            .orElse(Collections.emptyList());
+//    List<String> permissions = user.getUserRoles().stream()
+//            .filter(UserRole::isDefault)
+//            .findFirst()
+//            .map(UserRole::getRole)
+//            .map(role -> role.getPermissions().stream()
+//                    .map(Permission::getName)
+//                    .distinct()
+//                    .toList()
+//            )
+//            .orElse(Collections.emptyList());
 
     return Jwts.builder()
             .setSubject(user.getId().toString())
             .claim("username", user.getUsername())
             .claim("email", user.getEmail())
             .claim("roles", roles)
-            .claim("permissions", permissions)
+//            .claim("permissions", permissions)
             .claim("country", user.getProfile().getCountry())
             .claim("profileId", user.getProfile().getId())
             .setIssuedAt(Date.from(issuedAt))
             .setExpiration(Date.from(expiresAt))
             .setId(UUID.randomUUID().toString()) // jti, útil para revocación
-            .signWith(getSignInKey(), SignatureAlgorithm.HS256)
+            .signWith(this.key, SignatureAlgorithm.HS256)
             .compact();
 }
 
 
-    public String generateRefreshToken(String username) {
+    public String generateRefreshToken(String userId) {
         Instant issuedAt = Instant.now();
         Instant expiresAt = issuedAt.plus(AuthConstants.REFRESH_WEB_TOKEN_EXPIRATION_DAYS, ChronoUnit.DAYS);
         return Jwts.builder()
-                .setSubject(username)
+                .setSubject(userId)
                 .setId(UUID.randomUUID().toString()) // jti
                 .setIssuedAt(Date.from(issuedAt))
                 .setExpiration(Date.from(expiresAt))
-                .signWith(getSignInKey(), SignatureAlgorithm.HS256)
+                .signWith(this.key, SignatureAlgorithm.HS256)
                 .compact();
     }
 
-    private Key getSignInKey() {
-        return Keys.hmacShaKeyFor(AuthConstants.API_SECRET_KEY.getBytes(StandardCharsets.UTF_8));
-    }
-
     public String extractUsername(String token) {
-        return extractAllClaims(token).get("email", String.class);
+        return getAllClaims(token).get("email", String.class);
     }
 
     public Date extractExpiration(String token) {
-        return extractAllClaims(token).getExpiration();
+        return getAllClaims(token).getExpiration();
     }
 
-    private Claims extractAllClaims(String token) {
-        return Jwts
-                .parserBuilder()
-                .setSigningKey(getSignInKey())
+    private Claims getAllClaims(String token) {
+        return Jwts.parserBuilder()
+                .setSigningKey(key)
                 .build()
                 .parseClaimsJws(token)
                 .getBody();

@@ -1,18 +1,15 @@
 package com.mooi.service.catalog.dto.auth;
 
-import com.mooi.service.catalog.model.auth.Permission;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.time.OffsetDateTime;
-import java.util.HashSet;
-import java.util.Set;
 import java.util.UUID;
 
 @Getter
 @Setter
-@AllArgsConstructor
+
 public class RoleDto {
     private Long id;
     private String name;
@@ -20,7 +17,7 @@ public class RoleDto {
     private String status;
     private OffsetDateTime createdAt;
     private UUID guid;
-    private Set<Permission> permissions = new HashSet<>();
+//    private Set<Permission> permissions = new HashSet<>();
 
     public RoleDto() {}
 

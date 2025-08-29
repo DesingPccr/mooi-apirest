@@ -24,6 +24,12 @@ public class Permission {
     @Column(name = "name")
     private String name;
 
+    @Column(name = "code")
+    private String code;
+
+    @Column(name = "description")
+    private String description;
+
     @Column(name = "status", nullable = false)
     private String status;
 
@@ -31,7 +37,7 @@ public class Permission {
     private UUID guid;
 
     @ManyToMany(mappedBy = "permissions")
-    @JsonIgnore // <--- importante
+    @JsonIgnore
     private Set<Menu> menus = new HashSet<>();
 
 }

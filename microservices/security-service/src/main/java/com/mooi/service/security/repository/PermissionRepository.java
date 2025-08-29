@@ -10,9 +10,18 @@ import java.util.List;
 public interface PermissionRepository extends JpaRepository<Permission, Long> {
 
     @Query("""
-        select p from Permission p
-        join p.roles r
+        select distinct p
+        from RoleMenuPermission rmp
+        join rmp.permission p
+        join rmp.role r
         where r.id = :roleId
     """)
     List<Permission> findAllByRoleId(@Param("roleId") Long roleId);
+
+//    @Query("""
+//        select p from Permission p
+//        join p.roles r
+//        where r.id = :roleId
+//    """)
+//    List<Permission> findAllByRoleId(@Param("roleId") Long roleId);
 }

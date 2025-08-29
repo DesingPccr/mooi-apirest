@@ -47,14 +47,12 @@ public class PermissionController {
         }
 
         User user = userDetails.getUser();
-        logger.info("<UNK>:{}", user);
 
         Optional<UserRole> defaultRole = user.getDefaultUserRole();
         List<String> permissions = new ArrayList<>();
 
         if (defaultRole.isPresent()) {
             Long roleId = defaultRole.get().getRole().getId();
-            logger.info("<UNK>:{}", roleId);
             permissions = accessService.getPermissionsForUser(roleId);
         }
 

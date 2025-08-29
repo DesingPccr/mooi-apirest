@@ -1,0 +1,91 @@
+server:
+  port: 8083
+
+catalog-service:
+  url: http://catalog-service:8082
+
+spring:
+  jackson:
+    time-zone: America/Lima
+  application:
+    name: security-service
+
+  web:
+    resources:
+      add-mappings: false
+#    cors:
+#      allowed-origins: "http://localhost:4200,https://funny-repeatedly-whippet.ngrok-free.app"
+#      allowed-methods: "GET,POST,PUT,DELETE,OPTIONS"
+#      allowed-headers: "*"
+#      allow-credentials: true
+
+  rabbitmq:
+    host: rabbitmq
+    port: ${RABBITMQ_PORT}
+    username: ${RABBITMQ_DEFAULT_USER}
+    password: ${RABBITMQ_DEFAULT_PASS}
+
+  datasource:
+    url: ${DB_URL}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    #    url: jdbc:postgresql://host.docker.internal:5433/mooi
+    #    username: mooi_user
+    #    password: mooi_password
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      idle-timeout: 30000
+      connection-timeout: 30000
+      max-lifetime: 600000
+      auto-commit: true
+
+  jpa:
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        default_schema: auth
+        format_sql: true
+    hibernate:
+      ddl-auto: none
+
+#profiles:
+#  active: dev
+
+#jwt:
+#  secret: ${JWT_SECRET}
+security:
+  jwt:
+    secret: ${JWT_SECRET}
+
+logging:
+  config: classpath:logback-spring.xml
+  level:
+    com.mooi.service.security: DEBUG
+    org.springframework.web: INFO
+    org.springframework.security: INFO
+    org.apache.http: WARN
+    org.apache.hc: WARN
+
+# Variables para SEQ HTTP
+#seq:
+#  host: ${SEQ_HOST:localhost}
+#  web-port: ${SEQ_WEB_PORT:80}
+#  api-key: ${SEQ_API_KEY:}
+#  url: http://${SEQ_HOST:localhost}:${SEQ_WEB_PORT:80}/api/events/raw
+
+
+
+#logging:
+#  config: classpath:logback-spring.xml
+#  level:
+#    com.mooi.service.security: DEBUG
+#    org.springframework.web: INFO
+#    org.springframework.security: INFO
+#
+## Variables para SEQ (se sobrescriben con variables de entorno)
+#seq:
+#  host: ${SEQ_HOST:localhost}
+#  port: ${SEQ_PORT:5341}

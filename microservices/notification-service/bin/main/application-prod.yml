@@ -1,0 +1,41 @@
+server:
+  port: 8084
+
+spring:
+  jackson:
+    time-zone: America/Lima
+  application:
+    name: notification-service
+
+  rabbitmq:
+    host: rabbitmq
+    port: ${RABBITMQ_PORT}
+    username: ${RABBITMQ_DEFAULT_USER}
+    password: ${RABBITMQ_DEFAULT_PASS}
+
+  mail:
+    host: ${SMTP_HOST}
+    port: 587
+    username: ${SMTP_USER}
+    password: ${SMTP_PASS}
+    protocol: smtp
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+        debug: true
+
+mail:
+  from: "MOOI Notificaciones Automáticas <noreply@mooibusiness.com>"
+
+logging:
+  config: classpath:logback-spring.xml
+  level:
+    com.mooi.service.notification: DEBUG
+    org.springframework.web: INFO
+    org.springframework.security: INFO
+    org.apache.http: WARN
+    org.apache.hc: WARN

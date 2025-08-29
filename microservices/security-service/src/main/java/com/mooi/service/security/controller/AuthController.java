@@ -36,7 +36,6 @@ import java.util.stream.Collectors;
 @Validated
 public class AuthController {
     private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
-
     private final AuthService authService;
 
     @PostMapping("/register")
@@ -67,8 +66,14 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<String>> login(@Valid @RequestBody AuthRequest request,
                                                      HttpServletRequest servletRequest) {
+
+        logger.info("==> Start /login");
         try {
+            logger.info("call to authService.login");
             Map<String, String> response = authService.login(request);
+            logger.info("call to authService.login -> response: {}", response);
+
+            logger.info("call to responseCookie");
 
             ResponseCookie cookie = ResponseCookie.from("refreshToken", response.get("refreshToken"))
                     .httpOnly(true)
@@ -78,6 +83,8 @@ public class AuthController {
                     .sameSite("Strict")
                     .build();
 
+            logger.info("call to responseCookie -> cookie: {}", cookie);
+
             ApiResponse<String> apiResponse = new ApiResponse<>(
                     true,
                     MessageConstants.LOGIN_SUCCESS,
@@ -85,6 +92,10 @@ public class AuthController {
                     servletRequest.getRequestURI(),
                     HttpStatus.OK.value()
             );
+
+            logger.info("call to responseCookie -> apiResponse: {}", apiResponse.getMessage());
+
+            logger.info("call to return ResponseEntity.ok");
 
             return ResponseEntity.ok()
                     .header(HttpHeaders.SET_COOKIE, cookie.toString())
@@ -117,58 +128,141 @@ public class AuthController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             HttpServletRequest request
     ) {
+        try {
+            if (userDetails == null) {
+                logger.warn("Current user is null");
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
+                        new ApiResponse<>(
+                                false,
+                                MessageConstants.USER_NOT_AUTHENTICATED,
+                                null,
+                                request.getRequestURI(),
+                                HttpStatus.UNAUTHORIZED.value()
+                        )
+                );
+            }
 
-        if (userDetails == null) {
-            logger.warn("Current user is null");
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
+            User user = userDetails.getUser();
+
+            List<RoleDto> roles = user.getUserRoles().stream()
+                    .map(userRole -> {
+                        Role role = userRole.getRole();
+                        RoleDto dto = new RoleDto();
+                        dto.setId(role.getId());
+                        dto.setName(role.getName());
+                        dto.setDescription(role.getDescription());
+                        dto.setDefault(userRole.isDefault());
+                        dto.setGuid(role.getGuid());
+                        return dto;
+                    }).collect(Collectors.toList());
+
+            ProfileDto profileDto = new ProfileDto(user.getProfile());
+
+            UserResponse response = new UserResponse(
+                    user.getId().toString(),
+                    user.getUsername(),
+                    user.getEmail(),
+                    user.getDefaultUserRole()
+                            .map(ur -> ur.getRole().getGuid())
+                            .orElse(null),
+                    user.getDefaultUserRole()
+                            .map(ur -> ur.getRole().getName())
+                            .orElse(null),
+                    user.getStatus(),
+                    user.getCreatedAt(),
+                    profileDto,
+                    roles
+            );
+
+
+            return ResponseEntity.ok(new ApiResponse<>(
+                    true,
+                    MessageConstants.LOGIN_SUCCESS,
+                    response,
+                    request.getRequestURI(),
+                    HttpStatus.OK.value()
+            ));
+
+        } catch (Exception e) {
+            logger.error("Error in getCurrentUser: ", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
                     new ApiResponse<>(
                             false,
-                            MessageConstants.USER_NOT_AUTHENTICATED,
+                            "Error al obtener el usuario actual",
                             null,
                             request.getRequestURI(),
-                            HttpStatus.UNAUTHORIZED.value()
+                            HttpStatus.INTERNAL_SERVER_ERROR.value()
                     )
             );
         }
-
-        User user = userDetails.getUser();
-
-        List<RoleDto> roles = user.getUserRoles().stream()
-                .map(userRole -> {
-                    Role role = userRole.getRole();
-                    RoleDto dto = new RoleDto();
-                    dto.setId(role.getId());
-                    dto.setName(role.getName());
-                    dto.setDescription(role.getDescription());
-                    dto.setDefault(userRole.isDefault());
-                    return dto;
-                }).collect(Collectors.toList());
-
-
-        // Cargar explícitamente el perfil antes de usarlo en DTO
-        ProfileDto profileDto = new ProfileDto(user.getProfile());
-
-        UserResponse response = new UserResponse(
-                user.getId().toString(),
-                user.getUsername(),
-                user.getEmail(),
-                user.getDefaultUserRole()
-                        .map(ur -> ur.getRole().getName())
-                        .orElse("ROL_USER"),
-                user.getStatus().toString(),
-                user.getCreatedAt(),
-                profileDto,
-                roles
-        );
-
-        return ResponseEntity.ok(new ApiResponse<>(
-                true,
-                MessageConstants.LOGIN_SUCCESS,
-                response,
-                request.getRequestURI(),
-                HttpStatus.OK.value()
-        ));
     }
+
+//    public ResponseEntity<?> getCurrentUser(
+//            @AuthenticationPrincipal CustomUserDetails userDetails,
+//            HttpServletRequest request
+//    ) {
+//        logger.info("==> /me");
+//
+//        if (userDetails == null) {
+//            logger.warn("Current user is null");
+//            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
+//                    new ApiResponse<>(
+//                            false,
+//                            MessageConstants.USER_NOT_AUTHENTICATED,
+//                            null,
+//                            request.getRequestURI(),
+//                            HttpStatus.UNAUTHORIZED.value()
+//                    )
+//            );
+//        }
+//
+//        logger.info("Current user: " + userDetails.getUsername());
+//
+//        User user = userDetails.getUser();
+//
+//        logger.info("Current user: {}", user.getUsername());
+//
+//        List<RoleDto> roles = user.getUserRoles().stream()
+//                .map(userRole -> {
+//                    Role role = userRole.getRole();
+//                    RoleDto dto = new RoleDto();
+//                    dto.setId(role.getId());
+//                    dto.setName(role.getName());
+//                    dto.setDescription(role.getDescription());
+//                    dto.setDefault(userRole.isDefault());
+//                    return dto;
+//                }).collect(Collectors.toList());
+//
+//
+//        // Cargar explícitamente el perfil antes de usarlo en DTO
+//        ProfileDto profileDto = new ProfileDto(user.getProfile());
+//
+//        logger.info("Roles: {}", roles);
+//        logger.info("Profile: {}", profileDto);
+//
+//        UserResponse response = new UserResponse(
+//                user.getId().toString(),
+//                user.getUsername(),
+//                user.getEmail(),
+//                user.getDefaultUserRole()
+//                        .map(ur -> ur.getRole().getName())
+//                        .orElse("ROL_USER"),
+//                user.getStatus().toString(),
+//                user.getCreatedAt(),
+//                profileDto,
+//                roles
+//        );
+//
+//        logger.info("Response: {}", response);
+//
+//        return ResponseEntity.ok(new ApiResponse<>(
+//                true,
+//                MessageConstants.LOGIN_SUCCESS,
+//                response,
+//                request.getRequestURI(),
+//                HttpStatus.OK.value()
+//        ));
+//    }
 
 
 //    @GetMapping("/me")

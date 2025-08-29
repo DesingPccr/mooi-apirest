@@ -1,14 +1,14 @@
 server:
-  port: 8083
+  port: 8086
 
-catalog-service:
-  url: http://catalog-service:8082
+#catalog-service:
+#  url: http://catalog-service:8082
 
 spring:
   jackson:
     time-zone: America/Lima
   application:
-    name: security-service
+    name: business-service
 
 #  web:
 #    resources:
@@ -19,11 +19,11 @@ spring:
 #      allowed-headers: "*"
 #      allow-credentials: true
 
-  rabbitmq:
-    host: rabbitmq
-    port: ${RABBITMQ_PORT}
-    username: ${RABBITMQ_DEFAULT_USER}
-    password: ${RABBITMQ_DEFAULT_PASS}
+#  rabbitmq:
+#    host: rabbitmq
+#    port: ${RABBITMQ_PORT}
+#    username: ${RABBITMQ_DEFAULT_USER}
+#    password: ${RABBITMQ_DEFAULT_PASS}
 
   datasource:
     url: ${DB_URL}
@@ -39,8 +39,8 @@ spring:
       auto-commit: true
 
   jpa:
-    database-platform: org.hibernate.dialect.PostgreSQLDialect
-    show-sql: true
+    open-in-view: false
+    show-sql: false
     properties:
       hibernate:
         default_schema: auth
@@ -48,13 +48,15 @@ spring:
     hibernate:
       ddl-auto: none
 
-jwt:
-  secret: dev-secret
+security:
+  jwt:
+    secret: ${JWT_SECRET}
+
 
 logging:
   config: classpath:logback-spring.xml
   level:
-    com.mooi.service.security: DEBUG
+    com.mooi.service.business: DEBUG
     org.springframework.web: INFO
     org.springframework.security: INFO
     org.apache.http: WARN
