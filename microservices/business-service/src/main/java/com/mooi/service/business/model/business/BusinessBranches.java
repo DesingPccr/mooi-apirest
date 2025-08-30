@@ -50,7 +50,7 @@ public class BusinessBranches {
     @Column(name = "closing_time")
     private LocalTime closingTime;
 
-    @Column(name = "status", nullable = false, length = 15, columnDefinition = "varchar(15) default 'ACTIVE'")
+    @Column(name = "status", nullable = false, updatable = false, insertable = false)
     private String status;
 
     @Column(name = "guid", nullable = false, updatable = false, insertable = false)

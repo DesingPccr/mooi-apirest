@@ -39,4 +39,13 @@ public class MessageConstants {
     public static final String PREFERENCIA_EDIT_SUCCESS = "Preferencia editada correctamente";
     public static final String PREFERENCIA_EDIT_ERROR = "Error al editar la preferencia";
 
+    public static final String BUSINESS_REGISTERED_SUCCESS = "Negocio registrado correctamente";
+    public static final String BUSINESS_REGISTER_ERROR = "Error al registrar el negocio";
+    public static final String BUSINESS_EDIT_SUCCESS = "Negocio editado correctamente";
+    public static final String BUSINESS_EDIT_ERROR = "Error al editar el negocio";
+
+    public static final String BUSINESS_BRANCH_REGISTERED_SUCCESS = "Sucursal registrada correctamente";
+    public static final String BUSINESS_BRANCH_REGISTER_ERROR = "Error al registrar la sucursal";
+    public static final String BUSINESS_BRANCH_EDIT_SUCCESS = "Sucursal editada correctamente";
+    public static final String BUSINESS_BRANCH_EDIT_ERROR = "Error al editar la sucursal";
 }

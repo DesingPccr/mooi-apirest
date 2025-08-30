@@ -1,13 +1,18 @@
 package com.mooi.service.business.controller;
 
 import com.mooi.service.business.dto.business.BusinessDto;
+import com.mooi.service.business.dto.business.BusinessRequest;
+import com.mooi.service.business.dto.business.BusinessBranchesRequest;
 import com.mooi.service.business.service.BusinessService;
+import com.mooi.shared.constants.MessageConstants;
+import com.mooi.shared.dto.ApiResponse;
 import com.mooi.shared.service.JwtService;
 import jakarta.servlet.http.HttpServletRequest;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -37,7 +42,37 @@ public class BusinessController {
         return businessService.listByOwnerId(userId);
     }
 
-    
+    // Registrar un negocio
+    @PostMapping("/create")
+    public ResponseEntity<ApiResponse<String>> createBusiness(@RequestBody BusinessRequest body, HttpServletRequest servletRequest) {
+        // Establecer el ownerId desde el JWT
+        String token = jwtService.resolveToken(servletRequest);
+        Long userId = jwtService.extractUserId(token);
+        body.setOwnerId(userId);
+        businessService.create(body);
+        return ResponseEntity.ok(new ApiResponse<>(
+                true,
+                MessageConstants.BUSINESS_REGISTERED_SUCCESS,
+                null,
+                servletRequest.getRequestURI(),
+                HttpStatus.OK.value()
+        ));
+    }
 
-    
+    // Crear una sucursal
+    @PostMapping("/{businessId}/branches/create")
+    public ResponseEntity<ApiResponse<String>> createBranch(@PathVariable Long businessId, @RequestBody BusinessBranchesRequest body, HttpServletRequest servletRequest) {
+        // Establecer el ownerId desde el JWT
+        String token = jwtService.resolveToken(servletRequest);
+        Long userId = jwtService.extractUserId(token);
+        // body.setOwnerId(userId);
+        businessService.createBranch(userId, businessId, body);
+        return ResponseEntity.ok(new ApiResponse<>(
+                true,
+                MessageConstants.BUSINESS_BRANCH_REGISTERED_SUCCESS,
+                null,
+                servletRequest.getRequestURI(),
+                HttpStatus.OK.value()
+        ));
+    }
 }

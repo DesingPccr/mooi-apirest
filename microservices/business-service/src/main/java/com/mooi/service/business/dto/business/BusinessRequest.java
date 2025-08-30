@@ -1,5 +1,7 @@
 package com.mooi.service.business.dto.business;
 
+import java.util.List;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -10,22 +12,8 @@ public class BusinessRequest {
     private String name;
     private String description;
     private String contactInfo;
-    private String identityDocumento;
-    private String category;
-    private String categoryDescription;
-    private boolean hasAppDelivery;
-    private String paymentMethod;
-    private boolean acceptsReservations;
-    private String ageRange;
-    private String targetPopulation;
-    private String lowClientDays;
-    private String cuisineType;
-    private String averageTicket;
-    private String amenities;
-    private String alcoholType;
-    private String customerType;
-    private String eventType;
-    private String ambianceType;
-    private String promotions;
-    private String subscriptionsType;
+    private String identityDocument;
+    // private String subscriptionsType;
+    private BusinessBranchesRequest branch;
+    private List<BusinessPreferenciaRequest> preferencias;
 }

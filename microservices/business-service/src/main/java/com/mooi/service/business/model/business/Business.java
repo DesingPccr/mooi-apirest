@@ -32,58 +32,58 @@ public class Business {
     @Column(name = "identity_document", nullable = false, unique = true)
     private String identityDocument;
 
-    @Column(name = "category")
-    private String category;
+    // @Column(name = "category")
+    // private String category;
 
-    @Column(name = "category_description")
-    private String categoryDescription;
+    // @Column(name = "category_description")
+    // private String categoryDescription;
 
-    @Column(name = "has_app_delivery")
-    private Boolean hasAppDelivery;
+    // @Column(name = "has_app_delivery")
+    // private Boolean hasAppDelivery;
 
-    @Column(name = "payment_methods")
-    private String paymentMethods;
+    // @Column(name = "payment_methods")
+    // private String paymentMethods;
 
-    @Column(name = "accepts_reservations")
-    private Boolean acceptsReservations;
+    // @Column(name = "accepts_reservations")
+    // private Boolean acceptsReservations;
 
-    @Column(name = "age_range")
-    private String ageRange;
+    // @Column(name = "age_range")
+    // private String ageRange;
 
-    @Column(name = "target_population")
-    private String targetPopulation;
+    // @Column(name = "target_population")
+    // private String targetPopulation;
 
-    @Column(name = "low_client_days")
-    private String lowClientDays;
+    // @Column(name = "low_client_days")
+    // private String lowClientDays;
 
-    @Column(name = "cuisine_type")
-    private String cuisineType;
+    // @Column(name = "cuisine_type")
+    // private String cuisineType;
 
-    @Column(name = "average_ticket")
-    private String averageTicket;
+    // @Column(name = "average_ticket")
+    // private String averageTicket;
 
-    @Column(name = "amenities")
-    private String amenities;
+    // @Column(name = "amenities")
+    // private String amenities;
 
-    @Column(name = "alcohol_type")
-    private String alcoholType;
+    // @Column(name = "alcohol_type")
+    // private String alcoholType;
 
-    @Column(name = "customer_type")
-    private String customerType;
+    // @Column(name = "customer_type")
+    // private String customerType;
 
-    @Column(name = "event_types")
-    private String eventTypes;
+    // @Column(name = "event_types")
+    // private String eventTypes;
 
-    @Column(name = "ambiance_type")
-    private String ambianceType;
+    // @Column(name = "ambiance_type")
+    // private String ambianceType;
 
-    @Column(name = "promotions")
-    private String promotions;
+    // @Column(name = "promotions")
+    // private String promotions;
 
     @Column(name = "subscription_type", columnDefinition = "text default 'Freemium'")
     private String subscriptionType;
 
-    @Column(name = "status", nullable = false, length = 15, columnDefinition = "varchar(15) default 'ACTIVE'")
+    @Column(name = "status", nullable = false, updatable = false, insertable = false)
     private String status;
 
     @Column(name = "guid", nullable = false, updatable = false, insertable = false)
