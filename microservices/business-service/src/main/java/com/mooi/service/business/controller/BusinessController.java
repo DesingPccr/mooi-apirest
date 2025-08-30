@@ -1,6 +1,7 @@
 package com.mooi.service.business.controller;
 
 import com.mooi.service.business.dto.business.BusinessDto;
+import com.mooi.service.business.dto.business.BusinessBranchesDto;
 import com.mooi.service.business.dto.business.BusinessRequest;
 import com.mooi.service.business.dto.business.BusinessBranchesRequest;
 import com.mooi.service.business.service.BusinessService;
@@ -15,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/negocios")
@@ -71,6 +73,24 @@ public class BusinessController {
                 true,
                 MessageConstants.BUSINESS_BRANCH_REGISTERED_SUCCESS,
                 null,
+                servletRequest.getRequestURI(),
+                HttpStatus.OK.value()
+        ));
+    }
+
+    // Listar sucursales de un negocio por UUID
+    @GetMapping("/{businessGuid}/branches")
+    public ResponseEntity<ApiResponse<List<BusinessBranchesDto>>> listBranches(
+            @PathVariable UUID businessGuid,
+            HttpServletRequest servletRequest
+    ) {
+        String token = jwtService.resolveToken(servletRequest);
+        Long userId = jwtService.extractUserId(token);
+        List<BusinessBranchesDto> data = businessService.listBranchesByBusinessGuid(userId, businessGuid);
+        return ResponseEntity.ok(new ApiResponse<>(
+                true,
+                "Sucursales obtenidas correctamente",
+                data,
                 servletRequest.getRequestURI(),
                 HttpStatus.OK.value()
         ));

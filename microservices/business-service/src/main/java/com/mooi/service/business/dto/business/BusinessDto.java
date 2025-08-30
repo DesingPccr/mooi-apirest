@@ -35,4 +35,5 @@ public class BusinessDto {
     private String status;
     private OffsetDateTime createdAt;
     private UUID guid;
+    private Long branchesCount;
 }

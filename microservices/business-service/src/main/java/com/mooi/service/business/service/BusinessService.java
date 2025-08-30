@@ -1,6 +1,7 @@
 package com.mooi.service.business.service;
 
 import com.mooi.service.business.dto.business.BusinessBranchesRequest;
+import com.mooi.service.business.dto.business.BusinessBranchesDto;
 import com.mooi.service.business.dto.business.BusinessDto;
 import com.mooi.service.business.dto.business.BusinessRequest;
 import com.mooi.service.business.mapper.negocio.BusinessMapper;
@@ -18,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -42,7 +44,13 @@ public class BusinessService {
 
     public List<BusinessDto> listByOwnerId(Long ownerId) {
         List<Business> businesses = businessRepository.findByOwnerId(ownerId);
-        return businessMapper.toDtoList(businesses);
+        List<BusinessDto> dtos = businessMapper.toDtoList(businesses);
+        // Enriquecer con la cantidad de sucursales
+        for (BusinessDto dto : dtos) {
+            long count = businessBranchesRepository.countByBusinessId(dto.getId());
+            dto.setBranchesCount(count);
+        }
+        return dtos;
     }
 
     @Transactional
@@ -109,5 +117,32 @@ public class BusinessService {
 
         BusinessBranches saved = businessBranchesRepository.save(branch);
         return saved.getId();
+    }
+
+    @Transactional(readOnly = true)
+    public List<BusinessBranchesDto> listBranchesByBusinessGuid(Long ownerId, UUID businessGuid) {
+        Business business = businessRepository.findByGuid(businessGuid)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Negocio no encontrado"));
+        if (!Objects.equals(business.getOwnerId(), ownerId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No autorizado para ver este recurso");
+        }
+
+        List<BusinessBranches> branches = businessBranchesRepository.findByBusinessId(business.getId());
+        return branches.stream().map(b -> {
+            BusinessBranchesDto dto = new BusinessBranchesDto();
+            dto.setId(b.getId());
+            dto.setBusinessId(business.getId());
+            dto.setName(b.getName());
+            dto.setAddress(b.getAddress());
+            dto.setPhone(b.getPhone());
+            dto.setCountryId(b.getCountryId());
+            dto.setRegionId(b.getRegionId());
+            dto.setLatitude(b.getLatitude());
+            dto.setLongitude(b.getLongitude());
+            dto.setOpeningTime(b.getOpeningTime());
+            dto.setClosingTime(b.getClosingTime());
+            dto.setStatus(b.getStatus());
+            return dto;
+        }).collect(Collectors.toList());
     }
 }

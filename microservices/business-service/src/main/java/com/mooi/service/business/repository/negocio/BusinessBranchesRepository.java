@@ -7,4 +7,6 @@ import com.mooi.service.business.model.business.BusinessBranches;
 
 @Repository
 public interface BusinessBranchesRepository extends JpaRepository<BusinessBranches, Long> {
+    long countByBusinessId(Long businessId);
+    java.util.List<BusinessBranches> findByBusinessId(Long businessId);
 }
