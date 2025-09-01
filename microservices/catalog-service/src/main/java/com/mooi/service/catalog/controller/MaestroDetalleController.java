@@ -23,6 +23,16 @@ public class MaestroDetalleController {
         this.maestroDetalleService = maestroDetalleService;
     }
 
+    @GetMapping("/public/by-maestro-name")
+    public List<MaestroDetalleDto> getByMaestroName(@RequestParam("name") String name) {
+        return maestroDetalleService.getPublicByCategoryName(name);
+    }
+
+    @GetMapping("/public/by-parent/{parentId}")
+    public List<MaestroDetalleDto> getByParent(@PathVariable UUID parentGuid) {
+        return maestroDetalleService.getPublicByParentId(parentGuid);
+    }
+
     @GetMapping("/private/{guidMaestro}")
     @PreAuthorize("hasRole('developer')")
     public List<MaestroDetalleDto> getPrivate(@PathVariable UUID guidMaestro) {

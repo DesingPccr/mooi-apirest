@@ -29,7 +29,7 @@ public class MaestroDetalleService {
             throw  new EntityNotFoundException("Maestro not found with guid: " + guidMaestro);
         }
 
-        return maestroDetalleMapper.toPrivateDtoList(maestroDetalleRepository.findAllByGuidParent(maestro.getId()));
+        return maestroDetalleMapper.toPrivateDtoList(maestroDetalleRepository.findAllByGuidParent(maestro.getGuid()));
     }
 
     public MaestroDetalleDto create(MaestroDetalleDto dto) {
@@ -46,4 +46,19 @@ public class MaestroDetalleService {
         maestroDetalleMapper.updateEntityFromDto(dto, maestroDetalle);
         maestroDetalleRepository.save(maestroDetalle);
     }
+
+    public List<MaestroDetalleDto> getPublicByCategoryName(String name) {
+        var maestro = maestroRepository.findByName(name);
+        if (maestro == null) {
+            throw new EntityNotFoundException("Maestro not found with name: " + name);
+        }
+        var detalles = maestroDetalleRepository.findAllByGuidParent(maestro.getGuid());
+        return maestroDetalleMapper.toPrivateDtoList(detalles);
+    }
+
+    public List<MaestroDetalleDto> getPublicByParentId(UUID parentGuid) {
+        var detalles = maestroDetalleRepository.findAllByGuidParent(parentGuid);
+        return maestroDetalleMapper.toPrivateDtoList(detalles);
+    }
 }
+

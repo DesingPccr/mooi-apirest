@@ -11,10 +11,12 @@ import java.util.UUID;
 @Repository
 public interface MaestroDetalleRepository extends JpaRepository<MaestroDetalle, Long> {
     @Query(
-            value = "SELECT md.id, md.maestro_id, md.name, md.description, md.status, md.guid FROM catalog.maestro_det md WHERE md.maestro_id = :maestroId",
+            value = "SELECT md.* FROM catalog.maestro_det md WHERE md.guid = :maestroGuid",
             nativeQuery = true
     )
-    List<MaestroDetalle> findAllByGuidParent(Long maestroId);
+    List<MaestroDetalle> findAllByGuidParent(UUID maestroGuid);
 
     MaestroDetalle findByGuid(UUID guid);
+
+    List<MaestroDetalle> findAllByParentId(Long parentId);
 }
