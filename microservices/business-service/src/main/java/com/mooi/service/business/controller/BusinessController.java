@@ -18,25 +18,20 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
 @RestController
 @RequestMapping("/negocios")
 @Validated
+@RequiredArgsConstructor
 public class BusinessController {
     private final BusinessService businessService;
-
     private final JwtService jwtService;
-
-    public BusinessController(BusinessService businessService, JwtService jwtService) {
-        this.businessService = businessService;
-        this.jwtService = jwtService;
-    }
-
 
     @GetMapping("/me")
     public List<BusinessDto> getMyBusinesses(HttpServletRequest request) {
-        // Extraer token del header
-        String token = jwtService.resolveToken(request);
-        Long userId = jwtService.extractUserId(token);
+        Long userId = getAuthenticatedUserId(request);
         if (userId == null) {
             return List.of();
         }
@@ -46,35 +41,30 @@ public class BusinessController {
 
     // Registrar un negocio
     @PostMapping("/create")
-    public ResponseEntity<ApiResponse<String>> createBusiness(@RequestBody BusinessRequest body, HttpServletRequest servletRequest) {
-        // Establecer el ownerId desde el JWT
-        String token = jwtService.resolveToken(servletRequest);
-        Long userId = jwtService.extractUserId(token);
+    public ResponseEntity<ApiResponse<String>> createBusiness(@Valid @RequestBody BusinessRequest body, HttpServletRequest servletRequest) {
+        Long userId = getAuthenticatedUserId(servletRequest);
         body.setOwnerId(userId);
         businessService.create(body);
-        return ResponseEntity.ok(new ApiResponse<>(
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>(
                 true,
                 MessageConstants.BUSINESS_REGISTERED_SUCCESS,
                 null,
                 servletRequest.getRequestURI(),
-                HttpStatus.OK.value()
+                HttpStatus.CREATED.value()
         ));
     }
 
     // Crear una sucursal
     @PostMapping("/{businessId}/branches/create")
-    public ResponseEntity<ApiResponse<String>> createBranch(@PathVariable Long businessId, @RequestBody BusinessBranchesRequest body, HttpServletRequest servletRequest) {
-        // Establecer el ownerId desde el JWT
-        String token = jwtService.resolveToken(servletRequest);
-        Long userId = jwtService.extractUserId(token);
-        // body.setOwnerId(userId);
+    public ResponseEntity<ApiResponse<String>> createBranch(@PathVariable Long businessId, @Valid @RequestBody BusinessBranchesRequest body, HttpServletRequest servletRequest) {
+        Long userId = getAuthenticatedUserId(servletRequest);
         businessService.createBranch(userId, businessId, body);
-        return ResponseEntity.ok(new ApiResponse<>(
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>(
                 true,
                 MessageConstants.BUSINESS_BRANCH_REGISTERED_SUCCESS,
                 null,
                 servletRequest.getRequestURI(),
-                HttpStatus.OK.value()
+                HttpStatus.CREATED.value()
         ));
     }
 
@@ -84,8 +74,7 @@ public class BusinessController {
             @PathVariable UUID businessGuid,
             HttpServletRequest servletRequest
     ) {
-        String token = jwtService.resolveToken(servletRequest);
-        Long userId = jwtService.extractUserId(token);
+        Long userId = getAuthenticatedUserId(servletRequest);
         List<BusinessBranchesDto> data = businessService.listBranchesByBusinessGuid(userId, businessGuid);
         return ResponseEntity.ok(new ApiResponse<>(
                 true,
@@ -94,5 +83,10 @@ public class BusinessController {
                 servletRequest.getRequestURI(),
                 HttpStatus.OK.value()
         ));
+    }
+
+    private Long getAuthenticatedUserId(HttpServletRequest request) {
+        String token = jwtService.resolveToken(request);
+        return jwtService.extractUserId(token);
     }
 }

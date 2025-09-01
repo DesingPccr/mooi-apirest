@@ -9,7 +9,7 @@ import com.mooi.shared.constants.MessageConstants;
 import com.mooi.shared.dto.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -26,9 +26,8 @@ import java.util.stream.Collectors;
 @RequestMapping("/auth")
 @RequiredArgsConstructor
 @Validated
+@Slf4j
 public class AccessController {
-
-    private final Logger logger = org.slf4j.LoggerFactory.getLogger(AccessController.class);
 
     private final AccessService accessService;
 
@@ -37,60 +36,47 @@ public class AccessController {
             @PathVariable UUID roleGuid,
             @AuthenticationPrincipal CustomUserDetails userDetails,
             HttpServletRequest request) {
-        try{
-            if (userDetails == null) {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ApiResponse<>(
-                        false,
-                        MessageConstants.USER_NOT_AUTHENTICATED,
-                        null,
-                        request.getRequestURI(),
-                        HttpStatus.UNAUTHORIZED.value()
-                ));
-            }
-
-            List<Menu> menus = accessService.getMenuByRoleGuid(roleGuid);
-
-            // Agrupar hijos por padre
-            Map<Menu, List<Menu>> grouped = menus.stream()
-                    .filter(menu -> menu.getParent() != null)
-                    .collect(Collectors.groupingBy(Menu::getParent));
-
-            // Ordenar padres e hijos por "order"
-            List<MenuGroupResponse> sidebar = menus.stream()
-                    .filter(menu -> menu.getParent() == null)
-                    .sorted(Comparator.comparing(Menu::getMenuOrder))
-                    .map(parent -> {
-                        List<MenuItemResponse> items = grouped.getOrDefault(parent, Collections.emptyList()).stream()
-                                .sorted(Comparator.comparing(Menu::getMenuOrder))
-                                .map(child -> new MenuItemResponse(
-                                        child.getName(),
-                                        child.getIcon(),
-                                        child.getLink()
-                                        // child.getPermissions().stream().map(Permission::getName).toList()
-                                ))
-                                .toList();
-
-                        return new MenuGroupResponse(
-                                parent.getName(),
-                                parent.getIcon(),
-                                // parent.getPermissions().stream().map(Permission::getName).toList(),
-                                items
-                        );
-                    })
-                    .toList();
-
-            return ResponseEntity.ok(sidebar);
-        } catch (Exception e) {
-            logger.error("Error in AccessçSidebar: ", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
-                    new ApiResponse<>(
-                            false,
-                            "Error al obtener el usuario actual",
-                            null,
-                            request.getRequestURI(),
-                            HttpStatus.INTERNAL_SERVER_ERROR.value()
-                    )
-            );
+        if (userDetails == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ApiResponse<>(
+                    false,
+                    MessageConstants.USER_NOT_AUTHENTICATED,
+                    null,
+                    request.getRequestURI(),
+                    HttpStatus.UNAUTHORIZED.value()
+            ));
         }
+
+        List<Menu> menus = accessService.getMenuByRoleGuid(roleGuid);
+
+        // Agrupar hijos por padre
+        Map<Menu, List<Menu>> grouped = menus.stream()
+                .filter(menu -> menu.getParent() != null)
+                .collect(Collectors.groupingBy(Menu::getParent));
+
+        // Ordenar padres e hijos por "order"
+        List<MenuGroupResponse> sidebar = menus.stream()
+                .filter(menu -> menu.getParent() == null)
+                .sorted(Comparator.comparing(Menu::getMenuOrder))
+                .map(parent -> {
+                    List<MenuItemResponse> items = grouped.getOrDefault(parent, Collections.emptyList()).stream()
+                            .sorted(Comparator.comparing(Menu::getMenuOrder))
+                            .map(child -> new MenuItemResponse(
+                                    child.getName(),
+                                    child.getIcon(),
+                                    child.getLink()
+                                    // child.getPermissions().stream().map(Permission::getName).toList()
+                            ))
+                            .toList();
+
+                    return new MenuGroupResponse(
+                            parent.getName(),
+                            parent.getIcon(),
+                            // parent.getPermissions().stream().map(Permission::getName).toList(),
+                            items
+                    );
+                })
+                .toList();
+
+        return ResponseEntity.ok(sidebar);
     }
 }

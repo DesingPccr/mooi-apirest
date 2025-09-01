@@ -15,8 +15,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import net.logstash.logback.argument.StructuredArguments;
-import org.slf4j.*;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -34,85 +33,48 @@ import java.util.stream.Collectors;
 @RequestMapping("/auth")
 @RequiredArgsConstructor
 @Validated
+@Slf4j
 public class AuthController {
-    private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
     private final AuthService authService;
 
     @PostMapping("/register")
     public ResponseEntity<ApiResponse<String>> register(@Valid @RequestBody SignupRequest request,
                                                         HttpServletRequest servletRequest
                                                         ) {
-        try {
-            authService.register(request);
-            return ResponseEntity.ok(new ApiResponse<>(
-                    true,
-                    MessageConstants.USER_REGISTERED_SUCCESS,
-                    null,
-                    servletRequest.getRequestURI(),
-                    HttpStatus.OK.value()
-            ));
-        }  catch (Exception ex) {
-            logger.error(MessageConstants.USER_REGISTER_ERROR + ex.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse<>(
-                    false,
-                    MessageConstants.USER_REGISTER_ERROR + ex.getMessage(),
-                    null,
-                    servletRequest.getRequestURI(),
-                    HttpStatus.BAD_REQUEST.value()
-            ));
-        }
+        authService.register(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>(
+                true,
+                MessageConstants.USER_REGISTERED_SUCCESS,
+                null,
+                servletRequest.getRequestURI(),
+                HttpStatus.CREATED.value()
+        ));
     }
 
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<String>> login(@Valid @RequestBody AuthRequest request,
                                                      HttpServletRequest servletRequest) {
+        Map<String, String> response = authService.login(request);
 
-        try {
-            Map<String, String> response = authService.login(request);
+        ResponseCookie cookie = ResponseCookie.from("refreshToken", response.get("refreshToken"))
+                .httpOnly(true)
+                .secure(true) // usar true en producción con HTTPS
+                .path("/api/")
+                .maxAge(Duration.ofDays(7))
+                .sameSite("Strict")
+                .build();
 
-            ResponseCookie cookie = ResponseCookie.from("refreshToken", response.get("refreshToken"))
-                    .httpOnly(true)
-                    .secure(true) // usar true en producción con HTTPS
-                    .path("/api/")
-                    .maxAge(Duration.ofDays(7))
-                    .sameSite("Strict")
-                    .build();
+        ApiResponse<String> apiResponse = new ApiResponse<>(
+                true,
+                MessageConstants.LOGIN_SUCCESS,
+                response.get("accessToken"),
+                servletRequest.getRequestURI(),
+                HttpStatus.OK.value()
+        );
 
-
-            ApiResponse<String> apiResponse = new ApiResponse<>(
-                    true,
-                    MessageConstants.LOGIN_SUCCESS,
-                    response.get("accessToken"),
-                    servletRequest.getRequestURI(),
-                    HttpStatus.OK.value()
-            );
-
-
-
-            return ResponseEntity.ok()
-                    .header(HttpHeaders.SET_COOKIE, cookie.toString())
-                    .body(apiResponse);
-
-        }  catch (Exception ex) {
-            logger.warn(
-                    "Login fallido para usuario '{}': {}",
-                    request.getEmail(),
-                    ex.getMessage(),
-                    StructuredArguments.keyValue("user_id", request.getEmail()),
-                    StructuredArguments.keyValue("session_id", "N/A"),
-                    StructuredArguments.keyValue("tags", new String[]{"LOGIN_ERROR", "SECURITY"}),
-                    StructuredArguments.keyValue("service", "security-service"),
-                    StructuredArguments.keyValue("environment", "docker")
-            );
-
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse<>(
-                    false,
-                    MessageConstants.LOGIN_ERROR + ex.getMessage(),
-                    null,
-                    servletRequest.getRequestURI(),
-                    HttpStatus.BAD_REQUEST.value()
-            ));
-        }
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .body(apiResponse);
     }
 
     @GetMapping("/me")
@@ -120,73 +82,58 @@ public class AuthController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             HttpServletRequest request
     ) {
-        try {
-            if (userDetails == null) {
-                logger.warn("Current user is null");
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
-                        new ApiResponse<>(
-                                false,
-                                MessageConstants.USER_NOT_AUTHENTICATED,
-                                null,
-                                request.getRequestURI(),
-                                HttpStatus.UNAUTHORIZED.value()
-                        )
-                );
-            }
-
-            User user = userDetails.getUser();
-
-            List<RoleDto> roles = user.getUserRoles().stream()
-                    .map(userRole -> {
-                        Role role = userRole.getRole();
-                        RoleDto dto = new RoleDto();
-                        dto.setId(role.getId());
-                        dto.setName(role.getName());
-                        dto.setDescription(role.getDescription());
-                        dto.setDefault(userRole.isDefault());
-                        dto.setGuid(role.getGuid());
-                        return dto;
-                    }).collect(Collectors.toList());
-
-            ProfileDto profileDto = new ProfileDto(user.getProfile());
-
-            UserResponse response = new UserResponse(
-                    user.getId().toString(),
-                    user.getUsername(),
-                    user.getEmail(),
-                    user.getDefaultUserRole()
-                            .map(ur -> ur.getRole().getGuid())
-                            .orElse(null),
-                    user.getDefaultUserRole()
-                            .map(ur -> ur.getRole().getName())
-                            .orElse(null),
-                    user.getStatus(),
-                    user.getCreatedAt(),
-                    profileDto,
-                    roles
-            );
-
-
-            return ResponseEntity.ok(new ApiResponse<>(
-                    true,
-                    MessageConstants.LOGIN_SUCCESS,
-                    response,
-                    request.getRequestURI(),
-                    HttpStatus.OK.value()
-            ));
-
-        } catch (Exception e) {
-            logger.error("Error in getCurrentUser: ", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
+        if (userDetails == null) {
+            log.warn("Current user is null");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
                     new ApiResponse<>(
                             false,
-                            "Error al obtener el usuario actual",
+                            MessageConstants.USER_NOT_AUTHENTICATED,
                             null,
                             request.getRequestURI(),
-                            HttpStatus.INTERNAL_SERVER_ERROR.value()
+                            HttpStatus.UNAUTHORIZED.value()
                     )
             );
         }
+
+        User user = userDetails.getUser();
+
+        List<RoleDto> roles = user.getUserRoles().stream()
+                .map(userRole -> {
+                    Role role = userRole.getRole();
+                    RoleDto dto = new RoleDto();
+                    dto.setId(role.getId());
+                    dto.setName(role.getName());
+                    dto.setDescription(role.getDescription());
+                    dto.setDefault(userRole.isDefault());
+                    dto.setGuid(role.getGuid());
+                    return dto;
+                }).collect(Collectors.toList());
+
+        ProfileDto profileDto = new ProfileDto(user.getProfile());
+
+        UserResponse response = new UserResponse(
+                user.getId().toString(),
+                user.getUsername(),
+                user.getEmail(),
+                user.getDefaultUserRole()
+                        .map(ur -> ur.getRole().getGuid())
+                        .orElse(null),
+                user.getDefaultUserRole()
+                        .map(ur -> ur.getRole().getName())
+                        .orElse(null),
+                user.getStatus(),
+                user.getCreatedAt(),
+                profileDto,
+                roles
+        );
+
+        return ResponseEntity.ok(new ApiResponse<>(
+                true,
+                MessageConstants.LOGIN_SUCCESS,
+                response,
+                request.getRequestURI(),
+                HttpStatus.OK.value()
+        ));
     }
 
     @PostMapping("/logout")

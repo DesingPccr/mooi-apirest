@@ -9,20 +9,19 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
 
+import lombok.RequiredArgsConstructor;
+
 @RestController
 @RequestMapping("/country")
+@RequiredArgsConstructor
 public class CountryController {
-    
     private final CountryService countryService;
-    
-    public CountryController(CountryService countryService) {
-        this.countryService = countryService;
-    }
 
     @GetMapping("/public")
     public List<CountryDto> getPublic() {
@@ -48,32 +47,22 @@ public class CountryController {
 
     @PostMapping("/private")
     @PreAuthorize("hasRole('developer')")
-    public CountryDto create(@RequestBody CountryDto dto) {
+    public CountryDto create(@Validated @RequestBody CountryDto dto) {
         return countryService.create(dto);
     }
 
     @PutMapping("/private/{guid}")
     @PreAuthorize("hasRole('developer')")
     public ResponseEntity<ApiResponse<String>>  update(@PathVariable UUID guid,
-                                                       @RequestBody CountryRequest request,
+                                                       @Validated @RequestBody CountryRequest request,
                                                        HttpServletRequest servletRequest) {
-        try {
-            countryService.update(guid, request);
-            return ResponseEntity.ok(new ApiResponse<>(
-                    true,
-                    MessageConstants.COUNTRY_EDIT_SUCCESS,
-                    null,
-                    servletRequest.getRequestURI(),
-                    HttpStatus.OK.value()
-            ));
-        }  catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse<>(
-                    false,
-                    MessageConstants.COUNTRY_EDIT_ERROR + ex.getMessage(),
-                    null,
-                    servletRequest.getRequestURI(),
-                    HttpStatus.BAD_REQUEST.value()
-            ));
-        }
+        countryService.update(guid, request);
+        return ResponseEntity.ok(new ApiResponse<>(
+                true,
+                MessageConstants.COUNTRY_EDIT_SUCCESS,
+                null,
+                servletRequest.getRequestURI(),
+                HttpStatus.OK.value()
+        ));
     }
 }

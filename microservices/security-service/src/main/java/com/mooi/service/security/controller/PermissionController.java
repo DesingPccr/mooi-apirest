@@ -8,6 +8,7 @@ import com.mooi.shared.constants.MessageConstants;
 import com.mooi.shared.dto.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -24,8 +25,8 @@ import java.util.Optional;
 @RequestMapping("/auth")
 @RequiredArgsConstructor
 @Validated
+@Slf4j
 public class PermissionController {
-
 
     private final AccessService accessService;
 
