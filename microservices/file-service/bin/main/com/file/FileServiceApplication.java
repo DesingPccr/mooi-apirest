@@ -1,11 +1,11 @@
-package com.fileserver;
+package com.mooi.service.file;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class FileserverServiceApplication {
+public class FileServiceApplication {
     public static void main(String[] args) {
-        SpringApplication.run(FileserverServiceApplication.class, args);
+        SpringApplication.run(FileServiceApplication.class, args);
     }
 }

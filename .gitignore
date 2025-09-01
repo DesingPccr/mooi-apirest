@@ -35,7 +35,7 @@ docker-compose.yml
 #microservices/api-gateway-web/Dockerfile
 #microservices/business-service/Dockerfile
 #microservices/catalog-service/Dockerfile
-#microservices/fileserver-service/Dockerfile
+#microservices/file-service/Dockerfile
 #microservices/notification-service/Dockerfile
 #microservices/security-service/Dockerfile
 #microservices/user-service/Dockerfile

@@ -9,8 +9,8 @@ include(
     ":microservices:notification-service",
     ":microservices:logger-service",
     ":microservices:business-service",
-
-    ":microservices:fileserver-service",
+    ":microservices:file-service",
+    
     ":microservices:user-service"
 )
 

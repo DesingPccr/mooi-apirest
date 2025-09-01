@@ -113,9 +113,28 @@ services:
     networks:
       - app-network
 
+  file-service:
+    build:
+      context: ./microservices/file-service
+    ports:
+      - "8086:8086"
+    env_file:
+      - .env
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - JWT_SECRET=${JWT_SECRET}
+      - FILE_STORAGE_PATH=/app/storage
+      - FILE_CDN_CACHE_SECONDS=31536000
+    volumes:
+      - ./logs/file:/app/logs
+      - file_storage:/app/storage
+    networks:
+      - app-network
+
 volumes:
   postgres_data:
   pgdata:
+  file_storage:
 
 networks:
   app-network:
