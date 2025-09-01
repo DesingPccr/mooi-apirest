@@ -33,7 +33,8 @@ public class MaestroDetalleMapper {
         maestroDetalle.setName(dto.getName());
         maestroDetalle.setDescription(dto.getDescription());
         maestroDetalle.setStatus(dto.getStatus() != null ? dto.getStatus() : StatusConstants.ACTIVE);
-        maestroDetalle.setParentId(dto.getParentId());
+        Long normalizedParentId = (dto.getParentId() != null && dto.getParentId() == 0L) ? null : dto.getParentId();
+        maestroDetalle.setParentId(normalizedParentId);
         return maestroDetalle;
     }
 
@@ -41,7 +42,10 @@ public class MaestroDetalleMapper {
         if (dto.getName() != null) entity.setName(dto.getName());
         if (dto.getDescription() != null) entity.setDescription(dto.getDescription());
         if (dto.getStatus() != null) entity.setStatus(dto.getStatus());
-        if (dto.getParentId() != null) entity.setParentId(dto.getParentId());
+        if (dto.getParentId() != null) {
+            Long normalizedParentId = (dto.getParentId() != null && dto.getParentId() == 0L) ? null : dto.getParentId();
+            entity.setParentId(normalizedParentId);
+        }
     }
 }
 
