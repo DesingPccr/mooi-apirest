@@ -32,8 +32,11 @@ public class Business {
     @Column(name = "identity_document", nullable = false, unique = true)
     private String identityDocument;
 
-    // @Column(name = "category")
-    // private String category;
+    @Column(name = "category_id")
+    private Long categoryId;
+
+    @Column(name = "giro_comercial_id")
+    private Long giroComercialId;
 
     // @Column(name = "category_description")
     // private String categoryDescription;
