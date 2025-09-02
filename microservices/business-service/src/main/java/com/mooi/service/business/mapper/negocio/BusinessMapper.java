@@ -49,6 +49,8 @@ public class BusinessMapper {
         entity.setName(request.getName());
         entity.setDescription(request.getDescription());
         entity.setContactInfo(request.getContactInfo());
+        entity.setCategoryId(request.getCategoryId());
+        entity.setGiroComercialId(request.getGiroComercialId());
         entity.setIdentityDocument(request.getIdentityDocument());
         // entity.setCategory(request.getCategory());
         // entity.setCategoryDescription(request.getCategoryDescription());

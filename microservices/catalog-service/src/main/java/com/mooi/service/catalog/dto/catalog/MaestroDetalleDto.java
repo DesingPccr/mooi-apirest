@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.util.UUID;
+import java.time.OffsetDateTime;
 
 @Getter
 @Setter
@@ -16,6 +17,9 @@ public class MaestroDetalleDto {
     private String description;
     private String status;
     private UUID guid;
+    private Long parentId;
+    private OffsetDateTime createdAt;
+    private OffsetDateTime updatedAt;
 
 
     public MaestroDetalleDto() { }

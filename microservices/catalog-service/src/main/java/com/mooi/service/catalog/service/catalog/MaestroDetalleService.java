@@ -1,6 +1,7 @@
 package com.mooi.service.catalog.service.catalog;
 
 import com.mooi.service.catalog.dto.catalog.MaestroDetalleDto;
+import com.mooi.service.catalog.dto.catalog.MaestroDetalleCreateRequest;
 import com.mooi.service.catalog.mapper.catalog.MaestroDetalleMapper;
 import com.mooi.service.catalog.model.catalog.MaestroDetalle;
 import com.mooi.service.catalog.repository.catalog.MaestroDetalleRepository;
@@ -23,27 +24,63 @@ public class MaestroDetalleService {
         this.maestroDetalleMapper = maestroDetalleMapper;
     }
 
-    public List<MaestroDetalleDto> getPrivate(UUID guidMaestro) {
-        var maestro = maestroRepository.findByGuid(guidMaestro);
+    public List<MaestroDetalleDto> getPrivate(UUID maestroGuid) {
+        var maestro = maestroRepository.findByGuid(maestroGuid);
         if(maestro == null) {
-            throw  new EntityNotFoundException("Maestro not found with guid: " + guidMaestro);
+            throw  new EntityNotFoundException("Maestro not found with guid: " + maestroGuid);
         }
 
-        return maestroDetalleMapper.toPrivateDtoList(maestroDetalleRepository.findAllByGuidParent(maestro.getId()));
+        return maestroDetalleMapper.toPrivateDtoList(maestroDetalleRepository.findAllByMaestroId(maestro.getId()));
     }
 
-    public MaestroDetalleDto create(MaestroDetalleDto dto) {
-        MaestroDetalle entity = maestroDetalleMapper.toEntity(dto);
+    // public MaestroDetalleDto create(MaestroDetalleDto dto) {
+    //     MaestroDetalle entity = maestroDetalleMapper.toEntity(dto);
+    //     MaestroDetalle saved = maestroDetalleRepository.save(entity);
+    //     return maestroDetalleMapper.toPrivateDto(saved);
+    // }
+
+    public MaestroDetalleDto create(MaestroDetalleCreateRequest req) {
+        var maestro = maestroRepository.findByGuid(req.getMaestroId());
+        if (maestro == null) {
+            throw new EntityNotFoundException("Maestro not found with guid: " + req.getMaestroId());
+        }
+        MaestroDetalle entity = new MaestroDetalle();
+        entity.setMaestroId(maestro.getId());
+        entity.setName(req.getName());
+        entity.setDescription(req.getDescription());
+        entity.setStatus(req.getStatus());
+        Long normalizedParentId = (req.getParentId() != null && req.getParentId() == 0L) ? null : req.getParentId();
+        entity.setParentId(normalizedParentId);
         MaestroDetalle saved = maestroDetalleRepository.save(entity);
         return maestroDetalleMapper.toPrivateDto(saved);
     }
 
-    public void update(UUID guid, MaestroDetalleDto dto) {
+    public MaestroDetalleDto update(UUID guid, MaestroDetalleDto dto) {
         var maestroDetalle = maestroDetalleRepository.findByGuid(guid);
         if (maestroDetalle == null) {
             throw new EntityNotFoundException("MaestroDetalle not found with guid: " + guid);
         }
         maestroDetalleMapper.updateEntityFromDto(dto, maestroDetalle);
-        maestroDetalleRepository.save(maestroDetalle);
+        MaestroDetalle saved = maestroDetalleRepository.save(maestroDetalle);
+        return maestroDetalleMapper.toPrivateDto(saved);
+    }
+
+    public List<MaestroDetalleDto> getPublicByCategoryName(String name) {
+        var maestro = maestroRepository.findByName(name);
+        if (maestro == null) {
+            throw new EntityNotFoundException("Maestro not found with name: " + name);
+        }
+        var detalles = maestroDetalleRepository.findPublicAllByMaestroId(maestro.getId());
+        return maestroDetalleMapper.toPrivateDtoList(detalles);
+    }
+
+    public List<MaestroDetalleDto> getPublicByParentId(UUID parentGuid) {
+        var parent = maestroDetalleRepository.findByGuid(parentGuid);
+        if (parent == null) {
+            throw new EntityNotFoundException("MaestroDetalle not found with guid: " + parentGuid);
+        }
+        var detalles = maestroDetalleRepository.findAllByParentId(parent.getId());
+        return maestroDetalleMapper.toPrivateDtoList(detalles);
     }
 }
+

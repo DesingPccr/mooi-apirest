@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.util.UUID;
+import java.time.OffsetDateTime;
 
 @Getter
 @Setter
@@ -30,4 +31,24 @@ public class MaestroDetalle {
 
     @Column(name = "guid", nullable = false, updatable = false, insertable = false)
     private UUID guid;
+
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private OffsetDateTime createdAt;
+
+    @Column(name = "updated_at")
+    private OffsetDateTime updatedAt;
+
+    @Column(name = "parent_id")
+    private Long parentId;
+
+    @PrePersist
+    protected void onCreate() {
+        // created_at lo gestiona la BD por defecto; aseguramos updated_at en creación
+        this.updatedAt = OffsetDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = OffsetDateTime.now();
+    }
 }

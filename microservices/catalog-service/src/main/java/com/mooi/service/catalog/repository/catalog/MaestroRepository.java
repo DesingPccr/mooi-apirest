@@ -9,4 +9,5 @@ import java.util.UUID;
 @Repository
 public interface MaestroRepository extends JpaRepository<Maestro, Long> {
     Maestro findByGuid(UUID guid);
+    Maestro findByName(String name);
 }

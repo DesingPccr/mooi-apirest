@@ -4,7 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.time.LocalTime;
+import java.util.List;
 
 import jakarta.validation.constraints.*;
 
@@ -30,6 +30,16 @@ public class BusinessBranchesRequest {
     @DecimalMin(value = "-180.0")
     @DecimalMax(value = "180.0")
     private BigDecimal longitude;
-    private LocalTime openingTime;
-    private LocalTime closingTime;
+    // Recibimos en formato "hh:mm AM/PM"
+    @Pattern(regexp = "^([1-9]|1[0-2]):[0-5][0-9] (AM|PM)$", message = "Invalid time format. Please use hh:mm AM/PM")
+    private String openingTime;
+    @Pattern(regexp = "^([1-9]|1[0-2]):[0-5][0-9] (AM|PM)$", message = "Invalid time format. Please use hh:mm AM/PM")
+    private String closingTime;
+
+    // Opcional
+    @Size(max = 255)
+    private String website;
+
+    // Dias de semana seleccionados
+    private List<DiaSemanaRequest> diasDeSemana;
 }

@@ -1,6 +1,7 @@
 package com.mooi.service.catalog.controller;
 
 import com.mooi.service.catalog.dto.catalog.MaestroDetalleDto;
+import com.mooi.service.catalog.dto.catalog.MaestroDetalleCreateRequest;
 import com.mooi.service.catalog.service.catalog.MaestroDetalleService;
 import com.mooi.shared.constants.MessageConstants;
 import com.mooi.shared.dto.ApiResponse;
@@ -23,6 +24,16 @@ public class MaestroDetalleController {
         this.maestroDetalleService = maestroDetalleService;
     }
 
+    @GetMapping("/public/by-maestro-name")
+    public List<MaestroDetalleDto> getByMaestroName(@RequestParam("name") String name) {
+        return maestroDetalleService.getPublicByCategoryName(name);
+    }
+
+    @GetMapping("/public/by-parent/{parentId}")
+    public List<MaestroDetalleDto> getByParent(@PathVariable("parentId") UUID parentGuid) {
+        return maestroDetalleService.getPublicByParentId(parentGuid);
+    }
+
     @GetMapping("/private/{guidMaestro}")
     @PreAuthorize("hasRole('developer')")
     public List<MaestroDetalleDto> getPrivate(@PathVariable UUID guidMaestro) {
@@ -31,18 +42,18 @@ public class MaestroDetalleController {
 
     @PostMapping("/private")
     @PreAuthorize("hasRole('developer')")
-    public ResponseEntity<ApiResponse<String>> create(@RequestBody MaestroDetalleDto request, HttpServletRequest servletRequest) {
+    public ResponseEntity<ApiResponse<MaestroDetalleDto>> create(@RequestBody MaestroDetalleCreateRequest request, HttpServletRequest servletRequest) {
         try {
-            maestroDetalleService.create(request);
+            MaestroDetalleDto created = maestroDetalleService.create(request);
             return ResponseEntity.ok(new ApiResponse<>(
                     true,
                     MessageConstants.MAESTRO_DETAIL_REGISTERED_SUCCESS,
-                    null,
+                    created,
                     servletRequest.getRequestURI(),
                     HttpStatus.OK.value()
             ));
         }  catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse<>(
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse<MaestroDetalleDto>(
                     false,
                     MessageConstants.MAESTRO_DETAIL_REGISTER_ERROR + ex.getMessage(),
                     null,
@@ -54,20 +65,20 @@ public class MaestroDetalleController {
 
     @PutMapping("/private/{guid}")
     @PreAuthorize("hasRole('developer')")
-    public ResponseEntity<ApiResponse<String>> update(@PathVariable UUID guid,
-                                                      @RequestBody MaestroDetalleDto request,
-                                                      HttpServletRequest servletRequest) {
+    public ResponseEntity<ApiResponse<MaestroDetalleDto>> update(@PathVariable UUID guid,
+                                                                 @RequestBody MaestroDetalleDto request,
+                                                                 HttpServletRequest servletRequest) {
         try {
-            maestroDetalleService.update(guid, request);
+            MaestroDetalleDto updated = maestroDetalleService.update(guid, request);
             return ResponseEntity.ok(new ApiResponse<>(
                     true,
                     MessageConstants.MAESTRO_DETAIL_EDIT_SUCCESS,
-                    null,
+                    updated,
                     servletRequest.getRequestURI(),
                     HttpStatus.OK.value()
             ));
         }  catch (Exception ex) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse<>(
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse<MaestroDetalleDto>(
                     false,
                     MessageConstants.MAESTRO_DETAIL_EDIT_ERROR + ex.getMessage(),
                     null,
