@@ -22,4 +22,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation(project(":shared"))
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    // LOGGING DE MONITOREO0
+    implementation("net.logstash.logback:logstash-logback-encoder:7.4")
+    implementation("ch.qos.logback:logback-classic")
 }

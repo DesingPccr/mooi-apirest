@@ -14,12 +14,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.MediaType;
 
 import java.util.List;
 import java.util.UUID;
 
 import jakarta.validation.Valid;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.MultipartHttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.core.JsonProcessingException;
 
 @RestController
 @RequestMapping("/negocios")
@@ -28,6 +33,7 @@ import lombok.RequiredArgsConstructor;
 public class BusinessController {
     private final BusinessService businessService;
     private final JwtService jwtService;
+    private final ObjectMapper objectMapper;
 
     @GetMapping("/me")
     public List<BusinessDto> getMyBusinesses(HttpServletRequest request) {
@@ -40,11 +46,40 @@ public class BusinessController {
     }
 
     // Registrar un negocio
-    @PostMapping("/create")
-    public ResponseEntity<ApiResponse<String>> createBusiness(@Valid @RequestBody BusinessRequest body, HttpServletRequest servletRequest) {
+    @PostMapping(value = "/create", consumes = { MediaType.MULTIPART_FORM_DATA_VALUE })
+    public ResponseEntity<ApiResponse<String>> createBusiness(MultipartHttpServletRequest servletRequest) {
+        // Extraer partes del multipart
+        String data = servletRequest.getParameter("data");
+        if (data == null || data.isBlank()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse<>(
+                    false,
+                    "Missing 'data' part",
+                    null,
+                    servletRequest.getRequestURI(),
+                    HttpStatus.BAD_REQUEST.value()
+            ));
+        }
+
+        List<MultipartFile> images = servletRequest.getFiles("images");
+        String[] imageLocationsArr = servletRequest.getParameterValues("imageLocations");
+        List<String> imageLocations = imageLocationsArr != null ? java.util.Arrays.asList(imageLocationsArr) : null;
+
+        BusinessRequest body;
+        try {
+            body = objectMapper.readValue(data, BusinessRequest.class);
+        } catch (JsonProcessingException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse<>(
+                    false,
+                    "Invalid 'data' JSON payload",
+                    null,
+                    servletRequest.getRequestURI(),
+                    HttpStatus.BAD_REQUEST.value()
+            ));
+        }
+
         Long userId = getAuthenticatedUserId(servletRequest);
         body.setOwnerId(userId);
-        businessService.create(body);
+        businessService.create(body, images, imageLocations);
         return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>(
                 true,
                 MessageConstants.BUSINESS_REGISTERED_SUCCESS,

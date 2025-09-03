@@ -20,7 +20,7 @@ public class FileStorageService {
 
     public FileStorageService(@Value("${file.storage.path:/app/storage}") String basePath) throws IOException {
         this.basePath = Path.of(basePath);
-        Files.createDirectories(this.basePath);
+        Files.createDirectories(this.basePath); 
     }
 
     public String store(MultipartFile file, String folder) throws IOException {

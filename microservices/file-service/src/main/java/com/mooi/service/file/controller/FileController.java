@@ -1,26 +1,24 @@
 package com.mooi.service.file.controller;
 
 import com.mooi.service.file.service.FileStorageService;
+
+import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
-import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
 
 import java.io.*;
-import java.nio.channels.Channels;
-import java.nio.channels.FileChannel;
-import java.nio.channels.WritableByteChannel;
-import java.nio.file.Files;
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/files")
 public class FileController {
+
+    Logger logger = org.slf4j.LoggerFactory.getLogger(FileController.class);
 
     private final FileStorageService storage;
 
@@ -36,7 +34,13 @@ public class FileController {
             @RequestPart("file") MultipartFile file,
             @RequestParam(value = "folder", required = false) String folder
     ) throws IOException {
+        logger.info("Uploading file: name={}, size={}, contentType={}, folder={}",
+                file != null ? file.getOriginalFilename() : null,
+                file != null ? file.getSize() : null,
+                file != null ? file.getContentType() : null,
+                folder);
         String id = storage.store(file, folder);
+        logger.info("File stored successfully: id={}", id);
         return ResponseEntity.ok(Map.of("id", id));
     }
 
@@ -46,8 +50,10 @@ public class FileController {
             @RequestParam(value = "folder", required = false) String folder,
             @RequestHeader(value = "Range", required = false) String rangeHeader
     ) throws IOException {
+        logger.info("Request to GET file: id={}, folder={}, range={}", id, folder, rangeHeader);
         File file = storage.resolve(id, folder);
         if (!file.exists() || !file.isFile()) {
+            logger.warn("File not found: id={}, folder={}", id, folder);
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
 
@@ -65,6 +71,7 @@ public class FileController {
         if (rangeHeader == null || !rangeHeader.startsWith("bytes=")) {
             InputStreamResource resource = new InputStreamResource(new BufferedInputStream(new FileInputStream(file)));
             headers.setContentLength(length);
+            logger.info("Serving full content: id={}, length={}, type={}", id, length, mediaType);
             return new ResponseEntity<>(resource, headers, HttpStatus.OK);
         }
 
@@ -73,6 +80,7 @@ public class FileController {
         if (ranges.isEmpty()) {
             InputStreamResource resource = new InputStreamResource(new BufferedInputStream(new FileInputStream(file)));
             headers.setContentLength(length);
+            logger.warn("Invalid Range header, serving full content: id={}, range={}", id, rangeHeader);
             return new ResponseEntity<>(resource, headers, HttpStatus.OK);
         }
 
@@ -88,6 +96,7 @@ public class FileController {
         inputStream.skip(start);
         InputStream limited = new LimitedInputStream(inputStream, rangeLength);
         InputStreamResource resource = new InputStreamResource(new BufferedInputStream(limited));
+        logger.info("Serving partial content: id={}, start={}, end={}, length={}, type={}", id, start, end, rangeLength, mediaType);
         return new ResponseEntity<>(resource, headers, HttpStatus.PARTIAL_CONTENT);
     }
 

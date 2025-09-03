@@ -6,6 +6,7 @@ import lombok.Setter;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;
+import java.util.List;
 
 @Getter
 @Setter
@@ -97,4 +98,7 @@ public class Business {
 
     @Column(name = "updated_at", nullable = false, updatable = false, insertable = false)
     private OffsetDateTime updatedAt;
+
+    @OneToMany(mappedBy = "business", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    private List<BusinessImages> images;
 }

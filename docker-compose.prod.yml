@@ -117,7 +117,7 @@ services:
     build:
       context: ./microservices/file-service
     ports:
-      - "8086:8086"
+      - "8087:8087"
     env_file:
       - .env
     environment:
