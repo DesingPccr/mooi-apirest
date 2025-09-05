@@ -19,6 +19,8 @@ import java.io.IOException;
 import com.mooi.service.business.repository.negocio.BusinessBranchDaysRepository;
 import com.mooi.service.business.repository.negocio.BusinessImagesRepository;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -30,6 +32,7 @@ import org.springframework.util.MultiValueMap;
 // import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -49,6 +52,8 @@ import java.util.stream.Collectors;
 @Service
 public class BusinessService {
 
+    private static final Logger log = LoggerFactory.getLogger(BusinessService.class);
+
     private final BusinessRepository businessRepository;
     private final BusinessMapper businessMapper;
     private final BusinessPreferenciaRepository businessPreferenciaRepository;
@@ -59,7 +64,7 @@ public class BusinessService {
 
     
     //@Value("${file-service.url}")
-    @Value("${file-service.url:http://localhost:8087}")
+    @Value("${file-service.url:http://file-service:8087}")
     private String fileServiceUrl;
 
     public BusinessService(
@@ -150,7 +155,7 @@ public class BusinessService {
                 MultipartFile file = images.get(i);
                 if (file == null || file.isEmpty()) continue;
                 String fileId = uploadToFileService(file, folder);
-                String publicUrl = fileServiceUrl + "/files/" + fileId + "?folder=" + folder;
+                String publicUrl = fileServiceUrl + "/media/" + fileId + "?folder=" + folder;
                 BusinessImages bi = new BusinessImages();
                 bi.setBusiness(saved);
                 bi.setImageUrl(publicUrl);
@@ -249,7 +254,8 @@ public class BusinessService {
         InputStreamResource fileResource = new InputStreamResource(file.getInputStream()) {
             @Override
             public String getFilename() {
-                return file.getOriginalFilename();
+                String name = file.getOriginalFilename();
+                return (name != null && !name.isBlank()) ? name : "file";
             }
 
             @Override
@@ -259,13 +265,21 @@ public class BusinessService {
         };
 
         HttpHeaders partHeaders = new HttpHeaders();
-        partHeaders.setContentType(MediaType.parseMediaType(
-                file.getContentType() != null ? file.getContentType() : MediaType.APPLICATION_OCTET_STREAM_VALUE
-        ));
+        // Asegurar un MediaType no nulo
+        String ct = file.getContentType();
+        MediaType mediaType = (ct != null && !ct.isBlank())
+                ? MediaType.parseMediaType(ct)
+                : MediaType.APPLICATION_OCTET_STREAM;
+        partHeaders.setContentType(mediaType);
+
+        String filename = file.getOriginalFilename();
+        if (filename == null || filename.isBlank()) {
+            filename = "file";
+        }
         partHeaders.setContentDisposition(ContentDisposition
                 .formData()
                 .name("file")
-                .filename(file.getOriginalFilename() != null ? file.getOriginalFilename() : "file")
+                .filename(filename)
                 .build());
 
         HttpEntity<Resource> filePart = new HttpEntity<>(fileResource, partHeaders);
@@ -276,17 +290,42 @@ public class BusinessService {
 
         HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
 
-        @SuppressWarnings("unchecked")
-        Map<String, String> resp = restTemplate.postForObject(
-                fileServiceUrl + "/files/upload?folder=" + folder,
-                requestEntity,
-                Map.class
-        );
+        org.springframework.core.ParameterizedTypeReference<Map<String, String>> responseType =
+                new org.springframework.core.ParameterizedTypeReference<>() {};
 
-        if (resp == null || !resp.containsKey("id")) {
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Error subiendo archivo al file-service");
+        String url = fileServiceUrl + "/media/upload?folder=" + folder;
+        int attempts = 0;
+        int maxAttempts = 3;
+        long backoffMs = 1000L; // 1s base
+
+        while (true) {
+            attempts++;
+            try {
+                org.springframework.http.ResponseEntity<Map<String, String>> response = restTemplate.exchange(
+                        url,
+                        org.springframework.http.HttpMethod.POST,
+                        requestEntity,
+                        responseType
+                );
+
+                Map<String, String> resp = response.getBody();
+                if (resp == null || !resp.containsKey("id")) {
+                    throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Error subiendo archivo al file-service");
+                }
+                return resp.get("id");
+            } catch (ResourceAccessException rae) {
+                // Typical for connection refused / timeouts
+                log.warn("Attempt {}/{} to call file-service failed: {}", attempts, maxAttempts, rae.getMessage());
+                if (attempts >= maxAttempts) {
+                    throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Error comunicando con file-service: " + rae.getMessage());
+                }
+                try {
+                    Thread.sleep(backoffMs * attempts); // simple incremental backoff
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                }
+            }
         }
-        return resp.get("id");
 
     } catch (Exception ex) {
         throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Error subiendo archivo: " + ex.getMessage());

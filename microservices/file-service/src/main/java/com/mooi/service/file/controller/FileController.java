@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/files")
+@RequestMapping("/media")
 public class FileController {
 
     Logger logger = org.slf4j.LoggerFactory.getLogger(FileController.class);
