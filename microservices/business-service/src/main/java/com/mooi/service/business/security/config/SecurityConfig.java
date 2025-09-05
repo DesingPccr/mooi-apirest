@@ -17,11 +17,7 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(authorize -> authorize
-//                        .requestMatchers(
-//                                "/roles/public/**",
-//                                "/preferencia/public/**",
-//                                "/ipinfo/public"
-//                        ).permitAll()
+                        .requestMatchers("/negocios/create").permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

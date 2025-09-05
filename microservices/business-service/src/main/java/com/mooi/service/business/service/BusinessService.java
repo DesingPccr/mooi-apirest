@@ -9,20 +9,42 @@ import com.mooi.service.business.model.business.Business;
 import com.mooi.service.business.model.business.BusinessBranches;
 import com.mooi.service.business.model.business.BusinessPreferencia;
 import com.mooi.service.business.model.business.BusinessBranchDays;
+import com.mooi.service.business.model.business.BusinessImages;
 import com.mooi.service.business.repository.negocio.BusinessBranchesRepository;
 import com.mooi.service.business.repository.negocio.BusinessPreferenciaRepository;
 import com.mooi.service.business.repository.negocio.BusinessRepository;
-import com.mooi.service.business.repository.negocio.BusinessBranchDaysRepository;
 
+import java.io.IOException;
+
+import com.mooi.service.business.repository.negocio.BusinessBranchDaysRepository;
+import com.mooi.service.business.repository.negocio.BusinessImagesRepository;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ContentDisposition;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+// import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.core.io.Resource;
+
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -30,24 +52,37 @@ import java.util.stream.Collectors;
 @Service
 public class BusinessService {
 
+    private static final Logger log = LoggerFactory.getLogger(BusinessService.class);
+
     private final BusinessRepository businessRepository;
     private final BusinessMapper businessMapper;
     private final BusinessPreferenciaRepository businessPreferenciaRepository;
     private final BusinessBranchesRepository businessBranchesRepository;
     private final BusinessBranchDaysRepository businessBranchDaysRepository;
+    private final BusinessImagesRepository businessImagesRepository;
+    private final RestTemplate restTemplate;
+
+    
+    //@Value("${file-service.url}")
+    @Value("${file-service.url:http://file-service:8087}")
+    private String fileServiceUrl;
 
     public BusinessService(
             BusinessRepository businessRepository,
             BusinessMapper businessMapper,
             BusinessPreferenciaRepository businessPreferenciaRepository,
             BusinessBranchesRepository businessBranchesRepository,
-            BusinessBranchDaysRepository businessBranchDaysRepository
+            BusinessBranchDaysRepository businessBranchDaysRepository,
+            BusinessImagesRepository businessImagesRepository,
+            RestTemplate restTemplate
     ) {
         this.businessRepository = businessRepository;
         this.businessMapper = businessMapper;
         this.businessPreferenciaRepository = businessPreferenciaRepository;
         this.businessBranchesRepository = businessBranchesRepository;
         this.businessBranchDaysRepository = businessBranchDaysRepository;
+        this.businessImagesRepository = businessImagesRepository;
+        this.restTemplate = restTemplate;
     }
 
     public List<BusinessDto> listByOwnerId(Long ownerId) {
@@ -62,7 +97,7 @@ public class BusinessService {
     }
 
     @Transactional
-    public BusinessDto create(BusinessRequest request) {
+    public BusinessDto create(BusinessRequest request, List<MultipartFile> images, List<String> imageLocations) {
         Business entity = businessMapper.toEntity(request);
         Business saved = businessRepository.save(entity);
 
@@ -110,6 +145,25 @@ public class BusinessService {
                         })
                         .collect(Collectors.toList());
                 businessBranchDaysRepository.saveAll(days);
+            }
+        }
+
+        // Subir imágenes y registrar en BusinessImages
+        if (images != null && !images.isEmpty()) {
+            String folder = saved.getGuid() != null ? saved.getGuid().toString() : String.valueOf(saved.getId());
+            for (int i = 0; i < images.size(); i++) {
+                MultipartFile file = images.get(i);
+                if (file == null || file.isEmpty()) continue;
+                String fileId = uploadToFileService(file, folder);
+                String publicUrl = fileServiceUrl + "/media/" + fileId + "?folder=" + folder;
+                BusinessImages bi = new BusinessImages();
+                bi.setBusiness(saved);
+                bi.setImageUrl(publicUrl);
+                bi.setImageType(file.getContentType());
+                if (imageLocations != null && i < imageLocations.size()) {
+                    bi.setImageLocation(imageLocations.get(i));
+                }
+                businessImagesRepository.save(bi);
             }
         }
 
@@ -191,5 +245,129 @@ public class BusinessService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Formato de hora inválido. Use hh:mm AM/PM");
         }
     }
+
+    private String uploadToFileService(MultipartFile file, String folder) {
+    try {
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+
+        // Resource que mantiene nombre
+        InputStreamResource fileResource = new InputStreamResource(file.getInputStream()) {
+            @Override
+            public String getFilename() {
+                String name = file.getOriginalFilename();
+                return (name != null && !name.isBlank()) ? name : "file";
+            }
+
+            @Override
+            public long contentLength() throws IOException {
+                return file.getSize();
+            }
+        };
+
+        HttpHeaders partHeaders = new HttpHeaders();
+        // Asegurar un MediaType no nulo
+        String ct = file.getContentType();
+        MediaType mediaType = (ct != null && !ct.isBlank())
+                ? MediaType.parseMediaType(ct)
+                : MediaType.APPLICATION_OCTET_STREAM;
+        partHeaders.setContentType(mediaType);
+
+        String filename = file.getOriginalFilename();
+        if (filename == null || filename.isBlank()) {
+            filename = "file";
+        }
+        partHeaders.setContentDisposition(ContentDisposition
+                .formData()
+                .name("file")
+                .filename(filename)
+                .build());
+
+        HttpEntity<Resource> filePart = new HttpEntity<>(fileResource, partHeaders);
+        body.add("file", filePart);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+        HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
+
+        org.springframework.core.ParameterizedTypeReference<Map<String, String>> responseType =
+                new org.springframework.core.ParameterizedTypeReference<>() {};
+
+        String url = fileServiceUrl + "/media/upload?folder=" + folder;
+        int attempts = 0;
+        int maxAttempts = 3;
+        long backoffMs = 1000L; // 1s base
+
+        while (true) {
+            attempts++;
+            try {
+                org.springframework.http.ResponseEntity<Map<String, String>> response = restTemplate.exchange(
+                        url,
+                        org.springframework.http.HttpMethod.POST,
+                        requestEntity,
+                        responseType
+                );
+
+                Map<String, String> resp = response.getBody();
+                if (resp == null || !resp.containsKey("id")) {
+                    throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Error subiendo archivo al file-service");
+                }
+                return resp.get("id");
+            } catch (ResourceAccessException rae) {
+                // Typical for connection refused / timeouts
+                log.warn("Attempt {}/{} to call file-service failed: {}", attempts, maxAttempts, rae.getMessage());
+                if (attempts >= maxAttempts) {
+                    throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Error comunicando con file-service: " + rae.getMessage());
+                }
+                try {
+                    Thread.sleep(backoffMs * attempts); // simple incremental backoff
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        }
+
+    } catch (Exception ex) {
+        throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Error subiendo archivo: " + ex.getMessage());
+    }
+}
+
+
+    // private String uploadToFileService(MultipartFile file, String folder) {
+    //     try {
+    //         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+    //         ByteArrayResource fileResource = new ByteArrayResource(file.getBytes()) {
+    //             @Override
+    //             public String getFilename() {
+    //                 return file.getOriginalFilename();
+    //             }
+    //         };
+
+    //         // Build part with explicit headers
+    //         HttpHeaders partHeaders = new HttpHeaders();
+    //         String contentType = file.getContentType() != null ? file.getContentType() : MediaType.APPLICATION_OCTET_STREAM_VALUE;
+    //         partHeaders.setContentType(MediaType.parseMediaType(contentType));
+    //         partHeaders.setContentDisposition(ContentDisposition.formData().name("file").filename(file.getOriginalFilename() != null ? file.getOriginalFilename() : "file").build());
+    //         HttpEntity<ByteArrayResource> filePart = new HttpEntity<>(fileResource, partHeaders);
+    //         body.add("file", filePart);
+
+    //         HttpHeaders headers = new HttpHeaders();
+    //         headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+    //         HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
+
+    //         @SuppressWarnings("unchecked")
+    //         java.util.Map<String, String> resp = restTemplate.postForObject(
+    //                 fileServiceUrl + "/files/upload?folder=" + folder,
+    //                 requestEntity,
+    //                 java.util.Map.class
+    //         );
+    //         if (resp == null || !resp.containsKey("id")) {
+    //             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Error subiendo archivo al file-service");
+    //         }
+    //         return resp.get("id");
+    //     } catch (Exception ex) {
+    //         throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Error subiendo archivo: " + ex.getMessage());
+    //     }
+    // }
 }
 

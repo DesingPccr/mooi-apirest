@@ -117,7 +117,7 @@ services:
     build:
       context: ./microservices/file-service
     ports:
-      - "8086:8086"
+      - "8087:8087"
     env_file:
       - .env
     environment:
@@ -127,7 +127,7 @@ services:
       - FILE_CDN_CACHE_SECONDS=31536000
     volumes:
       - ./logs/file:/app/logs
-      - file_storage:/app/storage
+      - ./storage:/app/storage
     networks:
       - app-network
 

@@ -29,7 +29,7 @@ gradle-wrapper.properties
 **/*.iml
 
 # Docker
-docker-compose.yml
+#docker-compose.yml
 #Docker files
 #microservices/api-gateway-mobile/Dockerfile
 #microservices/api-gateway-web/Dockerfile

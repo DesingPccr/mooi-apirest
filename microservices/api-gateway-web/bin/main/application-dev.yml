@@ -48,6 +48,12 @@ spring:
           filters:
             - StripPrefix=2
 
+        - id: file-service
+          uri: http://file-service:8087
+          predicates:
+            - Path=/api/file/**
+          filters:
+            - StripPrefix=2
 
 security:
   jwt:
@@ -61,7 +67,6 @@ logging:
     org.springframework.security: INFO
     org.apache.http: WARN
     org.apache.hc: WARN
-
 #jwt:
 #  secret: ${JWT_SECRET}
 #spring:
