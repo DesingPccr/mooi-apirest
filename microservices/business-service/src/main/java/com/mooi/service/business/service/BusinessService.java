@@ -9,7 +9,6 @@ import com.mooi.service.business.model.business.Business;
 import com.mooi.service.business.model.business.BusinessBranches;
 import com.mooi.service.business.model.business.BusinessPreferencia;
 import com.mooi.service.business.model.business.BusinessBranchDays;
-import com.mooi.service.business.model.business.BusinessImages;
 import com.mooi.service.business.repository.negocio.BusinessBranchesRepository;
 import com.mooi.service.business.repository.negocio.BusinessPreferenciaRepository;
 import com.mooi.service.business.repository.negocio.BusinessRepository;
@@ -17,7 +16,7 @@ import com.mooi.service.business.repository.negocio.BusinessRepository;
 import java.io.IOException;
 
 import com.mooi.service.business.repository.negocio.BusinessBranchDaysRepository;
-import com.mooi.service.business.repository.negocio.BusinessImagesRepository;
+// import com.mooi.service.business.repository.negocio.BusinessImagesRepository;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,7 +58,7 @@ public class BusinessService {
     private final BusinessPreferenciaRepository businessPreferenciaRepository;
     private final BusinessBranchesRepository businessBranchesRepository;
     private final BusinessBranchDaysRepository businessBranchDaysRepository;
-    private final BusinessImagesRepository businessImagesRepository;
+    // private final BusinessImagesRepository businessImagesRepository;
     private final RestTemplate restTemplate;
 
     
@@ -73,7 +72,6 @@ public class BusinessService {
             BusinessPreferenciaRepository businessPreferenciaRepository,
             BusinessBranchesRepository businessBranchesRepository,
             BusinessBranchDaysRepository businessBranchDaysRepository,
-            BusinessImagesRepository businessImagesRepository,
             RestTemplate restTemplate
     ) {
         this.businessRepository = businessRepository;
@@ -81,7 +79,6 @@ public class BusinessService {
         this.businessPreferenciaRepository = businessPreferenciaRepository;
         this.businessBranchesRepository = businessBranchesRepository;
         this.businessBranchDaysRepository = businessBranchDaysRepository;
-        this.businessImagesRepository = businessImagesRepository;
         this.restTemplate = restTemplate;
     }
 
@@ -148,22 +145,22 @@ public class BusinessService {
             }
         }
 
-        // Subir imágenes y registrar en BusinessImages
+        // Subir imágenes y registrar en file-service (media.config_files)
         if (images != null && !images.isEmpty()) {
             String folder = saved.getGuid() != null ? saved.getGuid().toString() : String.valueOf(saved.getId());
             for (int i = 0; i < images.size(); i++) {
                 MultipartFile file = images.get(i);
                 if (file == null || file.isEmpty()) continue;
-                String fileId = uploadToFileService(file, folder);
-                String publicUrl = fileServiceUrl + "/media/" + fileId + "?folder=" + folder;
-                BusinessImages bi = new BusinessImages();
-                bi.setBusiness(saved);
-                bi.setImageUrl(publicUrl);
-                bi.setImageType(file.getContentType());
+                Integer typeFileId = 1; // valor por defecto
                 if (imageLocations != null && i < imageLocations.size()) {
-                    bi.setImageLocation(imageLocations.get(i));
+                    try {
+                        typeFileId = Integer.valueOf(imageLocations.get(i));
+                    } catch (NumberFormatException ignore) {
+                        // si no es numérico, se usa 1 por defecto
+                    }
                 }
-                businessImagesRepository.save(bi);
+                // Sube el archivo y registra en file-service con DTO 'data'
+                uploadToFileService(file, folder, saved.getId(), typeFileId);
             }
         }
 
@@ -246,7 +243,7 @@ public class BusinessService {
         }
     }
 
-    private String uploadToFileService(MultipartFile file, String folder) {
+    private String uploadToFileService(MultipartFile file, String folder, Long businessId, Integer typeFileId) {
     try {
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
 
@@ -284,6 +281,19 @@ public class BusinessService {
 
         HttpEntity<Resource> filePart = new HttpEntity<>(fileResource, partHeaders);
         body.add("file", filePart);
+
+        // Parte JSON 'data' para registrar en media.config_files
+        HttpHeaders jsonHeaders = new HttpHeaders();
+        jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
+        StringBuilder sb = new StringBuilder();
+        sb.append("{");
+        if (businessId != null) sb.append("\"businessesId\":").append(businessId).append(",");
+        // usersId no se envía en este flujo
+        if (typeFileId != null) sb.append("\"typeFileId\":").append(typeFileId);
+        // imageUrl lo calcula el file-service
+        sb.append("}");
+        HttpEntity<String> dataPart = new HttpEntity<>(sb.toString(), jsonHeaders);
+        body.add("data", dataPart);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.MULTIPART_FORM_DATA);
