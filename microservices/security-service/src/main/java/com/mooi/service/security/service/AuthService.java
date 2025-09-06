@@ -28,6 +28,7 @@ import java.util.regex.Pattern;
 @Transactional
 public class AuthService {
     private static final Logger logger = LoggerFactory.getLogger(AuthService.class);
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^(.+)@(.+)$");
 
     private final UserRepository userRepo;
     private final ProfileRepository profileRepo;
@@ -48,11 +49,10 @@ public class AuthService {
 
             throw new BusinessException(MessageConstants.INVALID_CREDENTIALS);
         }
-        Map<String, String> response = new HashMap<>();
-        response.put("accessToken", jwtService.generateToken(user));
-        response.put("refreshToken", jwtService.generateRefreshToken(user.getId().toString()));
-
-        return response;
+        return Map.of(
+                "accessToken", jwtService.generateToken(user),
+                "refreshToken", jwtService.generateRefreshToken(user.getId().toString())
+        );
     }
 
     @Transactional
@@ -60,80 +60,34 @@ public class AuthService {
         String email = request.getEmail().toLowerCase();
         validateEmail(email);
 
+        // 1) Validar rol y existencia de usuario
         RoleDto roleDto = catalogServiceClient.getRoleByName(RolesConstants.ROLE_BUSINESS_OWNER);
-        if (roleDto == null) {
-            throw new BusinessException(MessageConstants.ROLE_NOT_FOUND);
-        }
+        Role role = ensureRoleExists(roleDto);
+        ensureUserNotExists(email, request.getIdentityDocument());
 
-        Optional<User> existingUser = userRepo.findByEmailAndIdentity(email, request.getIdentityDocument());
-        if (existingUser.isPresent()) {
-            User user = existingUser.get();
-            if (user.getEmail().equalsIgnoreCase(email)) {
-                throw new BusinessException(MessageConstants.EMAIL_ALREADY_REGISTERED);
-            }
-            if (user.getProfile().getIdentityDocument().equals(request.getIdentityDocument())) {
-                throw new BusinessException(MessageConstants.USER_ALREADY_REGISTERED);
-            }
-        }
-
-        // Primero crear y guardar el profile
-        Profile profile = getProfile(request); // crea el profile desde el request
+        // 2) Crear y persistir perfil y usuario
+        Profile profile = buildProfile(request);
         profileRepo.save(profile);
 
-        // Crear el usuario y asociar el profile
-        User user = buildUser(request, profile); // asegura que user.setProfile(profile) está hecho
-        userRepo.save(user); // se guarda antes de crear UserRole, así tiene su ID
+        User user = buildUser(request, profile);
+        userRepo.save(user);
 
-        // Obtener entidad Role desde BD
-        Role role = new Role();
-        role.setId(roleDto.getId());
+        // 3) Asignar rol por defecto y persistir
+        User userSaved = assignDefaultRole(user, role);
 
-        // Crear el ID compuesto
-        UserRoleId userRoleId = new UserRoleId(user.getId(), role.getId());
+        // 4) Generar código verificación y enviar email
+        EmailVerificationCode verificationCode = generateVerificationCode(userSaved);
+        sendWelcomeEmailSafe(userSaved, verificationCode.getCode());
 
-
-        // Crear la relación UserRole
-        UserRole userRole = new UserRole();
-        userRole.setId(userRoleId);
-        userRole.setUser(user);
-        userRole.setRole(role);
-        userRole.setDefault(true);
-
-        // Asociar
-        user.getUserRoles().add(userRole);
-
-        // Guardar el usuario actualizado con roles
-        User userSaved = userRepo.save(user); // o userRoleRepo.save(userRole) si manejas separado
-
-        // Generar y guardar el código de verificación
-        EmailVerificationCode verificationCode = emailVerificationService.createVerificationCode(userSaved);
-
-        // Notificacion con RabbitMQ
-        try {
-            notificationPublisher.sendWelcomeEmail(userSaved.getEmail(), userSaved.getProfile().getFirstName(), verificationCode.getCode());
-        } catch (Exception e) {
-            logger.error(">> Error al enviar mensaje a RabbitMQ", e);
-        }
-
-        // Guardamos la notificación de Bienvenida
-        Notifications notification = Notifications.builder()
-                .user(userSaved)
-                .type("WELCOME")
-                .subject("Bienvenido a Mooi")
-                .message("<h1>¡Hola!</h1><p>Gracias por registrarte en <strong>Mooi</strong>.</p>")
-                .channel("EMAIL")
-                .isRead(false)
-                .isSent(false)
-                .createdAt(LocalDateTime.now())
-                .build();
-
+        // 5) Registrar notificación de bienvenida
+        Notifications notification = buildWelcomeNotification(userSaved);
         notificationsRepo.save(notification);
     }
 
     private User buildUser(SignupRequest request, Profile profile) {
         User user = new User();
-        user.setUsername(getUserName());
-        user.setEmail(request.getEmail());
+        user.setUsername(generateUsername());
+        user.setEmail(request.getEmail().toLowerCase());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setProfile(profile);
 
@@ -148,7 +102,7 @@ public class AuthService {
         return user;
     }
 
-    private static Profile getProfile(SignupRequest request) {
+    private Profile buildProfile(SignupRequest request) {
         Profile profile = new Profile();
         profile.setFirstName(request.getFistName());
         profile.setLastName(request.getLastName());
@@ -169,15 +123,79 @@ public class AuthService {
             throw new BusinessException(MessageConstants.EMAIL_REQUIRED);
         }
 
-        Pattern pattern = Pattern.compile("^(.+)@(.+)$");
-        if (!pattern.matcher(email).matches()) {
+        if (!EMAIL_PATTERN.matcher(email).matches()) {
             throw new BusinessException(MessageConstants.EMAIL_NOT_VALID);
         }
     }
 
-    private static String getUserName() {
+    private static String generateUsername() {
         Random random = new Random();
         int number = random.nextInt(100000);
         return "user-" + String.format("%05d", number);
+    }
+
+    // Helpers de dominio para mantener SRP y legibilidad
+    private Role ensureRoleExists(RoleDto roleDto) {
+        if (roleDto == null) {
+            throw new BusinessException(MessageConstants.ROLE_NOT_FOUND);
+        }
+        Role role = new Role();
+        role.setId(roleDto.getId());
+        return role;
+    }
+
+    private void ensureUserNotExists(String email, String identityDocument) {
+        Optional<User> existingUser = userRepo.findByEmailAndIdentity(email, identityDocument);
+        if (existingUser.isPresent()) {
+            User user = existingUser.get();
+            if (user.getEmail().equalsIgnoreCase(email)) {
+                throw new BusinessException(MessageConstants.EMAIL_ALREADY_REGISTERED);
+            }
+            if (user.getProfile() != null && identityDocument.equals(user.getProfile().getIdentityDocument())) {
+                throw new BusinessException(MessageConstants.USER_ALREADY_REGISTERED);
+            }
+        }
+    }
+
+    private User assignDefaultRole(User user, Role role) {
+        UserRoleId userRoleId = new UserRoleId(user.getId(), role.getId());
+
+        UserRole userRole = new UserRole();
+        userRole.setId(userRoleId);
+        userRole.setUser(user);
+        userRole.setRole(role);
+        userRole.setDefault(true);
+
+        user.getUserRoles().add(userRole);
+        return userRepo.save(user);
+    }
+
+    private EmailVerificationCode generateVerificationCode(User user) {
+        return emailVerificationService.createVerificationCode(user);
+    }
+
+    private void sendWelcomeEmailSafe(User user, String code) {
+        try {
+            notificationPublisher.sendWelcomeEmail(
+                    user.getEmail(),
+                    user.getProfile() != null ? user.getProfile().getFirstName() : null,
+                    code
+            );
+        } catch (Exception e) {
+            logger.error(">> Error al enviar mensaje a RabbitMQ", e);
+        }
+    }
+
+    private Notifications buildWelcomeNotification(User user) {
+        return Notifications.builder()
+                .user(user)
+                .type("WELCOME")
+                .subject("Bienvenido a Mooi")
+                .message("<h1>¡Hola!</h1><p>Gracias por registrarte en <strong>Mooi</strong>.</p>")
+                .channel("EMAIL")
+                .isRead(false)
+                .isSent(false)
+                .createdAt(LocalDateTime.now())
+                .build();
     }
 }

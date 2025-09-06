@@ -18,6 +18,10 @@ public class MessageConstants {
     public static final String PASSWORD_REQUIRED = "Campo password es obligatorio";
     public static final String LOGOUT_SUCCESS = "Sesión cerrada";
     public static final String USER_NOT_AUTHENTICATED = "Usuario no autenticado";
+    public static final String USER_NOT_FOUND = "Usuario no encontrado";
+    public static final String EMAIL_VERIFICATION_SENT = "Se envió un email con el enlace de verificación";
+    public static final String EMAIL_VERIFICATION_INVALID = "El código de verificación es inválido o expiró";
+    public static final String EMAIL_VERIFICATION_SUCCESS = "Correo verificado correctamente";
     public static final String MENU_REGISTERED_SUCCESS = "Menú registrado correctamente";
     public static final String MENU_REGISTER_ERROR = "Error al registrar el menú: ";
     public static final String MENU_EDIT_SUCCESS = "Menú editado correctamente";

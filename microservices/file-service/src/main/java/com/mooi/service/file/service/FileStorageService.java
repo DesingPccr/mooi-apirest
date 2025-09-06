@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.UUID;
+import java.util.Objects;
 
 @Service
 public class FileStorageService {
@@ -24,7 +25,10 @@ public class FileStorageService {
     }
 
     public String store(MultipartFile file, String folder) throws IOException {
-        String original = StringUtils.cleanPath(file.getOriginalFilename() != null ? file.getOriginalFilename() : "file");
+        String original = StringUtils.cleanPath(
+            Objects.requireNonNullElse(file.getOriginalFilename(), "file")
+        );
+        // String original = StringUtils.cleanPath(file.getOriginalFilename() != null ? file.getOriginalFilename() : "file");
         String safeOriginal = original.replaceAll("[^a-zA-Z0-9._-]", "_");
         String id = UUID.randomUUID() + (safeOriginal.isEmpty() ? "" : ("-" + safeOriginal));
         Path targetDir = (folder != null && !folder.isBlank()) ? basePath.resolve(folder) : basePath;
