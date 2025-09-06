@@ -11,6 +11,29 @@ spring:
     resources:
       add-mappings: false
 
+  datasource:
+    url: ${DB_URL}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      idle-timeout: 30000
+      connection-timeout: 30000
+      max-lifetime: 600000
+      auto-commit: true
+
+  jpa:
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        default_schema: catalog
+        format_sql: true
+    hibernate:
+      ddl-auto: none
+
 security:
   jwt:
     secret: ${JWT_SECRET}

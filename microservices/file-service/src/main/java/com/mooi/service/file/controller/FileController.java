@@ -1,5 +1,8 @@
 package com.mooi.service.file.controller;
 
+import com.mooi.service.file.dto.ConfigFileCreateRequest;
+import com.mooi.service.file.model.ConfigFile;
+import com.mooi.service.file.repository.ConfigFileRepository;
 import com.mooi.service.file.service.FileStorageService;
 
 import org.slf4j.Logger;
@@ -21,26 +24,47 @@ public class FileController {
     Logger logger = org.slf4j.LoggerFactory.getLogger(FileController.class);
 
     private final FileStorageService storage;
+    private final ConfigFileRepository configFileRepository;
 
     @Value("${file.cdn.cacheSeconds:31536000}")
     private long cacheSeconds;
 
-    public FileController(FileStorageService storage) {
+    public FileController(FileStorageService storage, ConfigFileRepository configFileRepository) {
         this.storage = storage;
+        this.configFileRepository = configFileRepository;
     }
 
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Map<String, String>> upload(
             @RequestPart("file") MultipartFile file,
+            @RequestPart(value = "data", required = false) ConfigFileCreateRequest data,
             @RequestParam(value = "folder", required = false) String folder
     ) throws IOException {
-        logger.info("Uploading file: name={}, size={}, contentType={}, folder={}",
+        logger.info("Uploading file: name={}, size={}, contentType={}, folder={}, data={}",
                 file != null ? file.getOriginalFilename() : null,
                 file != null ? file.getSize() : null,
                 file != null ? file.getContentType() : null,
-                folder);
+                folder,
+                data != null ? ("typeFileId=" + data.getTypeFileId() + ", businessesId=" + data.getBusinessesId() + ", usersId=" + data.getUsersId()) : "null");
         String id = storage.store(file, folder);
         logger.info("File stored successfully: id={}", id);
+
+        // Registrar en DB si se envió DTO
+        if (data != null) {
+            if (data.getTypeFileId() == null) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
+                        "error", "typeFileId es obligatorio"
+                ));
+            }
+            String publicUrl = "/media/" + id + (folder != null && !folder.isBlank() ? ("?folder=" + folder) : "");
+            ConfigFile entity = new ConfigFile();
+            entity.setBusinessesId(data.getBusinessesId());
+            entity.setUsersId(data.getUsersId());
+            entity.setTypeFileId(data.getTypeFileId());
+            entity.setImageUrl(publicUrl);
+            configFileRepository.save(entity);
+        }
+
         return ResponseEntity.ok(Map.of("id", id));
     }
 
