@@ -1,0 +1,43 @@
+package com.mooi.service.promotions.dto;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.math.BigInteger;
+import java.util.Date;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class PromotionsResponse {
+    private BigInteger idPromotions;
+    private Boolean indActive;
+    private Date creationDate;
+    private Date modificationDate;
+    private BigInteger idBranch;
+    private Integer indStatus;
+    private String guid;
+    private BigInteger idImages;
+    private String promotionsTitle;
+    private String promotionsDesc;
+    private BigInteger idTypeCustomer;
+    private BigInteger idTypeConfigDay;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
+    private Date startDay;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
+    private Date endDay;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "HH:mm:ss")
+    private Date startTime;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "HH:mm:ss")
+    private Date endTime;
+
+    private BigInteger idInterval;
+}

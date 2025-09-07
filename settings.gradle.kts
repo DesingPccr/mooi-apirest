@@ -10,7 +10,7 @@ include(
     ":microservices:logger-service",
     ":microservices:business-service",
     ":microservices:file-service",
-    
+    ":microservices:promotions-service",
     ":microservices:user-service"
 )
 

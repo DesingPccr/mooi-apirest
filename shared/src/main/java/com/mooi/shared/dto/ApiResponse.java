@@ -27,4 +27,11 @@ public class ApiResponse<T> {
         this.status = status;
         this.timestamp = LocalDateTime.now();
     }
+
+    public ApiResponse(T data) {
+        this.data= data;
+        this.success = true;
+        this.message = "Success";
+        this.timestamp = LocalDateTime.now();
+    }
 }

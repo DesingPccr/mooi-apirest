@@ -55,6 +55,13 @@ spring:
           filters:
             - StripPrefix=2
 
+        - id: promotions-service
+          uri: http://promotions-service:8088
+          predicates:
+            - Path=/api/promotions/**
+          filters:
+            - StripPrefix=2
+
 security:
   jwt:
     secret: ${JWT_SECRET}
