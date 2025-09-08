@@ -4,7 +4,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.lang.invoke.MethodHandles;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.TimeZone;
 
 public class DateHelper {
     private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -16,4 +19,19 @@ public class DateHelper {
     private static final String FECHA_FORMATO_DEFAULT = "dd/MM/yyyy";
     public static SimpleDateFormat SDFLmina = new SimpleDateFormat("yyyy-MM-dd");
 
+    /**
+     * Crea un objeto Date con la fecha actual, considerando la zona horario definida.
+     *
+     * @return: Date
+     */
+    public static Date crearDate() {
+        SimpleDateFormat simpleDateFormat = SDFddMMyyyyHHmmssSS;
+        String fecha = simpleDateFormat.format(new Date());
+        simpleDateFormat.setTimeZone(TimeZone.getDefault());
+        try {
+            return simpleDateFormat.parse(fecha);
+        }catch (ParseException exception) {
+            return null;
+        }
+    }
 }

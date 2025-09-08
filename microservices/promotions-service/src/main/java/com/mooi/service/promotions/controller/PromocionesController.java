@@ -23,7 +23,7 @@ public class PromocionesController {
     @Autowired
     private PromotionsService promotionsService;
 
-    @PostMapping(value = "/created", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = "/created")
     public ResponseEntity<ApiResponse<PromotionsResponse>> createPromocion(@Valid @RequestBody PromotionsRequest request) throws PromotionsException {
         PromotionsResponse response = promotionsService.createPromotion(request);
         return new ResponseEntity<>(new ApiResponse<>(PromotionsResponse.builder().build()), HttpStatus.CREATED);

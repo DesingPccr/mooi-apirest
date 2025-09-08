@@ -3,6 +3,7 @@ package com.mooi.service.promotions.request;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mooi.service.promotions.util.DateDeserializer;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import lombok.*;
 
 import java.io.Serial;
@@ -21,42 +22,34 @@ public class PromotionsRequest implements Serializable {
     @Serial
     private static final long serialVersionUID = -5202064179332789464L;
 
-    @NotNull
     private BigInteger idBranch;
 
-    @NotNull
     private BigInteger idStatus;
 
-    @NotNull
     private BigInteger idImages;
 
-    @NotNull
     private String promotionsTitle;
 
-    @NotNull
     private String promotionsDesc;
 
-    @NotNull
     private BigInteger idTypeCustomer;
 
-    @NotNull
     private BigInteger idTypeConfigDay;
 
-    //@NotNull
-    @JsonDeserialize(using = com.mooi.service.promotions.util.DateDeserializer.class)
+    @JsonDeserialize(using = DateDeserializer.class)
     private Date startDay;
 
-    //@NotNull
     @JsonDeserialize(using = DateDeserializer.class)
     private Date endDay;
 
-    //@NotNull
-    private Date startTime;
+    @NotNull(message = "La hora de inicio es requerida")
+    @Pattern(regexp = "^([01]?[0-9]|2[0-3]):[0-5][0-9]$",
+            message = "El formato de la hora debe ser HH:MM en formato 24 horas")
+    private String startTime;
 
-    //@NotNull
-    private Date endTime;
-
-    @NotNull
-    private BigInteger idInterval;
+    @NotNull(message = "La hora de inicio es requerida")
+    @Pattern(regexp = "^([01]?[0-9]|2[0-3]):[0-5][0-9]$",
+            message = "El formato de la hora debe ser HH:MM en formato 24 horas")
+    private String endTime;
 
 }

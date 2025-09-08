@@ -22,8 +22,13 @@ import org.springframework.util.CollectionUtils;
 
 import java.lang.invoke.MethodHandles;
 import java.math.BigInteger;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 
 @Service
@@ -40,29 +45,43 @@ public class PromotionsService {
      */
     @Transactional
     public PromotionsResponse createPromotion(PromotionsRequest request) throws PromotionsException {
+        DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
+        
         Promotions promotion = new Promotions(request.getIdBranch(),
-                request.getIdImages(),
-                request.getIdStatus()
-        );
+                                              request.getIdImages(),
+                                              request.getIdStatus(),
+                                              UUID.randomUUID()
+                                            );
 
-        PromotionsDetalle detalle = new PromotionsDetalle(
-                promotion, request.getPromotionsTitle(), request.getPromotionsDesc(),
-                request.getIdTypeCustomer(),
-                request.getIdTypeConfigDay(),
-                request.getStartDay(),
-                request.getEndDay(),
-                request.getStartTime(),
-                request.getEndTime());
+        PromotionsDetalle detalle = getPromotionsDetalle(request, TIME_FORMATTER, promotion);
 
         promotion.setDetalle(detalle);
 
         Promotions savedPromotion = promotionsRepository.save(promotion);
 
         if (Objects.isNull(promotion.getIdPromotions())) {
+            logger.error(":: Error save promotion :: {}", promotion);
             throw new PromotionsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI03);
         }
 
         return mapToPromotionResponse(savedPromotion);
+    }
+
+    private static PromotionsDetalle getPromotionsDetalle(PromotionsRequest request, DateTimeFormatter TIME_FORMATTER, Promotions promotion) {
+        LocalTime starTime = LocalTime.parse(request.getStartTime(), TIME_FORMATTER);
+        logger.info(":: Start Date :: {}", starTime);
+        LocalTime endTime = LocalTime.parse(request.getEndTime(), TIME_FORMATTER);
+        logger.info(":: End Date :: {}", endTime);
+
+        return new PromotionsDetalle(
+                                    promotion, request.getPromotionsTitle(), request.getPromotionsDesc(),
+                                    request.getIdTypeCustomer(),
+                                    request.getIdTypeConfigDay(),
+                                    request.getStartDay(),
+                                    request.getEndDay(),
+                                    starTime,
+                                    endTime
+        );
     }
 
     /**
@@ -85,6 +104,7 @@ public class PromotionsService {
      */
     private PromotionsResponse mapToPromotionResponse(Promotions promotion){
         PromotionsDetalle detalle = promotion.getDetalle();
+
         return PromotionsResponse.builder()
                                 .idPromotions(promotion.getIdPromotions())
                                 .creationDate(promotion.getCreationDate())
@@ -97,8 +117,6 @@ public class PromotionsService {
                                 .idTypeConfigDay(detalle.getIdTypeConfigDay())
                                 .startDay(detalle.getStartDay())
                                 .endDay(detalle.getEndDay())
-                                .startTime(detalle.getStartTime())
-                                .endTime(detalle.getEndTime())
                                 .build();
     }
 

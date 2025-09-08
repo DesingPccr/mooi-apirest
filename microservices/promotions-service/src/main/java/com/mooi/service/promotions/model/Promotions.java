@@ -1,5 +1,6 @@
 package com.mooi.service.promotions.model;
 
+import com.mooi.service.promotions.util.DateHelper;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -23,11 +24,9 @@ public class Promotions implements Serializable {
     private BigInteger idPromotions;
 
     @Column(name = "creation_date", nullable = false, updatable = false)
-    @Temporal(TemporalType.TIMESTAMP)
     private Date creationDate;
 
     @Column(name = "modification_date")
-    @Temporal(TemporalType.TIMESTAMP)
     private Date modificationDate;
 
     @Column(name = "id_branch", nullable = false)
@@ -37,7 +36,7 @@ public class Promotions implements Serializable {
     private BigInteger indStatus;
 
     @Column(name = "guid", nullable = false, updatable = false, unique = true)
-    private String guid;
+    private UUID guid;
 
     @Column(name = "id_images", nullable = false)
     private BigInteger idImages;
@@ -45,9 +44,11 @@ public class Promotions implements Serializable {
     @OneToOne(mappedBy = "promotion", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private PromotionsDetalle detalle;
 
-    public Promotions(BigInteger idBranch, BigInteger idImages, BigInteger indStatus) {
+    public Promotions(BigInteger idBranch, BigInteger idImages, BigInteger indStatus, UUID guid) {
         this.idBranch = idBranch;
         this.idImages = idImages;
         this.indStatus = indStatus;
+        this.guid = guid;
+        this.creationDate = DateHelper.crearDate();
     }
 }

@@ -8,19 +8,21 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigInteger;
 import java.util.Date;
+import java.util.UUID;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class PromotionsResponse {
+
     private BigInteger idPromotions;
     private Boolean indActive;
     private Date creationDate;
     private Date modificationDate;
     private BigInteger idBranch;
     private Integer indStatus;
-    private String guid;
+    private UUID guid;
     private BigInteger idImages;
     private String promotionsTitle;
     private String promotionsDesc;

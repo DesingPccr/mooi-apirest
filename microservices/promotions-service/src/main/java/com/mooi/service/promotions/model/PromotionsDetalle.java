@@ -1,5 +1,6 @@
 package com.mooi.service.promotions.model;
 
+import com.mooi.service.promotions.util.TimeConverter;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -7,6 +8,7 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 import java.math.BigInteger;
+import java.time.LocalTime;
 import java.util.Date;
 
 @Data
@@ -44,13 +46,15 @@ public class PromotionsDetalle implements Serializable {
     private Date endDay;
     
     @Column(name = "start_time", nullable = false)
-    private Date startTime;
+    @Convert(converter = TimeConverter.class)
+    private LocalTime startTime;
     
     @Column(name = "end_time", nullable = false)
-    private Date endTime;
+    @Convert(converter = TimeConverter.class)
+    private LocalTime endTime;
 
     public PromotionsDetalle(Promotions promotion,String promotionsTitle,String promotionsDesc,BigInteger idTypeCustomer,
-                              BigInteger idTypeConfigDay,Date startDay, Date endDay, Date startTime, Date endTime){
+                              BigInteger idTypeConfigDay,Date startDay, Date endDay, LocalTime startTime, LocalTime endTime){
         this.promotion = promotion;
         this.promotionsTitle = promotionsTitle;
         this.promotionsDesc = promotionsDesc;
