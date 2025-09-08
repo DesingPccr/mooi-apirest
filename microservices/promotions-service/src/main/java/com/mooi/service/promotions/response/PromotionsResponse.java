@@ -1,4 +1,4 @@
-package com.mooi.service.promotions.dto;
+package com.mooi.service.promotions.response;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;

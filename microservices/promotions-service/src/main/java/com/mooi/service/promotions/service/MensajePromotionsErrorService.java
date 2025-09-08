@@ -1,7 +1,7 @@
 package com.mooi.service.promotions.service;
 
 import com.mooi.service.promotions.util.enums.EnumMensajeApi;
-import com.mooi.service.promotions.util.response.PromotionsErrorResponse;
+import com.mooi.service.promotions.response.PromotionsErrorResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;

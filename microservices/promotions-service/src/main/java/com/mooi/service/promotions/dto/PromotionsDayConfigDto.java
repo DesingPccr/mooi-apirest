@@ -17,6 +17,8 @@ public class PromotionsDayConfigDto implements Serializable {
     @Serial
     private static final long serialVersionUID = -3625894632478026895L;
 
-    private BigInteger idPromotions;
+    private Long idTypeConfigDay;
+    private String descDay;
+    private boolean status;
 
 }

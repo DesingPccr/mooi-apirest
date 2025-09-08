@@ -1,4 +1,4 @@
-package com.mooi.service.promotions.util.response;
+package com.mooi.service.promotions.response;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.mooi.service.promotions.util.ErrorGenericDto;

@@ -4,7 +4,7 @@ import com.mooi.service.promotions.exception.PromotionsException;
 import com.mooi.service.promotions.service.MensajePromotionsErrorService;
 import com.mooi.service.promotions.util.ErrorGenericDto;
 import com.mooi.service.promotions.util.enums.EnumMensajeApi;
-import com.mooi.service.promotions.util.response.PromotionsErrorResponse;
+import com.mooi.service.promotions.response.PromotionsErrorResponse;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;

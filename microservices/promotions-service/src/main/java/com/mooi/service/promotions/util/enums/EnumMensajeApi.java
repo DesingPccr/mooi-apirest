@@ -1,7 +1,7 @@
 package com.mooi.service.promotions.util.enums;
 
 import com.mooi.service.promotions.util.ErrorGenericDto;
-import com.mooi.service.promotions.util.response.PromotionsErrorResponse;
+import com.mooi.service.promotions.response.PromotionsErrorResponse;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
@@ -18,6 +18,8 @@ public enum EnumMensajeApi {
     MOOIAPI01("MOOI-API-01", "Los campos enviados en la solicitud no son correctos.","Revisar petición.","Los valores no son correctos."),
     MOOIAPI02("MOOI-API-02", "No se encontraron promociones para la sucursal.","Revisar petición.","No se encontraron promociones para el idBranch ingresado."),
     MOOIAPI03("MOOI-API-03", "No pudo procesar la petición.","Contacte al administrador error en consistencias de datos.","Tipos de datos incosistentes."),
+    MOOIAPI04("MOOI-API-04", "No pudo procesar la petición.","Relizar carga y configuración de días de promociones.","Configuración de días de promociones no realizada."),
+
     ;
 
     private final String value;

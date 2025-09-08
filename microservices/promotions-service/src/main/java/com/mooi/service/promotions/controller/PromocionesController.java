@@ -1,8 +1,9 @@
 package com.mooi.service.promotions.controller;
 
-import com.mooi.service.promotions.dto.PromotionsBranchesResponse;
-import com.mooi.service.promotions.dto.PromotionsRequest;
-import com.mooi.service.promotions.dto.PromotionsResponse;
+import com.mooi.service.promotions.response.PromotionsBranchesResponse;
+import com.mooi.service.promotions.request.PromotionsRequest;
+import com.mooi.service.promotions.response.PromotionsConfigDayReponse;
+import com.mooi.service.promotions.response.PromotionsResponse;
 import com.mooi.service.promotions.exception.PromotionsException;
 import com.mooi.service.promotions.service.PromotionsService;
 import com.mooi.shared.dto.ApiResponse;
@@ -13,8 +14,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.math.BigInteger;
 
 @Validated
 @RestController
@@ -33,5 +32,10 @@ public class PromocionesController {
     @GetMapping(value = "/branches")
     public ResponseEntity<ApiResponse<PromotionsBranchesResponse>> consultBranch(@RequestParam("idBrach") Long idBranch) throws PromotionsException{
         return new ResponseEntity<>(new ApiResponse<>(promotionsService.getBranchesPromotions(idBranch)), HttpStatus.OK);
+    }
+
+    @GetMapping(value = "/configDay")
+    public ResponseEntity<ApiResponse<PromotionsConfigDayReponse>> getConfigDayPromotions() throws PromotionsException{
+        return new ResponseEntity<>(new ApiResponse<>(promotionsService.getConfigDayPromotions()), HttpStatus.OK);
     }
 }

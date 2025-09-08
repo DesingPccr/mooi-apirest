@@ -1,4 +1,4 @@
-package com.mooi.service.promotions.dto;
+package com.mooi.service.promotions.request;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.mooi.service.promotions.util.DateDeserializer;

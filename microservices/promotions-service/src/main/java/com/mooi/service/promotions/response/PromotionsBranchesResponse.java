@@ -1,5 +1,6 @@
-package com.mooi.service.promotions.dto;
+package com.mooi.service.promotions.response;
 
+import com.mooi.service.promotions.dto.PromotionsBrachesDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
