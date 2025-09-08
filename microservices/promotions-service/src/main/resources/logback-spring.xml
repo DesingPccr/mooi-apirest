@@ -4,7 +4,7 @@
     <property name="LOG_PATH" value="/app/logs"/>
     <property name="LOG_FILE" value="${LOG_PATH}/app.json"/>
     <property name="LOG_LEVEL" value="INFO"/>
-    <property name="SERVICE_NAME" value="business-service"/>
+    <property name="SERVICE_NAME" value="promotions-service"/>
     <property name="ENVIRONMENT" value="docker"/>
 
     <!-- Appender JSON para archivo -->

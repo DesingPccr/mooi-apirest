@@ -11,7 +11,8 @@ import java.math.BigInteger;
 import java.util.Date;
 
 
-@Data
+@Getter
+@Setter
 @ToString
 @EqualsAndHashCode
 @AllArgsConstructor
@@ -24,7 +25,7 @@ public class PromotionsRequest implements Serializable {
     private BigInteger idBranch;
 
     @NotNull
-    private boolean indStatus;
+    private BigInteger idStatus;
 
     @NotNull
     private BigInteger idImages;
@@ -41,18 +42,18 @@ public class PromotionsRequest implements Serializable {
     @NotNull
     private BigInteger idTypeConfigDay;
 
-    @NotNull
+    //@NotNull
     @JsonDeserialize(using = com.mooi.service.promotions.util.DateDeserializer.class)
     private Date startDay;
 
-    @NotNull
+    //@NotNull
     @JsonDeserialize(using = DateDeserializer.class)
     private Date endDay;
 
-    @NotNull
+    //@NotNull
     private Date startTime;
 
-    @NotNull
+    //@NotNull
     private Date endTime;
 
     @NotNull

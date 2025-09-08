@@ -1,8 +1,6 @@
 server:
   port: 8088
 
-file-service.url: ${FILE_SERVICE_URL:http://localhost:8087}
-
 spring:
   application:
     name: promotions-service
@@ -29,7 +27,7 @@ spring:
     show-sql: false
     properties:
       hibernate:
-        default_schema: auth
+        default_schema: promotions
         format_sql: true
     hibernate:
       ddl-auto: none
@@ -41,9 +39,11 @@ security:
 logging:
   config: classpath:logback-spring.xml
   level:
-    com.mooi.service.business: DEBUG
+    com.mooi.service.promotions: DEBUG
     org.springframework.web: INFO
     org.springframework.security: INFO
     org.apache.http: WARN
     org.apache.hc: WARN
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
 

@@ -1,0 +1,61 @@
+package com.mooi.service.promotions.util.enums;
+
+import com.mooi.service.promotions.util.ErrorGenericDto;
+import com.mooi.service.promotions.util.response.PromotionsErrorResponse;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import org.springframework.http.HttpStatus;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.Optional;
+
+@AllArgsConstructor
+@Getter
+public enum EnumMensajeApi {
+
+    MOOIAPI00("MOOI-API-00", "No es posible realizar la petición.","Revisar petición con parametos enviados.","Los valores no son correctos."),
+    MOOIAPI01("MOOI-API-01", "Los campos enviados en la solicitud no son correctos.","Revisar petición.","Los valores no son correctos."),
+    MOOIAPI02("MOOI-API-02", "No se encontraron promociones para la sucursal.","Revisar petición.","No se encontraron promociones para el idBranch ingresado."),
+    MOOIAPI03("MOOI-API-03", "No pudo procesar la petición.","Contacte al administrador error en consistencias de datos.","Tipos de datos incosistentes."),
+    ;
+
+    private final String value;
+    private final String descripcion;
+    private final String solucion;
+    private final String origen;
+
+    /**
+     *
+     * @param enumMensaje
+     * @param status
+     * @return
+     */
+    public static PromotionsErrorResponse findByKeyError(EnumMensajeApi enumMensaje, HttpStatus status){
+        Optional<PromotionsErrorResponse> errorResponse;
+        errorResponse =  EnumSet.allOf(EnumMensajeApi.class)
+                .stream()
+                .filter(elemen-> elemen.getValue().equals(enumMensaje.getValue()))
+                .findFirst()
+                .map(erros -> {
+                    return PromotionsErrorResponse.builder()
+                            .id(enumMensaje.getValue())
+                            .status(status.value())
+                            .mensaje(erros.getDescripcion())
+                            .solucion(erros.getSolucion())
+                            .origen(erros.getOrigen())
+                            .errores(new ArrayList<ErrorGenericDto>())
+                            .build();
+                });
+
+        return errorResponse.orElseGet(() -> PromotionsErrorResponse.builder()
+                .id(MOOIAPI00.getValue())
+                .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
+                .mensaje(MOOIAPI00.getDescripcion())
+                .solucion(MOOIAPI00.getSolucion())
+                .origen(MOOIAPI00.getOrigen())
+                .errores(new ArrayList<ErrorGenericDto>())
+                .build());
+    }
+
+}

@@ -1,7 +1,9 @@
 package com.mooi.service.promotions.controller;
 
+import com.mooi.service.promotions.dto.PromotionsBranchesResponse;
 import com.mooi.service.promotions.dto.PromotionsRequest;
 import com.mooi.service.promotions.dto.PromotionsResponse;
+import com.mooi.service.promotions.exception.PromotionsException;
 import com.mooi.service.promotions.service.PromotionsService;
 import com.mooi.shared.dto.ApiResponse;
 import jakarta.validation.Valid;
@@ -12,6 +14,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigInteger;
+
 @Validated
 @RestController
 @RequestMapping("/promociones")
@@ -21,8 +25,13 @@ public class PromocionesController {
     private PromotionsService promotionsService;
 
     @PostMapping(value = "/created", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ApiResponse<PromotionsResponse>> createPromocion(@Valid @RequestBody PromotionsRequest request) {
+    public ResponseEntity<ApiResponse<PromotionsResponse>> createPromocion(@Valid @RequestBody PromotionsRequest request) throws PromotionsException {
         PromotionsResponse response = promotionsService.createPromotion(request);
         return new ResponseEntity<>(new ApiResponse<>(PromotionsResponse.builder().build()), HttpStatus.CREATED);
+    }
+
+    @GetMapping(value = "/branches")
+    public ResponseEntity<ApiResponse<PromotionsBranchesResponse>> consultBranch(@RequestParam("idBrach") Long idBranch) throws PromotionsException{
+        return new ResponseEntity<>(new ApiResponse<>(promotionsService.getBranchesPromotions(idBranch)), HttpStatus.OK);
     }
 }

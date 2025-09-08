@@ -40,9 +40,4 @@ dependencies {
     implementation("net.logstash.logback:logstash-logback-encoder:7.4")
     implementation("ch.qos.logback:logback-classic")
 
-    implementation("org.apache.commons:commons-lang3:3.12.0")
-
-    // SWAGGER
-//    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.2.0")
-
 }

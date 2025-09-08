@@ -49,11 +49,8 @@ public class PromotionsDetalle implements Serializable {
     @Column(name = "end_time", nullable = false)
     private Date endTime;
 
-    @Column(name = "id_interval", nullable = false)
-    private BigInteger idInterval;
-
     public PromotionsDetalle(Promotions promotion,String promotionsTitle,String promotionsDesc,BigInteger idTypeCustomer,
-                              BigInteger idTypeConfigDay,Date startDay, Date endDay, Date startTime, Date endTime,BigInteger idInterval){
+                              BigInteger idTypeConfigDay,Date startDay, Date endDay, Date startTime, Date endTime){
         this.promotion = promotion;
         this.promotionsTitle = promotionsTitle;
         this.promotionsDesc = promotionsDesc;
@@ -63,6 +60,5 @@ public class PromotionsDetalle implements Serializable {
         this.endDay = endDay;
         this.startTime = startTime;
         this.endTime = endTime;
-        this.idInterval = idInterval;
     }
 }

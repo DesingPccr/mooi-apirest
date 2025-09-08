@@ -1,20 +1,27 @@
 package com.mooi.service.promotions.service;
 
+import com.mooi.service.promotions.dto.PromotionsBrachesDto;
+import com.mooi.service.promotions.dto.PromotionsBranchesResponse;
 import com.mooi.service.promotions.dto.PromotionsRequest;
 import com.mooi.service.promotions.dto.PromotionsResponse;
+import com.mooi.service.promotions.exception.PromotionsException;
 import com.mooi.service.promotions.model.Promotions;
 import com.mooi.service.promotions.model.PromotionsDetalle;
 import com.mooi.service.promotions.repository.PromotionsRepository;
-import org.apache.commons.lang3.builder.ReflectionToStringBuilder;
+import com.mooi.service.promotions.util.enums.EnumMensajeApi;
+import com.mooi.service.promotions.util.enums.EnumNivelErrorApi;
+import lombok.SneakyThrows;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.expression.ExpressionException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.lang.invoke.MethodHandles;
 import java.math.BigInteger;
+import java.util.List;
 import java.util.Objects;
 
 
@@ -23,7 +30,7 @@ public class PromotionsService {
     private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     @Autowired
-    private static PromotionsRepository promotionsRepository;
+    private PromotionsRepository promotionsRepository;
 
     /**
      *
@@ -31,13 +38,10 @@ public class PromotionsService {
      * @return
      */
     @Transactional
-    public PromotionsResponse createPromotion(PromotionsRequest request) {
-        logger.info("Creating new promotion with title: {}",  ReflectionToStringBuilder.toString(request.getPromotionsTitle()));
-
+    public PromotionsResponse createPromotion(PromotionsRequest request) throws PromotionsException {
         Promotions promotion = new Promotions(request.getIdBranch(),
-                request.isIndStatus() ? 1 : 0,
                 request.getIdImages(),
-                true
+                request.getIdStatus()
         );
 
         PromotionsDetalle detalle = new PromotionsDetalle(
@@ -47,12 +51,15 @@ public class PromotionsService {
                 request.getStartDay(),
                 request.getEndDay(),
                 request.getStartTime(),
-                request.getEndTime(),
-                request.getIdInterval());
+                request.getEndTime());
 
         promotion.setDetalle(detalle);
 
         Promotions savedPromotion = promotionsRepository.save(promotion);
+
+        if (Objects.isNull(promotion.getIdPromotions())) {
+            throw new PromotionsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI03);
+        }
 
         return mapToPromotionResponse(savedPromotion);
     }
@@ -63,11 +70,11 @@ public class PromotionsService {
      * @return
      */
     @Transactional(readOnly = true)
-    public PromotionsResponse getPromotionById(BigInteger id) {
+    public PromotionsResponse getPromotionById(BigInteger id) throws PromotionsException{
         logger.info("Fetching promotion with id: {}", id);
         return promotionsRepository.findById(id)
                 .map(this::mapToPromotionResponse)
-                .orElseThrow(() -> new ExpressionException("Promotion not found with id: " + id));
+                .orElseThrow(() -> new PromotionsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI03));
     }
 
     /**
@@ -75,23 +82,13 @@ public class PromotionsService {
      * @param promotion
      * @return
      */
-    private PromotionsResponse mapToPromotionResponse(Promotions promotion) {
-        if (Objects.isNull(promotion)) {
-            throw new IllegalStateException("Promotion detail is missing for promotion: " + promotion.getIdPromotions());
-        }
+    private PromotionsResponse mapToPromotionResponse(Promotions promotion){
         PromotionsDetalle detalle = promotion.getDetalle();
-
-        if (Objects.isNull(detalle)) {
-            throw new IllegalStateException("Promotion detail is missing for promotion: " + promotion.getIdPromotions());
-        }
-
         return PromotionsResponse.builder()
                                 .idPromotions(promotion.getIdPromotions())
-                                .indActive(promotion.getIndActive())
                                 .creationDate(promotion.getCreationDate())
                                 .modificationDate(promotion.getModificationDate())
                                 .idBranch(promotion.getIdBranch())
-                                .indStatus(promotion.getIndStatus())
                                 .guid(promotion.getGuid())
                                 .promotionsTitle(detalle.getPromotionsTitle())
                                 .promotionsDesc(detalle.getPromotionsDesc())
@@ -101,7 +98,19 @@ public class PromotionsService {
                                 .endDay(detalle.getEndDay())
                                 .startTime(detalle.getStartTime())
                                 .endTime(detalle.getEndTime())
-                                .idInterval(detalle.getIdInterval())
                                 .build();
+    }
+
+    public PromotionsBranchesResponse getBranchesPromotions(Long idBranch) throws PromotionsException{
+        logger.info("Fetching branches with id: {}", idBranch);
+        List<PromotionsBrachesDto> promotions = promotionsRepository.buscarIdBranch(idBranch);
+
+        if(CollectionUtils.isEmpty(promotions)){
+            logger.error("No promotions found for idBranch: {}", idBranch);
+            throw new PromotionsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI00);
+        }
+        return PromotionsBranchesResponse.builder()
+                                        .branches(promotions)
+                                        .build();
     }
 }

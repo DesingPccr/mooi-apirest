@@ -8,10 +8,12 @@ import java.math.BigInteger;
 import java.util.Date;
 import java.util.UUID;
 
-@Data
+@Getter
+@Setter
 @Entity
 @AllArgsConstructor
 @NoArgsConstructor
+@EqualsAndHashCode
 @Table(name = "promotions", schema = "promotions")
 public class Promotions implements Serializable {
 
@@ -19,9 +21,6 @@ public class Promotions implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_promotions", nullable = false, updatable = false, columnDefinition = "BIGINT", unique = true)
     private BigInteger idPromotions;
-
-    @Column(name = "ind_active", nullable = false)
-    private Boolean indActive = true;
 
     @Column(name = "creation_date", nullable = false, updatable = false)
     @Temporal(TemporalType.TIMESTAMP)
@@ -34,8 +33,8 @@ public class Promotions implements Serializable {
     @Column(name = "id_branch", nullable = false)
     private BigInteger idBranch;
 
-    @Column(name = "ind_status", nullable = false)
-    private Integer indStatus;
+    @Column(name = "id_status", nullable = false)
+    private BigInteger indStatus;
 
     @Column(name = "guid", nullable = false, updatable = false, unique = true)
     private String guid;
@@ -46,10 +45,9 @@ public class Promotions implements Serializable {
     @OneToOne(mappedBy = "promotion", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private PromotionsDetalle detalle;
 
-    public Promotions(BigInteger idBranch, Integer indStatus, BigInteger idImages, Boolean indActive) {
+    public Promotions(BigInteger idBranch, BigInteger idImages, BigInteger indStatus) {
         this.idBranch = idBranch;
-        this.indStatus = indStatus;
         this.idImages = idImages;
-        this.indActive = indActive;
+        this.indStatus = indStatus;
     }
 }
