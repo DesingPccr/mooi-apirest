@@ -70,7 +70,7 @@ public interface PromotionsRepository extends JpaRepository<Promotions, BigInteg
                 ON PCFN.id_type_config_day = MPCDB.id_type_config_day
             INNER JOIN PROMOTIONS.promotions_type_customer PTY
                 ON PTY.id_type_customer = MPTD.id_type_customer
-            INNER JOIN PROMOTIONS.promotions_status PST
+            INNER JOIN PROMOTIONS.promotions_status PST 
                 ON PST.id_status =  MPT.id_status
             WHERE MPT.id_branch = :idBranch
         """, nativeQuery = true)
