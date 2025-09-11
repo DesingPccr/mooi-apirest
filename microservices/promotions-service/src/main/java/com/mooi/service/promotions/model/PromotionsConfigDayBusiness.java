@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigInteger;
 import java.util.Date;
 
 @Data
@@ -17,41 +18,24 @@ public class PromotionsConfigDayBusiness {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_config_day_business")
-    private Long idConfigDayBusiness;
+    private BigInteger idConfigDayBusiness;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_type_config_day", nullable = false,
-            referencedColumnName = "id_type_config_day")
+    @JoinColumn(name = "id_type_config_day", nullable = false)
     private PromotionsConfigDay promotionsConfigDay;
-
-    @Transient
-    private Long idTypeConfigDay;
 
     @Column(name = "creation_date", nullable = false)
     @Temporal(TemporalType.DATE)
     private Date creationDate;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_promotions", referencedColumnName = "id_promotions")
-    private PromotionsDetalle promotionsDetalle;
+    @JoinColumn(name = "id_promotions")
+    private Promotions promotion;
 
-    // Agregar campo para el ID de promoción
-    @Column(name = "id_promotions", insertable = false, updatable = false)
-    private Long idPromotions;
-
-    public PromotionsConfigDayBusiness(Long idTypeConfigDay, PromotionsConfigDay promotionsConfigDay,
-                                       Promotions promotion, Date creationDate,
-                                       PromotionsDetalle promotionsDetalle) {
-        this.idTypeConfigDay = idTypeConfigDay;
+    public PromotionsConfigDayBusiness(PromotionsConfigDay promotionsConfigDay,
+                                       Promotions promotion, Date creationDate) {
         this.promotionsConfigDay = promotionsConfigDay;
         this.creationDate = creationDate;
-        this.promotionsDetalle = promotionsDetalle;
-    }
-
-    @PrePersist
-    private void beforePersist() {
-        if (this.promotionsConfigDay != null && this.idTypeConfigDay == null) {
-            this.idTypeConfigDay = this.promotionsConfigDay.getIdTypeConfigDay();
-        }
+        this.promotion = promotion;
     }
 }

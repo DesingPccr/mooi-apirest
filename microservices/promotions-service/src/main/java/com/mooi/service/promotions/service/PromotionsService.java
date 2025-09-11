@@ -32,10 +32,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- *
- * @author Luis Muñoz <luismunoz.dh@gmail.com>
- */
 @Service
 public class PromotionsService {
     private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -51,12 +47,13 @@ public class PromotionsService {
     @Transactional
     public PromotionsResponse createPromotion(PromotionsRequest request) throws PromotionsException {
         DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
-            Promotions promotion = new Promotions(
-                request.getIdBranch(),
-                request.getIdImages(),
-                request.getIdStatus(),
-                UUID.randomUUID()
-            );
+        Promotions promotion = new Promotions(
+                                            request.getIdBranch(),
+                                            request.getIdImages(),
+                                            request.getIdStatus(),
+                                            UUID.randomUUID(),
+                                            new ArrayList<>()
+                                    );
         PromotionsDetalle detalle = createPromotionsDetalle(request, TIME_FORMATTER, promotion);
         promotion.setDetalle(detalle);
 
@@ -67,19 +64,15 @@ public class PromotionsService {
             throw new PromotionsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI03);
         }
 
-        List<PromotionsConfigDayBusiness> configDayBusinesses = new ArrayList<>();
         for (PromotionsDayConfigDto dayConfig : request.getTypeConfigDay()) {
             PromotionsConfigDayBusiness configDayBusiness = new PromotionsConfigDayBusiness(
-                    dayConfig.getIdTypeConfigDay(),
-                    new PromotionsConfigDay(dayConfig.getIdTypeConfigDay()),
-                    savedPromotion,
-                    DateHelper.crearDate(),
-                    detalle
-            );
-            configDayBusinesses.add(configDayBusiness);
+                                                                                            new PromotionsConfigDay(dayConfig.getIdTypeConfigDay()),
+                                                                                            savedPromotion,
+                                                                                            DateHelper.crearDate()
+                                                                                            );
+            savedPromotion.getConfigDayBusinesses().add(configDayBusiness);
         }
 
-        detalle.setConfigDayBusinesses(configDayBusinesses);
         promotionsRepository.save(savedPromotion);
 
         return PromotionsResponse.builder()
@@ -96,7 +89,6 @@ public class PromotionsService {
             request.getPromotionsTitle(),
             request.getPromotionsDesc(),
             request.getIdTypeCustomer(),
-            new ArrayList<>(), // Empty list for now, will be set after saving
             request.getStartDay(),
             request.getEndDay(),
             startTime,

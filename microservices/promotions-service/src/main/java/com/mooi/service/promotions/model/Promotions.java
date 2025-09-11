@@ -6,7 +6,9 @@ import lombok.*;
 
 import java.io.Serializable;
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
 
 @Getter
@@ -44,11 +46,23 @@ public class Promotions implements Serializable {
     @OneToOne(mappedBy = "promotion", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private PromotionsDetalle detalle;
 
-    public Promotions(BigInteger idBranch, BigInteger idImages, BigInteger indStatus, UUID guid) {
+    @OneToMany(mappedBy = "promotion", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<PromotionsConfigDayBusiness> configDayBusinesses = new ArrayList<>();
+
+    public Promotions(BigInteger idBranch, BigInteger idImages, BigInteger indStatus, UUID guid, List<PromotionsConfigDayBusiness> configDayBusinesses) {
         this.idBranch = idBranch;
         this.idImages = idImages;
         this.indStatus = indStatus;
         this.guid = guid;
         this.creationDate = DateHelper.crearDate();
+        this.configDayBusinesses = configDayBusinesses;
+    }
+
+    public void setConfigDayBusinesses(List<PromotionsConfigDayBusiness> configDayBusinesses) {
+        this.configDayBusinesses.clear();
+        if (configDayBusinesses != null) {
+            this.configDayBusinesses.addAll(configDayBusinesses);
+            configDayBusinesses.forEach(c -> c.setPromotion(this));
+        }
     }
 }
