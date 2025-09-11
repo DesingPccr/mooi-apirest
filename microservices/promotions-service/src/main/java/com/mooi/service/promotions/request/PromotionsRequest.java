@@ -1,6 +1,7 @@
 package com.mooi.service.promotions.request;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.mooi.service.promotions.dto.PromotionsDayConfigDto;
 import com.mooi.service.promotions.util.DateDeserializer;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -10,6 +11,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigInteger;
 import java.util.Date;
+import java.util.List;
 
 
 @Getter
@@ -34,7 +36,7 @@ public class PromotionsRequest implements Serializable {
 
     private BigInteger idTypeCustomer;
 
-    private BigInteger idTypeConfigDay;
+    private List<PromotionsDayConfigDto> typeConfigDay;
 
     @JsonDeserialize(using = DateDeserializer.class)
     private Date startDay;

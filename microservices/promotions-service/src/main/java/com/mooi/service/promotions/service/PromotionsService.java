@@ -2,6 +2,8 @@ package com.mooi.service.promotions.service;
 
 import com.mooi.service.promotions.dto.PromotionsBrachesDto;
 import com.mooi.service.promotions.dto.PromotionsDayConfigDto;
+import com.mooi.service.promotions.model.PromotionsConfigDay;
+import com.mooi.service.promotions.model.PromotionsConfigDayBusiness;
 import com.mooi.service.promotions.response.PromotionsBranchesResponse;
 import com.mooi.service.promotions.request.PromotionsRequest;
 import com.mooi.service.promotions.response.PromotionsConfigDayReponse;
@@ -10,6 +12,7 @@ import com.mooi.service.promotions.exception.PromotionsException;
 import com.mooi.service.promotions.model.Promotions;
 import com.mooi.service.promotions.model.PromotionsDetalle;
 import com.mooi.service.promotions.repository.PromotionsRepository;
+import com.mooi.service.promotions.util.DateHelper;
 import com.mooi.service.promotions.util.enums.EnumMensajeApi;
 import com.mooi.service.promotions.util.enums.EnumNivelErrorApi;
 import org.slf4j.Logger;
@@ -23,14 +26,16 @@ import org.springframework.util.CollectionUtils;
 import java.lang.invoke.MethodHandles;
 import java.math.BigInteger;
 import java.time.LocalTime;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.Date;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-
+/**
+ *
+ * @author Luis Muñoz <luismunoz.dh@gmail.com>
+ */
 @Service
 public class PromotionsService {
     private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -46,41 +51,56 @@ public class PromotionsService {
     @Transactional
     public PromotionsResponse createPromotion(PromotionsRequest request) throws PromotionsException {
         DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
-        
-        Promotions promotion = new Promotions(request.getIdBranch(),
-                                              request.getIdImages(),
-                                              request.getIdStatus(),
-                                              UUID.randomUUID()
-                                            );
-
-        PromotionsDetalle detalle = getPromotionsDetalle(request, TIME_FORMATTER, promotion);
-
+            Promotions promotion = new Promotions(
+                request.getIdBranch(),
+                request.getIdImages(),
+                request.getIdStatus(),
+                UUID.randomUUID()
+            );
+        PromotionsDetalle detalle = createPromotionsDetalle(request, TIME_FORMATTER, promotion);
         promotion.setDetalle(detalle);
 
         Promotions savedPromotion = promotionsRepository.save(promotion);
 
-        if (Objects.isNull(promotion.getIdPromotions())) {
-            logger.error(":: Error save promotion :: {}", promotion);
+        if (savedPromotion.getIdPromotions() == null) {
+            logger.error("Error al guardar la promoción");
             throw new PromotionsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI03);
         }
 
-        return mapToPromotionResponse(savedPromotion);
+        List<PromotionsConfigDayBusiness> configDayBusinesses = new ArrayList<>();
+        for (PromotionsDayConfigDto dayConfig : request.getTypeConfigDay()) {
+            PromotionsConfigDayBusiness configDayBusiness = new PromotionsConfigDayBusiness(
+                    dayConfig.getIdTypeConfigDay(),
+                    new PromotionsConfigDay(dayConfig.getIdTypeConfigDay()),
+                    savedPromotion,
+                    DateHelper.crearDate(),
+                    detalle
+            );
+            configDayBusinesses.add(configDayBusiness);
+        }
+
+        detalle.setConfigDayBusinesses(configDayBusinesses);
+        promotionsRepository.save(savedPromotion);
+
+        return PromotionsResponse.builder()
+                .build();
+
     }
 
-    private static PromotionsDetalle getPromotionsDetalle(PromotionsRequest request, DateTimeFormatter TIME_FORMATTER, Promotions promotion) {
-        LocalTime starTime = LocalTime.parse(request.getStartTime(), TIME_FORMATTER);
-        logger.info(":: Start Date :: {}", starTime);
+    private PromotionsDetalle createPromotionsDetalle(PromotionsRequest request, DateTimeFormatter TIME_FORMATTER, Promotions promotion) {
+        LocalTime startTime = LocalTime.parse(request.getStartTime(), TIME_FORMATTER);
         LocalTime endTime = LocalTime.parse(request.getEndTime(), TIME_FORMATTER);
-        logger.info(":: End Date :: {}", endTime);
-
+        
         return new PromotionsDetalle(
-                                    promotion, request.getPromotionsTitle(), request.getPromotionsDesc(),
-                                    request.getIdTypeCustomer(),
-                                    request.getIdTypeConfigDay(),
-                                    request.getStartDay(),
-                                    request.getEndDay(),
-                                    starTime,
-                                    endTime
+            promotion,
+            request.getPromotionsTitle(),
+            request.getPromotionsDesc(),
+            request.getIdTypeCustomer(),
+            new ArrayList<>(), // Empty list for now, will be set after saving
+            request.getStartDay(),
+            request.getEndDay(),
+            startTime,
+            endTime
         );
     }
 
@@ -114,7 +134,6 @@ public class PromotionsService {
                                 .promotionsTitle(detalle.getPromotionsTitle())
                                 .promotionsDesc(detalle.getPromotionsDesc())
                                 .idTypeCustomer(detalle.getIdTypeCustomer())
-                                .idTypeConfigDay(detalle.getIdTypeConfigDay())
                                 .startDay(detalle.getStartDay())
                                 .endDay(detalle.getEndDay())
                                 .build();

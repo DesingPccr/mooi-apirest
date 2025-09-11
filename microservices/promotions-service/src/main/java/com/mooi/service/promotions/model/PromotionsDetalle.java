@@ -9,7 +9,9 @@ import lombok.NoArgsConstructor;
 import java.io.Serializable;
 import java.math.BigInteger;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 @Data
 @Entity
@@ -36,9 +38,9 @@ public class PromotionsDetalle implements Serializable {
     @Column(name = "id_type_customer", nullable = false)
     private BigInteger idTypeCustomer;
     
-    @Column(name = "id_type_config_day", nullable = false)
-    private BigInteger idTypeConfigDay;
-    
+    @OneToMany(mappedBy = "promotionsDetalle", cascade = CascadeType.ALL,fetch = FetchType.LAZY)
+    private List<PromotionsConfigDayBusiness> configDayBusinesses = new ArrayList<>();
+
     @Column(name = "start_day", nullable = false)
     private Date startDay;
     
@@ -54,12 +56,12 @@ public class PromotionsDetalle implements Serializable {
     private LocalTime endTime;
 
     public PromotionsDetalle(Promotions promotion,String promotionsTitle,String promotionsDesc,BigInteger idTypeCustomer,
-                              BigInteger idTypeConfigDay,Date startDay, Date endDay, LocalTime startTime, LocalTime endTime){
+                             List<PromotionsConfigDayBusiness> configDayBusinesses,Date startDay, Date endDay, LocalTime startTime, LocalTime endTime){
         this.promotion = promotion;
         this.promotionsTitle = promotionsTitle;
         this.promotionsDesc = promotionsDesc;
         this.idTypeCustomer = idTypeCustomer;
-        this.idTypeConfigDay = idTypeConfigDay;
+        this.configDayBusinesses = configDayBusinesses;
         this.startDay = startDay;
         this.endDay = endDay;
         this.startTime = startTime;
