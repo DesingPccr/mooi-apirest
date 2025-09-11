@@ -24,8 +24,7 @@ public class PromocionesController {
 
     @PostMapping(value = "/created")
     public ResponseEntity<ApiResponse<PromotionsResponse>> createPromocion(@Valid @RequestBody PromotionsRequest request) throws PromotionsException {
-        PromotionsResponse response = promotionsService.createPromotion(request);
-        return new ResponseEntity<>(new ApiResponse<>(PromotionsResponse.builder().build()), HttpStatus.CREATED);
+        return new ResponseEntity<>(new ApiResponse<>(promotionsService.createPromotion(request)), HttpStatus.CREATED);
     }
 
     @GetMapping(value = "/branches")

@@ -16,7 +16,6 @@ import java.util.UUID;
 @Entity
 @AllArgsConstructor
 @NoArgsConstructor
-@EqualsAndHashCode
 @Table(name = "promotions", schema = "promotions")
 public class Promotions implements Serializable {
 
@@ -43,7 +42,7 @@ public class Promotions implements Serializable {
     @Column(name = "id_images", nullable = false)
     private BigInteger idImages;
 
-    @OneToOne(mappedBy = "promotion", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToOne(mappedBy = "promotion", cascade = CascadeType.ALL, fetch = FetchType.LAZY, optional = false)
     private PromotionsDetalle detalle;
 
     @OneToMany(mappedBy = "promotion", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
@@ -64,5 +63,18 @@ public class Promotions implements Serializable {
             this.configDayBusinesses.addAll(configDayBusinesses);
             configDayBusinesses.forEach(c -> c.setPromotion(this));
         }
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Promotions that = (Promotions) o;
+        return idPromotions != null && idPromotions.equals(that.idPromotions);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
     }
 }

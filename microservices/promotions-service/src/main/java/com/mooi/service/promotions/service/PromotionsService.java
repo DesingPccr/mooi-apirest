@@ -56,27 +56,40 @@ public class PromotionsService {
                                     );
         PromotionsDetalle detalle = createPromotionsDetalle(request, TIME_FORMATTER, promotion);
         promotion.setDetalle(detalle);
+        /**
+         * Se guarda la promotions y el detalle de la promoción
+         */
+        Promotions promotionsConfigDay = this.promotionsRepository.save(promotion);
+        logger.info("Promotions config day: {}", promotionsConfigDay.toString());
 
-        Promotions savedPromotion = promotionsRepository.save(promotion);
-
-        if (savedPromotion.getIdPromotions() == null) {
+        if (promotionsConfigDay.getIdPromotions() == null) {
             logger.error("Error al guardar la promoción");
             throw new PromotionsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI03);
         }
 
-        for (PromotionsDayConfigDto dayConfig : request.getTypeConfigDay()) {
+        request.getTypeConfigDay().forEach(dayConfig -> {
             PromotionsConfigDayBusiness configDayBusiness = new PromotionsConfigDayBusiness(
-                                                                                            new PromotionsConfigDay(dayConfig.getIdTypeConfigDay()),
-                                                                                            savedPromotion,
-                                                                                            DateHelper.crearDate()
-                                                                                            );
-            savedPromotion.getConfigDayBusinesses().add(configDayBusiness);
-        }
-
-        promotionsRepository.save(savedPromotion);
+                    new PromotionsConfigDay(dayConfig.getIdTypeConfigDay()),
+                    promotionsConfigDay,
+                    DateHelper.crearDate()
+            );
+            promotionsConfigDay.getConfigDayBusinesses().add(configDayBusiness);
+            logger.info("Config day business: {}", configDayBusiness.toString());
+        });
+        /**
+         * Se realiza el guardado final con los Id obtenidos para ConfigDayBusiness
+         */
+        this.promotionsRepository.save(promotionsConfigDay);
+        logger.info("Promocion guardado exitosamente :: {}", promotionsConfigDay.toString());
 
         return PromotionsResponse.builder()
-                .build();
+                                .idPromotions(promotionsConfigDay.getIdPromotions())
+                                .promotionsTitle(promotion.getDetalle().getPromotionsTitle())
+                                .promotionsDesc(promotion.getDetalle().getPromotionsDesc())
+                                .idTypeCustomer(promotion.getDetalle().getIdTypeCustomer())
+                                .startDay(promotionsConfigDay.getDetalle().getStartDay())
+                                .endDay(promotionsConfigDay.getDetalle().getEndDay())
+                                .build();
 
     }
 
