@@ -1,5 +1,6 @@
 package com.mooi.service.promotions.repository;
 
+import com.mooi.service.promotions.dto.PromotionConfigDto;
 import com.mooi.service.promotions.dto.PromotionsBrachesDto;
 import com.mooi.service.promotions.dto.PromotionsDayConfigDto;
 import com.mooi.service.promotions.model.Promotions;
@@ -42,4 +43,36 @@ public interface PromotionsRepository extends JpaRepository<Promotions, BigInteg
         """,
             nativeQuery = true)
     List<PromotionsDayConfigDto> buscarIdConfigDay();
+
+
+    @Query(value = """
+            SELECT
+                    MPT.id_promotions As idPromotions,
+                    MPT.id_branch As idBranch,
+                    MPT.id_status As idStatus,
+                    PST.desc_status As descStatus,
+                    MPTD.promotions_title As title,
+                    MPTD.promotions_desc As description,
+                    MPTD.id_type_customer As idTypeCustomer,
+                    PTY.desc_customer As descTypeCustomer,
+                    PCFN.id_type_config_day As idDay,
+                    PCFN.desc_config_day As descDay,
+                    MPTD.start_day As startDay,
+                    MPTD.end_day As endDay,
+                    MPTD.start_time As startTime,
+                    MPTD.end_time As endTime
+            FROM PROMOTIONS.promotions MPT
+            INNER JOIN PROMOTIONS.promotions_detalle MPTD
+                ON MPT.id_promotions =  MPTD.id_promotions
+            INNER JOIN PROMOTIONS.promotions_config_day_business MPCDB
+                ON MPCDB.id_promotions = MPTD.id_promotions
+            INNER JOIN PROMOTIONS.promotions_config_day PCFN
+                ON PCFN.id_type_config_day = MPCDB.id_type_config_day
+            INNER JOIN PROMOTIONS.promotions_type_customer PTY
+                ON PTY.id_type_customer = MPTD.id_type_customer
+            INNER JOIN PROMOTIONS.promotions_status PST
+                ON PST.id_status =  MPT.id_status
+            WHERE MPT.id_branch = :idBranch
+        """, nativeQuery = true)
+    List<PromotionConfigDto> buscarIdPromotionConfig(@Param("idBranch") BigInteger idBranch);
 }

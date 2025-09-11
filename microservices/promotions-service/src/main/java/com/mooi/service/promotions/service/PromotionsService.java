@@ -1,5 +1,6 @@
 package com.mooi.service.promotions.service;
 
+import com.mooi.service.promotions.dto.PromotionConfigDto;
 import com.mooi.service.promotions.dto.PromotionsBrachesDto;
 import com.mooi.service.promotions.dto.PromotionsDayConfigDto;
 import com.mooi.service.promotions.model.PromotionsConfigDay;
@@ -29,7 +30,6 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -83,10 +83,10 @@ public class PromotionsService {
         logger.info("Promocion guardado exitosamente :: {}", promotionsConfigDay.toString());
 
         return PromotionsResponse.builder()
-                                .idPromotions(promotionsConfigDay.getIdPromotions())
+                                .idPromotions(promotionsConfigDay.getIdPromotions().longValue())
                                 .promotionsTitle(promotion.getDetalle().getPromotionsTitle())
                                 .promotionsDesc(promotion.getDetalle().getPromotionsDesc())
-                                .idTypeCustomer(promotion.getDetalle().getIdTypeCustomer())
+                                .idTypeCustomer(promotion.getDetalle().getIdTypeCustomer().longValue())
                                 .startDay(promotionsConfigDay.getDetalle().getStartDay())
                                 .endDay(promotionsConfigDay.getDetalle().getEndDay())
                                 .build();
@@ -98,15 +98,15 @@ public class PromotionsService {
         LocalTime endTime = LocalTime.parse(request.getEndTime(), TIME_FORMATTER);
         
         return new PromotionsDetalle(
-            promotion,
-            request.getPromotionsTitle(),
-            request.getPromotionsDesc(),
-            request.getIdTypeCustomer(),
-            request.getStartDay(),
-            request.getEndDay(),
-            startTime,
-            endTime
-        );
+                                        promotion,
+                                        request.getPromotionsTitle(),
+                                        request.getPromotionsDesc(),
+                                        request.getIdTypeCustomer(),
+                                        request.getStartDay(),
+                                        request.getEndDay(),
+                                        startTime,
+                                        endTime
+                                    );
     }
 
     /**
@@ -116,32 +116,27 @@ public class PromotionsService {
      */
     @Transactional(readOnly = true)
     public PromotionsResponse getPromotionById(BigInteger id) throws PromotionsException{
+        List<PromotionConfigDto> promotionsConfigDto = promotionsRepository.buscarIdPromotionConfig(id);
+        logger.info(":: Select information ConfigDay:: {}",promotionsConfigDto.toString());
+
+        PromotionsResponse response = promotionsConfigDto.stream()
+                                                        .map(promotion -> {
+                                                            return PromotionsResponse.builder()
+                                                                                    .idPromotions(promotion.getIdPromotions())
+                                                                                    .idBranch(promotion.getIdBranch())
+                                                                                    //.guid(promotion.getUuid())
+                                                                                    .promotionsTitle(promotion.getTitle())
+                                                                                    .promotionsDesc(promotion.getDescription())
+                                                                                    .idTypeCustomer(promotion.getIdTypeCustomer())
+                                                                                    .startDay(promotion.getStartDay())
+                                                                                    .endDay(promotion.getEndDay())
+                                                                                    .build();
+                                                        })
+                                                        .findFirst()
+                                                        .orElseThrow(() -> new PromotionsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI03));
+
         logger.info("Fetching promotion with id: {}", id);
-        return promotionsRepository.findById(id)
-                .map(this::mapToPromotionResponse)
-                .orElseThrow(() -> new PromotionsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI03));
-    }
-
-    /**
-     *
-     * @param promotion
-     * @return
-     */
-    private PromotionsResponse mapToPromotionResponse(Promotions promotion){
-        PromotionsDetalle detalle = promotion.getDetalle();
-
-        return PromotionsResponse.builder()
-                                .idPromotions(promotion.getIdPromotions())
-                                .creationDate(promotion.getCreationDate())
-                                .modificationDate(promotion.getModificationDate())
-                                .idBranch(promotion.getIdBranch())
-                                .guid(promotion.getGuid())
-                                .promotionsTitle(detalle.getPromotionsTitle())
-                                .promotionsDesc(detalle.getPromotionsDesc())
-                                .idTypeCustomer(detalle.getIdTypeCustomer())
-                                .startDay(detalle.getStartDay())
-                                .endDay(detalle.getEndDay())
-                                .build();
+        return response;
     }
 
     public PromotionsBranchesResponse getBranchesPromotions(Long idBranch) throws PromotionsException{

@@ -8,6 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigInteger;
+import java.sql.Time;
 import java.util.Date;
 import java.util.UUID;
 
@@ -18,18 +19,29 @@ import java.util.UUID;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class PromotionsResponse {
 
-    private BigInteger idPromotions;
+    private Long idPromotions;
+
     private Boolean indActive;
+
     private Date creationDate;
+
     private Date modificationDate;
-    private BigInteger idBranch;
+
+    private Long idBranch;
+
     private Integer indStatus;
-    private UUID guid;
-    private BigInteger idImages;
+
+    private String guid;
+
+    private Long idImages;
+
     private String promotionsTitle;
+
     private String promotionsDesc;
-    private BigInteger idTypeCustomer;
-    private BigInteger idTypeConfigDay;
+
+    private Long idTypeCustomer;
+
+    private Long idTypeConfigDay;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private Date startDay;
@@ -38,10 +50,10 @@ public class PromotionsResponse {
     private Date endDay;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "HH:mm:ss")
-    private Date startTime;
+    private Time startTime;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "HH:mm:ss")
-    private Date endTime;
+    private Time endTime;
 
     private BigInteger idInterval;
 }

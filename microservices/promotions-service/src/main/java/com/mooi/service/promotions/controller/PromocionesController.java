@@ -14,6 +14,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigInteger;
+
 @Validated
 @RestController
 @RequestMapping("/promociones")
@@ -35,5 +37,10 @@ public class PromocionesController {
     @GetMapping(value = "/configDay")
     public ResponseEntity<ApiResponse<PromotionsConfigDayReponse>> getConfigDayPromotions() throws PromotionsException{
         return new ResponseEntity<>(new ApiResponse<>(promotionsService.getConfigDayPromotions()), HttpStatus.OK);
+    }
+
+    @GetMapping(value = "/promotion-config")
+    public ResponseEntity<ApiResponse<PromotionsResponse>> getPromotionById(@RequestParam("id") BigInteger id) throws PromotionsException{
+        return new ResponseEntity<>(new ApiResponse<>(promotionsService.getPromotionById(id)), HttpStatus.OK);
     }
 }

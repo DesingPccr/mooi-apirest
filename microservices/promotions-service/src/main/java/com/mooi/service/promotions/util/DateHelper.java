@@ -4,8 +4,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.lang.invoke.MethodHandles;
+import java.sql.Time;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.TimeZone;
 
@@ -33,5 +37,24 @@ public class DateHelper {
         }catch (ParseException exception) {
             return null;
         }
+    }
+
+    // Helper method to convert Time to Date
+    public static Date convertToDate(Time time) {
+        return time != null ? new Date(time.getTime()) : null;
+    }
+
+    public static Date convertLocalTimeToDate(LocalTime localTime) {
+        if (localTime == null) {
+            return null;
+        }
+        return Date.from(localTime.atDate(LocalDate.now()).atZone(ZoneId.systemDefault()).toInstant());
+    }
+
+    public static Date convertLocalDateToDate(LocalDate localDate) {
+        if (localDate == null) {
+            return null;
+        }
+        return Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
     }
 }
