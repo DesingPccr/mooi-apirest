@@ -1,6 +1,7 @@
 package com.mooi.service.promotions.service;
 
 import com.mooi.service.promotions.dto.PromotionConfigDto;
+import com.mooi.service.promotions.dto.PromotionItemDetailDto;
 import com.mooi.service.promotions.dto.PromotionsBrachesDto;
 import com.mooi.service.promotions.dto.PromotionsDayConfigDto;
 import com.mooi.service.promotions.model.PromotionsConfigDay;
@@ -28,9 +29,8 @@ import java.lang.invoke.MethodHandles;
 import java.math.BigInteger;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class PromotionsService {
@@ -115,28 +115,48 @@ public class PromotionsService {
      * @return
      */
     @Transactional(readOnly = true)
-    public PromotionsResponse getPromotionById(BigInteger id) throws PromotionsException{
+    public List<PromotionsResponse> getPromotionById(BigInteger id) throws PromotionsException{
         List<PromotionConfigDto> promotionsConfigDto = promotionsRepository.buscarIdPromotionConfig(id);
         logger.info(":: Select information ConfigDay:: {}",promotionsConfigDto.toString());
 
-        PromotionsResponse response = promotionsConfigDto.stream()
-                                                        .map(promotion -> {
-                                                            return PromotionsResponse.builder()
-                                                                                    .idPromotions(promotion.getIdPromotions())
-                                                                                    .idBranch(promotion.getIdBranch())
-                                                                                    //.guid(promotion.getUuid())
-                                                                                    .promotionsTitle(promotion.getTitle())
-                                                                                    .promotionsDesc(promotion.getDescription())
-                                                                                    .idTypeCustomer(promotion.getIdTypeCustomer())
-                                                                                    .startDay(promotion.getStartDay())
-                                                                                    .endDay(promotion.getEndDay())
-                                                                                    .build();
-                                                        })
-                                                        .findFirst()
-                                                        .orElseThrow(() -> new PromotionsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI03));
+        List<PromotionsResponse> response = new ArrayList<PromotionsResponse>();
 
+        Map<Long, List<PromotionConfigDto>> promotionGroup = promotionsConfigDto.stream()
+                            .collect(Collectors.groupingBy(PromotionConfigDto::getIdPromotions));
+
+        promotionGroup.forEach((idPromotions, promotions) -> {
+            response.add(promotions.stream().findFirst().map(promotionConfigDto -> {
+                                            return PromotionsResponse.builder()
+                                                    .idPromotions(promotionConfigDto.getIdPromotions())
+                                                    .idBranch(promotionConfigDto.getIdBranch())
+                                                    .promotionsTitle(promotionConfigDto.getTitle())
+                                                    .promotionsDesc(promotionConfigDto.getDescription())
+                                                    .idTypeCustomer(promotionConfigDto.getIdTypeCustomer())
+                                                    .indActive(promotionConfigDto.getIndActive())
+                                                    .indStatus(promotionConfigDto.getIdStatus())
+                                                    .descStatus(promotionConfigDto.getDescStatus())
+                                                    .indRepeatMonthly(Objects.isNull(promotionConfigDto.getIndRepeatMonthly()) ? Boolean.FALSE : promotionConfigDto.getIndRepeatMonthly())
+                                                    .itemsDetails(
+                                                                promotions.stream().findFirst().map(promotionConfig -> {
+                                                                    return PromotionItemDetailDto.builder()
+                                                                                                .hourStart(promotionConfig.getStartTime().toString())
+                                                                                                .hourEnd(promotionConfig.getEndTime().toString())
+                                                                                                .descDay(getDescDay(promotions))
+                                                                                                .build();
+                                                                    }).get())
+                                                    .build();
+                                        }).get());
+        });
         logger.info("Fetching promotion with id: {}", id);
         return response;
+    }
+
+    private String getDescDay(List<PromotionConfigDto> promotions){
+        StringBuilder descDay = new StringBuilder();
+        promotions.forEach(day ->{
+                descDay.append(day.getDescDay().concat(" "));
+        });
+        return descDay.toString();
     }
 
     public PromotionsBranchesResponse getBranchesPromotions(Long idBranch) throws PromotionsException{

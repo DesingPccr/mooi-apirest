@@ -15,6 +15,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigInteger;
+import java.util.List;
 
 @Validated
 @RestController
@@ -40,7 +41,7 @@ public class PromocionesController {
     }
 
     @GetMapping(value = "/promotion-config")
-    public ResponseEntity<ApiResponse<PromotionsResponse>> getPromotionById(@RequestParam("id") BigInteger id) throws PromotionsException{
+    public ResponseEntity<ApiResponse<List<PromotionsResponse>>> getPromotionById(@RequestParam("id") BigInteger id) throws PromotionsException{
         return new ResponseEntity<>(new ApiResponse<>(promotionsService.getPromotionById(id)), HttpStatus.OK);
     }
 }

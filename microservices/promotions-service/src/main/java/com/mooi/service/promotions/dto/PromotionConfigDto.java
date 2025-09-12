@@ -36,6 +36,8 @@ public class PromotionConfigDto implements Serializable {
     private Date endDay;
     private Time startTime;
     private Time endTime;
+    private Boolean indActive;
+    private Boolean indRepeatMonthly;
 
 
 }

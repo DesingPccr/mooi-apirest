@@ -60,7 +60,9 @@ public interface PromotionsRepository extends JpaRepository<Promotions, BigInteg
                     MPTD.start_day As startDay,
                     MPTD.end_day As endDay,
                     MPTD.start_time As startTime,
-                    MPTD.end_time As endTime
+                    MPTD.end_time As endTime,
+                    MPT.ind_active As indActive,
+                    MPT.ind_repeat_monthly As indRepeatMonthly
             FROM PROMOTIONS.promotions MPT
             INNER JOIN PROMOTIONS.promotions_detalle MPTD
                 ON MPT.id_promotions =  MPTD.id_promotions
@@ -73,6 +75,7 @@ public interface PromotionsRepository extends JpaRepository<Promotions, BigInteg
             INNER JOIN PROMOTIONS.promotions_status PST 
                 ON PST.id_status =  MPT.id_status
             WHERE MPT.id_branch = :idBranch
+            ORDER BY MPT.id_promotions,PCFN.id_type_config_day
         """, nativeQuery = true)
     List<PromotionConfigDto> buscarIdPromotionConfig(@Param("idBranch") BigInteger idBranch);
 }
