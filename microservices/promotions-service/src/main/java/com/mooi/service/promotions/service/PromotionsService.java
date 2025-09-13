@@ -6,6 +6,7 @@ import com.mooi.service.promotions.dto.PromotionsBrachesDto;
 import com.mooi.service.promotions.dto.PromotionsDayConfigDto;
 import com.mooi.service.promotions.model.PromotionsConfigDay;
 import com.mooi.service.promotions.model.PromotionsConfigDayBusiness;
+import com.mooi.service.promotions.request.PromotionsUpdateRequest;
 import com.mooi.service.promotions.response.PromotionsBranchesResponse;
 import com.mooi.service.promotions.request.PromotionsRequest;
 import com.mooi.service.promotions.response.PromotionsConfigDayReponse;
@@ -189,4 +190,49 @@ public class PromotionsService {
                                         .configDay(promotionsDayConfigDtos)
                                         .build();
     }
+
+    @Transactional
+    public PromotionsResponse deletePromotion(BigInteger idPromotions) throws PromotionsException {
+        try {
+            int delete = promotionsRepository.deleteByIdPromotions(idPromotions);
+            if(delete ==0){
+                logger.error("No se pudo eliminar la promoción con id: {}", idPromotions);
+                throw new PromotionsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI05);
+            }
+            return PromotionsResponse.builder()
+                                    .idPromotions(idPromotions.longValue())
+                                    .build();
+        } catch (Exception e) {
+            logger.error("No se pudo eliminar la promoción con id: {}", idPromotions);
+            throw new PromotionsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI05);
+        }
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PromotionsResponse updatePromotion(PromotionsUpdateRequest request) throws PromotionsException{
+        DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
+
+        request.setStartTimeConvert(LocalTime.parse(request.getStartTime(), TIME_FORMATTER));
+        request.setEndTimeConvert(LocalTime.parse(request.getEndTime(), TIME_FORMATTER));
+        try{
+            int updatePromotions = promotionsRepository.updatePromotion(request.getIndRepeatMonthly(),request.getIdPromotions());
+            if(updatePromotions ==0){
+                logger.error("No se pudo actualizar la promoción con id: {}", request.getIdPromotions());
+                throw new PromotionsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI06);
+            }
+            int updatePromotionsDetalle = promotionsRepository.updatePromotionDetalle(request);
+
+            if(updatePromotionsDetalle ==0){
+                logger.error("No se pudo actualizar el detalle de la promoción con id: {}", request.getIdPromotions());
+                throw new PromotionsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI06);
+            }
+            return PromotionsResponse.builder()
+                                    .idPromotions(request.getIdPromotions().longValue())
+                                    .build();
+        }catch (Exception e){
+            logger.error("No se pudo actualizar la promoción con id: {}", request.getIdPromotions());
+            throw new PromotionsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI06);
+        }
+    }
+
 }

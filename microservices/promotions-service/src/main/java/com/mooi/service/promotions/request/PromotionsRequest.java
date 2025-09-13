@@ -54,4 +54,5 @@ public class PromotionsRequest implements Serializable {
             message = "El formato de la hora debe ser HH:MM en formato 24 horas")
     private String endTime;
 
+    private Boolean indRepeatMonthly;
 }

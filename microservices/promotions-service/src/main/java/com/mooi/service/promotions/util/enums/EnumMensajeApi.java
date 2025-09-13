@@ -19,6 +19,8 @@ public enum EnumMensajeApi {
     MOOIAPI02("MOOI-API-02", "No se encontraron promociones para la sucursal.","Revisar petición.","No se encontraron promociones para el idBranch ingresado."),
     MOOIAPI03("MOOI-API-03", "No pudo procesar la petición.","Contacte al administrador error en consistencias de datos.","Tipos de datos incosistentes."),
     MOOIAPI04("MOOI-API-04", "No pudo procesar la petición.","Relizar carga y configuración de días de promociones.","Configuración de días de promociones no realizada."),
+    MOOIAPI05("MOOI-API-05", "No pudo procesar la petición.","Intente más tarde.","No se pudo eliminar la promoción."),
+    MOOIAPI06("MOOI-API-06", "No pudo procesar la petición.","Intente más tarde.","No se pudo actualizar la promoción."),
 
     ;
 

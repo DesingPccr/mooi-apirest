@@ -4,10 +4,13 @@ import com.mooi.service.promotions.dto.PromotionConfigDto;
 import com.mooi.service.promotions.dto.PromotionsBrachesDto;
 import com.mooi.service.promotions.dto.PromotionsDayConfigDto;
 import com.mooi.service.promotions.model.Promotions;
+import com.mooi.service.promotions.request.PromotionsUpdateRequest;
 import jakarta.persistence.ColumnResult;
 import jakarta.persistence.ConstructorResult;
 import jakarta.persistence.SqlResultSetMapping;
+import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -75,7 +78,39 @@ public interface PromotionsRepository extends JpaRepository<Promotions, BigInteg
             INNER JOIN PROMOTIONS.promotions_status PST 
                 ON PST.id_status =  MPT.id_status
             WHERE MPT.id_branch = :idBranch
+                AND MPT.IND_ACTIVE = true
             ORDER BY MPT.id_promotions,PCFN.id_type_config_day
         """, nativeQuery = true)
     List<PromotionConfigDto> buscarIdPromotionConfig(@Param("idBranch") BigInteger idBranch);
+
+    @Modifying
+    @Query(value ="""
+        UPDATE PROMOTIONS.promotions 
+                SET ind_active = false 
+        WHERE id_promotions = :idPromotions
+        """, nativeQuery = true)
+    int deleteByIdPromotions(@Param("idPromotions") BigInteger idPromotions);
+
+    @Modifying
+    @Query(value=""" 
+        UPDATE PROMOTIONS.promotions
+        SET ind_repeat_monthly = :indRepeatMonthly,
+            modification_date = CURRENT_TIMESTAMP
+        WHERE id_promotions = :idPromotions
+        """, nativeQuery = true)
+    int updatePromotion(@Param("indRepeatMonthly") Boolean indRepeatMonthly,@Param("idPromotions") BigInteger idPromotions);
+
+
+    @Modifying
+    @Query(value = """
+        UPDATE PROMOTIONS.promotions_detalle 
+        SET promotions_title = :#{#promotions.promotionsTitle},
+            promotions_desc = :#{#promotions.promotionsDesc},
+            start_day = :#{#promotions.startDay},
+            end_day = :#{#promotions.endDay},
+            end_time = :#{#promotions.endTimeConvert},
+            start_time = :#{#promotions.startTimeConvert}
+        WHERE id_promotions = :#{#promotions.idPromotions}
+        """, nativeQuery = true)
+   int updatePromotionDetalle(@Param("promotions") PromotionsUpdateRequest promotions);
 }

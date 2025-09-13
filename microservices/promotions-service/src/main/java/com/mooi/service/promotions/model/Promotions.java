@@ -48,6 +48,9 @@ public class Promotions implements Serializable {
     @OneToMany(mappedBy = "promotion", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<PromotionsConfigDayBusiness> configDayBusinesses = new ArrayList<>();
 
+    @Column(name = "ind_repeat_monthly", nullable = true)
+    private Boolean indRepeatMonthly;
+
     public Promotions(BigInteger idBranch, BigInteger idImages, BigInteger indStatus, UUID guid, List<PromotionsConfigDayBusiness> configDayBusinesses) {
         this.idBranch = idBranch;
         this.idImages = idImages;

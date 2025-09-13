@@ -1,5 +1,6 @@
 package com.mooi.service.promotions.controller;
 
+import com.mooi.service.promotions.request.PromotionsUpdateRequest;
 import com.mooi.service.promotions.response.PromotionsBranchesResponse;
 import com.mooi.service.promotions.request.PromotionsRequest;
 import com.mooi.service.promotions.response.PromotionsConfigDayReponse;
@@ -43,5 +44,15 @@ public class PromocionesController {
     @GetMapping(value = "/promotion-config")
     public ResponseEntity<ApiResponse<List<PromotionsResponse>>> getPromotionById(@RequestParam("id") BigInteger id) throws PromotionsException{
         return new ResponseEntity<>(new ApiResponse<>(promotionsService.getPromotionById(id)), HttpStatus.OK);
+    }
+
+    @DeleteMapping(value = "/promotion-delete")
+    public ResponseEntity<ApiResponse<PromotionsResponse>> deletePromotion(@RequestParam("idPromotions") BigInteger id) throws PromotionsException{
+        return new ResponseEntity<>(new ApiResponse<>(promotionsService.deletePromotion(id)), HttpStatus.OK);
+    }
+
+    @PutMapping(value = "/promotion-update")
+    public ResponseEntity<ApiResponse<PromotionsResponse>> updatePromotion(@Valid @RequestBody PromotionsUpdateRequest request) throws PromotionsException{
+        return new ResponseEntity<>(new ApiResponse<>(promotionsService.updatePromotion(request)), HttpStatus.OK);
     }
 }

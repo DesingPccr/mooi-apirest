@@ -58,7 +58,7 @@ public class PromotionsResponse {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "HH:mm:ss")
     private Time endTime;
 
-    private boolean indRepeatMonthly;
+    private Boolean indRepeatMonthly;
 
     private PromotionItemDetailDto itemsDetails;
 
