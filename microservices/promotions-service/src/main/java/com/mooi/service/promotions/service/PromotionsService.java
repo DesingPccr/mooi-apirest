@@ -139,11 +139,13 @@ public class PromotionsService {
                                                     .indRepeatMonthly(Objects.isNull(promotionConfigDto.getIndRepeatMonthly()) ? Boolean.FALSE : promotionConfigDto.getIndRepeatMonthly())
                                                     .itemsDetails(
                                                                 promotions.stream().findFirst().map(promotionConfig -> {
-                                                                    return PromotionItemDetailDto.builder()
-                                                                                                .hourStart(promotionConfig.getStartTime().toString())
-                                                                                                .hourEnd(promotionConfig.getEndTime().toString())
-                                                                                                .descDay(getDescDay(promotions))
-                                                                                                .build();
+                                                                                        return PromotionItemDetailDto.builder()
+                                                                                                                    .startDay(promotionConfig.getStartDay())
+                                                                                                                    .endDay(promotionConfig.getEndDay())
+                                                                                                                    .hourStart(promotionConfig.getStartTime())
+                                                                                                                    .hourEnd(promotionConfig.getEndTime())
+                                                                                                                    .descDay(getDescDay(promotions))
+                                                                                                                    .build();
                                                                     }).get())
                                                     .build();
                                         }).get());
