@@ -30,7 +30,7 @@ public interface PromotionsRepository extends JpaRepository<Promotions, BigInteg
                 BS.status as status
             FROM business.businesses BS
             INNER JOIN business.business_branches BSB ON BS.id = BSB.business_id
-            WHERE BS.id = :idBranch
+            WHERE BSB.id = :idBranch
             AND UPPER(BS.status) = 'ACTIVE'
         """,
             nativeQuery = true)
