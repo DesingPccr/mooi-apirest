@@ -53,7 +53,8 @@ public class PromotionsService {
                                             request.getIdImages(),
                                             request.getIdStatus(),
                                             UUID.randomUUID(),
-                                            new ArrayList<>()
+                                            new ArrayList<>(),
+                                            request.getIndRepeatMonthly()
                                     );
         PromotionsDetalle detalle = createPromotionsDetalle(request, TIME_FORMATTER, promotion);
         promotion.setDetalle(detalle);
