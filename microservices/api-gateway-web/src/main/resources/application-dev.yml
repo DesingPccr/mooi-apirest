@@ -62,6 +62,13 @@ spring:
           filters:
             - StripPrefix=2
 
+        - id: experiences-service
+          uri: http://experiences-service:8089
+          predicates:
+            - Path=/api/experiences/**
+          filters:
+            - StripPrefix=2
+
 security:
   jwt:
     secret: ${JWT_SECRET}

@@ -60,6 +60,7 @@ services:
       - business-service
       - file-service
       - promotions-service
+      - experiences-service
     environment:
       - CATALOG_SERVICE_URL=http://catalog-service:8082
       - SECURITY_SERVICE_URL=http://security-service:8083
@@ -68,6 +69,7 @@ services:
       - BUSINESS_SERVICE_URL=http://business-service:8086
       - FILE_SERVICE_URL=http://file-service:8087
       - PROMOTIONS_SERVICE_URL=http://promotions-service:8088
+      - EXPERIENCES_SERVICE_URL=http://experiences-service:8089
     volumes:
       - ./logs/gateway-web:/app/logs
     networks:
@@ -195,6 +197,24 @@ services:
     networks:
       - app-network
 
+  experiences-service:
+    build:
+      context: ./microservices/experiences-service
+      dockerfile: Dockerfile
+    environment:
+      - JAVA_TOOL_OPTIONS=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5009
+    ports:
+      - "8089:8089"  # Puerto de la aplicación
+      - "5009:5009"  # Puerto para depuración remota
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+    volumes:
+      - ./logs/experiences:/app/logs
+    networks:
+      - app-network
+
 volumes:
   postgres_data:
   pgdata:
@@ -203,4 +223,3 @@ volumes:
 networks:
   app-network:
     driver: bridge
-

@@ -11,7 +11,8 @@ include(
     ":microservices:business-service",
     ":microservices:file-service",
     ":microservices:promotions-service",
-    ":microservices:user-service"
+    ":microservices:user-service",
+    ":microservices:experiences-service"
 )
 
 pluginManagement {
