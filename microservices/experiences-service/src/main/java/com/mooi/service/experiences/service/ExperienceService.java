@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import java.io.Serial;
 import java.io.Serializable;
 import java.lang.invoke.MethodHandles;
+import java.math.BigInteger;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
@@ -41,16 +42,16 @@ public class ExperienceService implements Serializable {
     public ExperiencesResponse createExperience(ExperiencesRequest experiencesRequest) throws ExperiencesException {
        logger.info(" ::Creando experiencia :: {}", experiencesRequest.toString());
        Experience experience = new Experience(
-               UUID.randomUUID(),
-               DateHelper.crearDate(),
-               experiencesRequest.getIdBranch().longValue(),
-               experiencesRequest.getIdStatus(),
-               experiencesRequest.getIndProgramationExperience(),
-               experiencesRequest.getIndRepeatMounthly(),
-               experiencesRequest.getIndAcceptTerms(),
-               null,
-               experiencesRequest.getIndProgramationExperience() ? experiencesRequest.getDateProgramationExperience() : null
-       );
+                                               UUID.randomUUID(),
+                                               DateHelper.crearDate(),
+                                               experiencesRequest.getIdBranch().longValue(),
+                                               experiencesRequest.getIdStatus(),
+                                               experiencesRequest.getIndProgramationExperience(),
+                                               experiencesRequest.getIndRepeatMounthly(),
+                                               experiencesRequest.getIndAcceptTerms(),
+                                               null,
+                                               experiencesRequest.getIndProgramationExperience() ? experiencesRequest.getDateProgramationExperience() : null
+                                       );
 
        ExperienceDetail experienceDetail = createExperienceDetail(experiencesRequest, experience);
        logger.info(" :: Se procede a guardar la experiencia ::");
@@ -81,9 +82,11 @@ public class ExperienceService implements Serializable {
            throw new ExperiencesException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI03);
        }
        logger.info(":: Experience saved successfully ::");
-       return ExperiencesResponse.builderExperiencesResponse()
-                                   .idExperience(experience.getId())
-                                   .build();
+       return ExperiencesResponse.builder()
+                               .id(BigInteger.valueOf(experience.getId()))
+                               .title(experience.getDetails().stream().findFirst().get().getTitle())
+                               .descripcion(experience.getDetails().stream().findFirst().get().getDescription())
+                               .build();
    }
 
     /**

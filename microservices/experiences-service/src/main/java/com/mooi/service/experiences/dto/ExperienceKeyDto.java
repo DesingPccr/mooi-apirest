@@ -1,6 +1,7 @@
 package com.mooi.service.experiences.dto;
 
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -8,6 +9,7 @@ import java.math.BigInteger;
 
 @Data
 @ToString
+@SuperBuilder
 @EqualsAndHashCode
 @AllArgsConstructor
 @NoArgsConstructor
