@@ -49,8 +49,7 @@ public class ExperienceService implements Serializable {
                                                experiencesRequest.getIndProgramationExperience(),
                                                experiencesRequest.getIndRepeatMounthly(),
                                                experiencesRequest.getIndAcceptTerms(),
-                                               null,
-                                               experiencesRequest.getIndProgramationExperience() ? experiencesRequest.getDateProgramationExperience() : null
+                                               null
                                        );
 
        ExperienceDetail experienceDetail = createExperienceDetail(experiencesRequest, experience);
@@ -143,5 +142,39 @@ public class ExperienceService implements Serializable {
                                     endTime,
                                     experiencesRequest.getExperienceDetailDto().isProgramation()
                                 );
+    }
+
+    @Transactional
+    public ExperiencesResponse updateExperience(ExperiencesRequest experiencesRequest) throws ExperiencesException {
+        logger.info(":: Update Experience :: {}", experiencesRequest.toString());
+        DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
+
+        LocalTime startTime = LocalTime.parse(experiencesRequest.getExperienceDetailDto().getStartTime(), TIME_FORMATTER);
+        LocalTime endTime = LocalTime.parse(experiencesRequest.getExperienceDetailDto().getEndTime(), TIME_FORMATTER);
+
+        try {
+            logger.info(":: Update Experience Begin:: {}", experiencesRequest.getId());
+            experiencesRepository.updateExperience(experiencesRequest);
+
+            if(!experiencesRequest.getExperienceDetailDto().isProgramation()){
+                experiencesRequest.getExperienceDetailDto().setScheduleDate(null);
+            }
+
+            if(!experiencesRequest.getExperienceDetailDto().getLimitGuestCustomer()){
+                experiencesRequest.getExperienceDetailDto().setMemberGuestCustomer(null);
+            }
+
+            experiencesRepository.updateExperienceDetail(experiencesRequest, startTime, endTime);
+            logger.info(":: Update Experience Detail Finish :: {}", experiencesRequest.getId());
+
+            return ExperiencesResponse.builder()
+                                    .id(experiencesRequest.getId())
+                                    .title(experiencesRequest.getExperienceDetailDto().getTitle())
+                                    .descripcion(experiencesRequest.getExperienceDetailDto().getDescripcion())
+                                    .build();
+        } catch (Exception e) {
+            logger.error(":: Error to update experience :: {}", e.getMessage());
+            throw new ExperiencesException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI04);
+        }
     }
 }

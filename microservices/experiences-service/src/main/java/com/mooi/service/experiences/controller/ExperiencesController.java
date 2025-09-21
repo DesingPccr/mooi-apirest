@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -25,5 +26,10 @@ public class ExperiencesController {
     @PostMapping(value = "/created")
     public ResponseEntity<ApiResponse<ExperiencesResponse>> createExperience(@Validated @RequestBody ExperiencesRequest experiencesRequest) throws ExperiencesException {
         return new ResponseEntity<>(new ApiResponse<>(experienceService.createExperience(experiencesRequest)), HttpStatus.CREATED);
+    }
+
+   @PutMapping(value = "/updated")
+    public ResponseEntity<ApiResponse<ExperiencesResponse>> updateExperience(@Validated @RequestBody ExperiencesRequest experiencesRequest) throws ExperiencesException {
+        return new ResponseEntity<>(new ApiResponse<>(experienceService.updateExperience(experiencesRequest)), HttpStatus.OK);
     }
 }

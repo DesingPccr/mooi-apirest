@@ -59,11 +59,8 @@ public class Experience {
     @OneToMany(mappedBy = "experience", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ExperienceDetail> details;
 
-    @Column(name = "experiences_date", nullable = false)
-    private Date startDate;
-
     public Experience(UUID guid, Date creationDate, Long branchId, Integer statusId, Boolean programationExperience, boolean repeatMonthly, Boolean acceptTerms,
-                      List<ExperienceDetail> details, Date startDate) {
+                      List<ExperienceDetail> details) {
         this.guid = guid;
         this.creationDate = creationDate;
         this.branchId = branchId;
@@ -72,6 +69,5 @@ public class Experience {
         this.repeatMonthly = repeatMonthly;
         this.acceptTerms = acceptTerms;
         this.details = details;
-        this.startDate = startDate;
     }
 }
