@@ -1,6 +1,10 @@
 package com.mooi.service.experiences.dto;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -16,9 +20,6 @@ public class ExperienceConfigImageDto implements Serializable {
     private static final long serialVersionUID = 5920156173361995474L;
 
     private BigInteger id;
-    private BigInteger idMaster;
-    private BigInteger idMasterDetail;
-    private BigInteger idExperienceDetail;
     private Boolean active;
     private byte[] image;
 

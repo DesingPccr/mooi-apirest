@@ -1,25 +1,24 @@
 package com.mooi.service.experiences.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import com.mooi.service.experiences.dto.ExperienceKeyDto;
+import lombok.*;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.math.BigInteger;
 
 @Data
-@Builder
 @NoArgsConstructor
-@AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class ExperiencesResponse implements Serializable {
+@EqualsAndHashCode(callSuper = true)
+public class ExperiencesResponse extends ExperienceKeyDto implements Serializable {
 
     @Serial
     private static final long serialVersionUID = -58855551336804122L;
 
-    private Long idExperience;
-
-
+    @Builder(builderMethodName = "builderExperiencesResponse")
+    public ExperiencesResponse(Long idExperience, BigInteger id, String title, String descripcion) {
+        super(id, title, descripcion);
+    }
 }

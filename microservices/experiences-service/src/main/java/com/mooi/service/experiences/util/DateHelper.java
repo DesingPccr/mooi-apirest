@@ -57,4 +57,20 @@ public class DateHelper {
         }
         return Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
     }
+
+    public static boolean isNullOrEmpty(byte[] array) {
+        return array == null || array.length == 0;
+    }
+
+    public static boolean isAllZeros(byte[] array) {
+        if (array == null || array.length == 0) return true;
+
+        for (byte b : array) {
+            if (b != 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
 }

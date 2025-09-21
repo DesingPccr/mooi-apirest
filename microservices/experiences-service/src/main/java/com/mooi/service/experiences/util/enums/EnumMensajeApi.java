@@ -16,11 +16,8 @@ public enum EnumMensajeApi {
 
     MOOIAPI00("MOOI-API-00", "No es posible realizar la petición.","Revisar petición con parametos enviados.","Los valores no son correctos."),
     MOOIAPI01("MOOI-API-01", "Los campos enviados en la solicitud no son correctos.","Revisar petición.","Los valores no son correctos."),
-    MOOIAPI02("MOOI-API-02", "No se encontraron promociones para la sucursal.","Revisar petición.","No se encontraron promociones para el idBranch ingresado."),
     MOOIAPI03("MOOI-API-03", "No pudo procesar la petición.","Contacte al administrador error en consistencias de datos.","Tipos de datos incosistentes."),
-    MOOIAPI04("MOOI-API-04", "No pudo procesar la petición.","Relizar carga y configuración de días de promociones.","Configuración de días de promociones no realizada."),
-    MOOIAPI05("MOOI-API-05", "No pudo procesar la petición.","Intente más tarde.","No se pudo eliminar la promoción."),
-    MOOIAPI06("MOOI-API-06", "No pudo procesar la petición.","Intente más tarde.","No se pudo actualizar la promoción."),
+
 
     ;
 

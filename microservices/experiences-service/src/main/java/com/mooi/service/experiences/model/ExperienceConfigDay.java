@@ -1,7 +1,9 @@
 package com.mooi.service.experiences.model;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.Date;
@@ -10,6 +12,8 @@ import java.util.Objects;
 @Getter
 @Setter
 @Entity
+@AllArgsConstructor
+@NoArgsConstructor
 @Table(name = "experience_config_day", schema = "experience")
 public class ExperienceConfigDay {
 
@@ -31,32 +35,11 @@ public class ExperienceConfigDay {
     @Column(name = "end_day")
     private Date endDay;
 
-    // Composite key class
-    @Getter
-    @Setter
-    public static class ExperienceConfigDayId implements java.io.Serializable {
-        private Long typeConfigDayId;
-        private Long experienceDetail;
 
-        public ExperienceConfigDayId() {}
-
-        public ExperienceConfigDayId(Long typeConfigDayId, Long experienceDetail) {
-            this.typeConfigDayId = typeConfigDayId;
-            this.experienceDetail = experienceDetail;
-        }
-
-        @Override
-        public boolean equals(Object o) {
-            if (this == o) return true;
-            if (o == null || getClass() != o.getClass()) return false;
-            ExperienceConfigDayId that = (ExperienceConfigDayId) o;
-            return typeConfigDayId.equals(that.typeConfigDayId) &&
-                    experienceDetail.equals(that.experienceDetail);
-        }
-
-        @Override
-        public int hashCode() {
-            return Objects.hash(typeConfigDayId, experienceDetail);
-        }
+    public ExperienceConfigDay(Long typeConfigDayId, ExperienceDetail experienceDetail, boolean active, Date creationDay) {
+        this.typeConfigDayId = typeConfigDayId;
+        this.experienceDetail = experienceDetail;
+        this.active = active;
+        this.creationDay = creationDay;
     }
 }

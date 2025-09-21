@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Date;
+import java.util.List;
 
 @Entity
 @Table(name = "experience_detail", schema = "experience")
@@ -27,6 +28,12 @@ public class ExperienceDetail {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_experience", nullable = false)
     private Experience experience;
+
+    @OneToMany(mappedBy = "experienceDetail", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ExperienceConfigImage> experienceConfigImage;
+
+    @OneToMany(mappedBy = "experienceDetail", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ExperienceConfigDay> experienceConfigDay;
 
     @Column(name = "schedule_date")
     private Date scheduleDate;
@@ -78,5 +85,4 @@ public class ExperienceDetail {
         this.endTime = endTime;
         this.isProgramation = isProgramation;
     }
-
 }

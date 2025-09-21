@@ -1,17 +1,19 @@
 package com.mooi.service.experiences.service;
 
+import com.mooi.service.experiences.dto.ExperienceImageDto;
 import com.mooi.service.experiences.exceptions.ExperiencesException;
-import com.mooi.service.experiences.model.Experience;
-import com.mooi.service.experiences.model.ExperienceCategory;
-import com.mooi.service.experiences.model.ExperienceDetail;
+import com.mooi.service.experiences.model.*;
 import com.mooi.service.experiences.repository.ExperiencesRepository;
 import com.mooi.service.experiences.request.ExperiencesRequest;
 import com.mooi.service.experiences.response.ExperiencesResponse;
 import com.mooi.service.experiences.util.DateHelper;
+import com.mooi.service.experiences.util.enums.EnumMensajeApi;
+import com.mooi.service.experiences.util.enums.EnumNivelErrorApi;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.io.Serial;
@@ -20,7 +22,10 @@ import java.lang.invoke.MethodHandles;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class ExperienceService implements Serializable {
@@ -35,27 +40,80 @@ public class ExperienceService implements Serializable {
    @Transactional
     public ExperiencesResponse createExperience(ExperiencesRequest experiencesRequest) throws ExperiencesException {
        logger.info(" ::Creando experiencia :: {}", experiencesRequest.toString());
-        Experience experience = new Experience(
-                                                UUID.randomUUID(),
-                                                DateHelper.crearDate(),
-                                                experiencesRequest.getIdBranch().longValue(),
-                                                experiencesRequest.getIdStatus(),
-                                                experiencesRequest.getIndProgramationExperience(),
-                                                experiencesRequest.getIndRepeatMounthly(),
-                                                experiencesRequest.getIndAcceptTerms(),
-                                                null,
-                                                experiencesRequest.getIndProgramationExperience()? experiencesRequest.getDateProgramationExperience():null
-                                        );
+       Experience experience = new Experience(
+               UUID.randomUUID(),
+               DateHelper.crearDate(),
+               experiencesRequest.getIdBranch().longValue(),
+               experiencesRequest.getIdStatus(),
+               experiencesRequest.getIndProgramationExperience(),
+               experiencesRequest.getIndRepeatMounthly(),
+               experiencesRequest.getIndAcceptTerms(),
+               null,
+               experiencesRequest.getIndProgramationExperience() ? experiencesRequest.getDateProgramationExperience() : null
+       );
 
-       ExperienceDetail experienceDetail = createExperienceDetail(experiencesRequest,experience);
-        logger.info(" :: Se procede a guardar la experiencia ::");
-        experience.setDetails(Collections.singletonList(experienceDetail));
+       ExperienceDetail experienceDetail = createExperienceDetail(experiencesRequest, experience);
+       logger.info(" :: Se procede a guardar la experiencia ::");
+       experience.setDetails(Collections.singletonList(experienceDetail));
 
-        experiencesRepository.save(experience);
+       logger.info(" :: Se procede a guardar la experiencia detail image ::");
+       experienceDetail.setExperienceConfigImage(Collections.singletonList( createExperienceConfigImage(experienceDetail)));
 
-        return ExperiencesResponse.builder().build();
-    }
 
+       List<ExperienceConfigDay> experienceConfigDays = experiencesRequest.getExperienceDetailDto()
+                                                                            .getExperiencesConfigDayDto().stream()
+                                                                                                        .map(experiencesConfigDayDto -> {
+                                                                                                           return new ExperienceConfigDay(
+                                                                                                                   experiencesConfigDayDto.getIdConfigDay().longValue(),
+                                                                                                                   experienceDetail,
+                                                                                                                   true,
+                                                                                                                   DateHelper.crearDate()
+                                                                                                           );
+                                                                                                       }).collect(Collectors.toList());
+       logger.info(" :: Se procede a guardar la experiencia config day ::");
+        experienceDetail.setExperienceConfigDay(experienceConfigDays);
+
+       logger.info(" :: Se procede a guardar la experiencia full ::");
+       experiencesRepository.save(experience);
+
+       if (Objects.isNull(experience.getId())) {
+           logger.error(":: Error to save experience ::");
+           throw new ExperiencesException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI03);
+       }
+       logger.info(":: Experience saved successfully ::");
+       return ExperiencesResponse.builderExperiencesResponse()
+                                   .idExperience(experience.getId())
+                                   .build();
+   }
+
+    /**
+     *
+     * @param experienceDetail
+     * @return
+     * @throws ExperiencesException
+     */
+   private ExperienceConfigImage createExperienceConfigImage(ExperienceDetail experienceDetail) throws ExperiencesException {
+       logger.info(":: Creando ExperienceConfigImage ::");
+       ExperienceImageDto experienceImageDto = experiencesRepository.selectKeyIdExperience().stream().findFirst().orElseThrow(() ->
+               new ExperiencesException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI03));
+
+       ExperienceConfigImage experienceImage = new ExperienceConfigImage(
+               experienceImageDto.getIdMaestro(),
+               experienceImageDto.getIdMaestroDatail(),
+               DateHelper.crearDate(),
+               experienceDetail
+       );
+       logger.info(":: ExperienceConfigImage object created successfully :: {}", experienceImage.toString());
+
+       return experienceImage;
+   }
+
+    /**
+     *
+     * @param experiencesRequest
+     * @param experience
+     * @return
+     */
     private ExperienceDetail createExperienceDetail(ExperiencesRequest experiencesRequest, Experience experience) {
         DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 

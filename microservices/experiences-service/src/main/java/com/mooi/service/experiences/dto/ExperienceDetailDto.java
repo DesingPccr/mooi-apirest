@@ -15,6 +15,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Date;
+import java.util.List;
 
 @Data
 @ToString
@@ -50,7 +51,7 @@ public class ExperienceDetailDto extends ExperienceKeyDto implements Serializabl
             message = "El formato de la hora debe ser HH:MM en formato 24 horas")
     private String endTime;
 
-    private ExperiencesConfigDayDto experiencesConfigDayDto;
+    private List<ExperiencesConfigDayDto> experiencesConfigDayDto;
 
     private ExperienceConfigImageDto experienceConfigImageDto;
 }
