@@ -12,6 +12,7 @@ import lombok.ToString;
 import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigInteger;
+import java.util.Date;
 
 @Data
 @ToString
@@ -27,6 +28,7 @@ public class ExperiencesRequest extends ExperienceKeyDto implements Serializable
     private Boolean indRepeatMounthly;
     private Boolean indAcceptTerms;
     private Boolean indProgramationExperience;
+    private Date dateProgramationExperience;
 
     private ExperienceDetailDto experienceDetailDto;
 

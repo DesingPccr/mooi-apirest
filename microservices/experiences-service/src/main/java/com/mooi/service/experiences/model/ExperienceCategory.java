@@ -9,9 +9,9 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "experience_category", schema = "experience")
 @Getter
 @Setter
+@Table(name = "experience_category", schema = "experience")
 public class ExperienceCategory {
     
     @Id
@@ -35,4 +35,8 @@ public class ExperienceCategory {
     
     @Column(name = "end_date")
     private LocalDate endDate;
+
+    public ExperienceCategory(Long id) {
+        this.id = id;
+    }
 }
