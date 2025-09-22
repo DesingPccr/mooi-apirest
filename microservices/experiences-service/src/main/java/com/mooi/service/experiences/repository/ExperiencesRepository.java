@@ -2,8 +2,10 @@ package com.mooi.service.experiences.repository;
 
 import com.mooi.service.experiences.dto.ExperienceAllDto;
 import com.mooi.service.experiences.dto.ExperienceImageDto;
+import com.mooi.service.experiences.dto.ExperiencesConfigDayDetailDto;
 import com.mooi.service.experiences.dto.ExperiencesConfigDayDto;
 import com.mooi.service.experiences.model.Experience;
+import com.mooi.service.experiences.model.ExperienceConfigDay;
 import com.mooi.service.experiences.request.ExperiencesRequest;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -118,4 +120,16 @@ public interface ExperiencesRepository extends JpaRepository<Experience, Long> {
                     AND EXPS.end_day is null
    """,nativeQuery = true)
    List<ExperienceAllDto> getExperienceAll(@Param("idBranch") BigInteger idBranch);
+
+
+   @Query(value = """
+                       SELECT
+                        EXCDY.id_type_config_day As idConfigDay,
+                        EXCDY.id_experience_detail As idExperienceDetail,
+                        EXCDY.ind_active As active
+                    FROM experience.experience_config_day EXCDY
+                    WHERE EXCDY.id_experience_detail = :idExperienceDet
+                    AND EXCDY.ind_active = true
+    """, nativeQuery = true)
+   List<ExperiencesConfigDayDetailDto> getExperienceConfigDay(@Param("idExperienceDet") Long idExperienceDet);
 }

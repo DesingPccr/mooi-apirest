@@ -2,6 +2,8 @@ package com.mooi.service.experiences.service;
 
 import com.mooi.service.experiences.dto.ExperienceAllDto;
 import com.mooi.service.experiences.dto.ExperienceImageDto;
+import com.mooi.service.experiences.dto.ExperiencesConfigDayDetailDto;
+import com.mooi.service.experiences.dto.ExperiencesConfigDayDto;
 import com.mooi.service.experiences.exceptions.ExperiencesException;
 import com.mooi.service.experiences.model.*;
 import com.mooi.service.experiences.repository.ExperiencesRepository;
@@ -213,25 +215,28 @@ public class ExperienceService implements Serializable {
             List<ExperienceAllDto> experiences = experiencesRepository.getExperienceAll(idbranch);
 
             experiencesResponse = experiences.stream().map(experience -> {
-                                                        return ExperiencesAllResponse.builder()
-                                                                .idExperience(experience.getIdExperience())
-                                                                .title(experience.getTitle())
-                                                                .descripcion(experience.getDescripcion())
-                                                                .idExperieceDetail(experience.getIdExperieceDetail())
-                                                                .idBranch(experience.getIdBranch())
-                                                                .indRepeatMonth(experience.getIndRepeatMonth())
-                                                                .indAceptTerms(experience.getIndAceptTerms())
-                                                                .indProgramationExperience(experience.getIndProgramationExperience())
-                                                                .indSchedule(experience.getIndSchedule())
-                                                                .scheduleDate(experience.getScheduleDate())
-                                                                .idCategory(experience.getIdCategory())
-                                                                .cost(experience.getCost())
-                                                                .guestCustomer(experience.getGuestCustomer())
-                                                                .limitGuestCustomer(experience.getLimitGuestCustomer())
-                                                                .memberGuestCustomer(experience.getMemberGuestCustomer())
-                                                                .startTime(experience.getStartTime())
-                                                                .endTime(experience.getEndTime())
-                                                                .build();
+                                                            List<ExperiencesConfigDayDetailDto> configDays = experiencesRepository.getExperienceConfigDay(experience.getIdExperieceDetail());
+
+                                                            return ExperiencesAllResponse.experiencesAllResponse()
+                                                                                        .idExperience(experience.getIdExperience())
+                                                                                        .title(experience.getTitle())
+                                                                                        .descripcion(experience.getDescripcion())
+                                                                                        .idExperieceDetail(experience.getIdExperieceDetail())
+                                                                                        .idBranch(experience.getIdBranch())
+                                                                                        .indRepeatMonth(experience.getIndRepeatMonth())
+                                                                                        .indAceptTerms(experience.getIndAceptTerms())
+                                                                                        .indProgramationExperience(experience.getIndProgramationExperience())
+                                                                                        .indSchedule(experience.getIndSchedule())
+                                                                                        .scheduleDate(experience.getScheduleDate())
+                                                                                        .idCategory(experience.getIdCategory())
+                                                                                        .cost(experience.getCost())
+                                                                                        .guestCustomer(experience.getGuestCustomer())
+                                                                                        .limitGuestCustomer(experience.getLimitGuestCustomer())
+                                                                                        .memberGuestCustomer(experience.getMemberGuestCustomer())
+                                                                                        .startTime(experience.getStartTime())
+                                                                                        .endTime(experience.getEndTime())
+                                                                                        .experiencesConfigDayDto(configDays)
+                                                                                        .build();
                                                     }).collect(Collectors.toList());
 
 
