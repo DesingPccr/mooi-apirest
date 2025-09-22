@@ -1,6 +1,10 @@
 package com.mooi.service.experiences.dto;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 import lombok.experimental.SuperBuilder;
 
 import java.io.Serial;
@@ -23,4 +27,8 @@ public class ExperienceKeyDto implements Serializable {
     private String descripcion;
 
 
+    public ExperienceKeyDto(String title, String descripcion){
+        this.title = title;
+        this.descripcion = descripcion;
+    }
 }

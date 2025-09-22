@@ -1,6 +1,8 @@
 package com.mooi.service.experiences.repository;
 
+import com.mooi.service.experiences.dto.ExperienceAllDto;
 import com.mooi.service.experiences.dto.ExperienceImageDto;
+import com.mooi.service.experiences.dto.ExperiencesConfigDayDto;
 import com.mooi.service.experiences.model.Experience;
 import com.mooi.service.experiences.request.ExperiencesRequest;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -9,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigInteger;
 import java.time.LocalTime;
 import java.util.List;
 
@@ -61,4 +64,58 @@ public interface ExperiencesRepository extends JpaRepository<Experience, Long> {
                 WHERE id_experience = :#{#experiences.id}
     """, nativeQuery = true)
    int updateExperienceDetail(@Param("experiences") ExperiencesRequest experiences,@Param("startTime") LocalTime startTime, @Param("endTime") LocalTime endTime);
+
+
+
+   @Modifying
+   @Query(value = """
+                    UPDATE experience.experience_config_day
+                        SET ind_active = false,
+                            end_day = CURRENT_TIMESTAMP
+                    WHERE id_experience_detail = :idExperience            
+   """, nativeQuery = true)
+   int updateExperienceConfigDay(@Param("idExperience") BigInteger idExperience);
+
+   @Modifying
+   @Query(value = """
+        INSERT INTO experience.experience_config_day (id_type_config_day, id_experience_detail, ind_active, creation_day)
+        VALUES(:idConfigDay, :idExperienceDetail, true, CURRENT_TIMESTAMP)
+    """, nativeQuery = true)
+   int insertExperienceConfigDay(@Param("idConfigDay") BigInteger idConfigDay, @Param("idExperienceDetail") BigInteger idExperienceDetail);
+
+   @Modifying
+   @Query(value = """
+                UPDATE experience.experience
+                    SET end_time = CURRENT_TIMESTAMP
+                WHERE id_experience = :idExperience 
+    """, nativeQuery = true)
+   int updateExperience(@Param("idExperience") BigInteger idExperience);
+
+
+   @Query(value = """
+                    SELECT
+                        EXPS.id_experience As idExperience,
+                        EXPDTL.id_experience_detail As idExperieceDetail,
+                        EXPS.id_brach As idBranch,
+                        EXPS.ind_repeat_monthly As indRepeatMonth,
+                        EXPS.ind_accept_terms As indAceptTerms,
+                        EXPS.programation_experience As indProgramationExperience,
+                        EXPDTL.ind_schedule As indSchedule,
+                        EXPDTL.schedule_date As scheduleDate,
+                        EXPDTL.id_experience_category As idCategory,
+                        EXPDTL.experience_title As title,
+                        EXPDTL.experience_desc As descripcion,
+                        EXPDTL.experie_cost As cost,
+                        EXPDTL.experience_guests_customer As guestCustomer,
+                        EXPDTL.experience_limit_customer As limitGuestCustomer,
+                        EXPDTL.experience_member_number As memberGuestCustomer,
+                        EXPDTL.start_time As startTime,
+                        EXPDTL.end_time As endTime
+                    FROM experience.experience EXPS
+                     INNER JOIN experience.experience_detail EXPDTL
+                                ON EXPS.id_experience = EXPDTL.id_experience
+                    WHERE EXPS.id_brach = :idBranch
+                    AND EXPS.end_date is null
+   """,nativeQuery = true)
+   List<ExperienceAllDto> getExperienceAll(@Param("idBranch") BigInteger idBranch);
 }

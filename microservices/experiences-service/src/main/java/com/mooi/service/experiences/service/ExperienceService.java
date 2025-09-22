@@ -1,10 +1,12 @@
 package com.mooi.service.experiences.service;
 
+import com.mooi.service.experiences.dto.ExperienceAllDto;
 import com.mooi.service.experiences.dto.ExperienceImageDto;
 import com.mooi.service.experiences.exceptions.ExperiencesException;
 import com.mooi.service.experiences.model.*;
 import com.mooi.service.experiences.repository.ExperiencesRepository;
 import com.mooi.service.experiences.request.ExperiencesRequest;
+import com.mooi.service.experiences.response.ExperiencesAllResponse;
 import com.mooi.service.experiences.response.ExperiencesResponse;
 import com.mooi.service.experiences.util.DateHelper;
 import com.mooi.service.experiences.util.enums.EnumMensajeApi;
@@ -22,10 +24,7 @@ import java.lang.invoke.MethodHandles;
 import java.math.BigInteger;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -167,6 +166,21 @@ public class ExperienceService implements Serializable {
             experiencesRepository.updateExperienceDetail(experiencesRequest, startTime, endTime);
             logger.info(":: Update Experience Detail Finish :: {}", experiencesRequest.getId());
 
+            if(!Objects.isNull(experiencesRequest.getExperienceDetailDto().getExperiencesConfigDayDto()) ||
+                    !experiencesRequest.getExperienceDetailDto().getExperiencesConfigDayDto().isEmpty()){
+
+                logger.info(":: Inactivating Experience Config Day :: {}", experiencesRequest.getId());
+                experiencesRepository.updateExperienceConfigDay(experiencesRequest.getExperienceDetailDto().getId());
+
+                logger.info(":: Update Experience Config Day Begin :: {}", experiencesRequest.getId());
+                experiencesRequest.getExperienceDetailDto().getExperiencesConfigDayDto().stream().forEach(experiencesConfigDayDto -> {
+                    experiencesRepository.insertExperienceConfigDay(experiencesConfigDayDto.getIdConfigDay(),
+                            experiencesRequest.getExperienceDetailDto().getId());
+                    logger.info(":: Update Experience Config Day Finish :: {}", experiencesRequest.getExperienceDetailDto().getId());
+                });
+
+            }
+            logger.info(":: Update Experience Finish :: {}", experiencesRequest.getId());
             return ExperiencesResponse.builder()
                                     .id(experiencesRequest.getId())
                                     .title(experiencesRequest.getExperienceDetailDto().getTitle())
@@ -175,6 +189,56 @@ public class ExperienceService implements Serializable {
         } catch (Exception e) {
             logger.error(":: Error to update experience :: {}", e.getMessage());
             throw new ExperiencesException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI04);
+        }
+    }
+
+    @Transactional
+    public ExperiencesResponse deleteExperience(BigInteger idExperience) throws ExperiencesException {
+        try {
+            experiencesRepository.updateExperience(idExperience);
+            logger.info(":: Delete Experience :: {}", idExperience);
+            return ExperiencesResponse.builder()
+                                    .id(idExperience)
+                                    .build();
+        } catch (Exception e) {
+            logger.error(":: Error to update experience :: {}", e.getMessage());
+            throw new ExperiencesException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI05);
+        }
+    }
+
+    public List<ExperiencesAllResponse> getExperience(BigInteger idbranch) throws ExperiencesException {
+        List<ExperiencesAllResponse> experiencesResponse = new ArrayList<>();
+        try {
+            logger.info(":: Get Experience :: {}", idbranch);
+            List<ExperienceAllDto> experiences = experiencesRepository.getExperienceAll(idbranch);
+
+            experiencesResponse = experiences.stream().map(experience -> {
+                                                        return ExperiencesAllResponse.builder()
+                                                                .idExperience(experience.getIdExperience())
+                                                                .title(experience.getTitle())
+                                                                .descripcion(experience.getDescripcion())
+                                                                .idExperieceDetail(experience.getIdExperieceDetail())
+                                                                .idBranch(experience.getIdBranch())
+                                                                .indRepeatMonth(experience.getIndRepeatMonth())
+                                                                .indAceptTerms(experience.getIndAceptTerms())
+                                                                .indProgramationExperience(experience.getIndProgramationExperience())
+                                                                .indSchedule(experience.getIndSchedule())
+                                                                .scheduleDate(experience.getScheduleDate())
+                                                                .idCategory(experience.getIdCategory())
+                                                                .cost(experience.getCost())
+                                                                .guestCustomer(experience.getGuestCustomer())
+                                                                .limitGuestCustomer(experience.getLimitGuestCustomer())
+                                                                .memberGuestCustomer(experience.getMemberGuestCustomer())
+                                                                .startTime(experience.getStartTime())
+                                                                .endTime(experience.getEndTime())
+                                                                .build();
+                                                    }).collect(Collectors.toList());
+
+
+            return experiencesResponse;
+        } catch (Exception e) {
+            logger.error(":: Error to get experience :: {}", e.getMessage());
+            throw new ExperiencesException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI06);
         }
     }
 }
