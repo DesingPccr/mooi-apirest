@@ -86,7 +86,7 @@ public interface ExperiencesRepository extends JpaRepository<Experience, Long> {
    @Modifying
    @Query(value = """
                 UPDATE experience.experience
-                    SET end_time = CURRENT_TIMESTAMP
+                    SET end_day = CURRENT_TIMESTAMP
                 WHERE id_experience = :idExperience 
     """, nativeQuery = true)
    int updateExperience(@Param("idExperience") BigInteger idExperience);
@@ -115,7 +115,7 @@ public interface ExperiencesRepository extends JpaRepository<Experience, Long> {
                      INNER JOIN experience.experience_detail EXPDTL
                                 ON EXPS.id_experience = EXPDTL.id_experience
                     WHERE EXPS.id_brach = :idBranch
-                    AND EXPS.end_date is null
+                    AND EXPS.end_day is null
    """,nativeQuery = true)
    List<ExperienceAllDto> getExperienceAll(@Param("idBranch") BigInteger idBranch);
 }

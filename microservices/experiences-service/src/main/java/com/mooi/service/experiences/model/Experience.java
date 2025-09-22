@@ -38,7 +38,7 @@ public class Experience {
     @Column(name = "modification_date")
     private Date modificationDate;
 
-    @Column(name = "end_date")
+    @Column(name = "end_day")
     private Date endDate;
 
     @Column(name = "id_brach", nullable = false)
