@@ -1,10 +1,14 @@
 package com.mooi.service.experiences.dto;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.math.BigInteger;
 
 @Data
 @Builder
@@ -19,4 +23,5 @@ public class ExperiencesConfigDayDetailDto implements Serializable {
     private Long idConfigDay;
     private Integer idExperienceDetail;
     private Boolean active;
+    private String diaDesc;
 }

@@ -7,11 +7,13 @@ import com.mooi.service.experiences.response.ExperiencesResponse;
 import com.mooi.service.experiences.service.ExperienceService;
 import com.mooi.shared.dto.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigInteger;
 import java.util.List;
 
 @Validated
@@ -38,7 +40,12 @@ public class ExperiencesController {
     }
 
     @GetMapping(value = "/select")
-    public ResponseEntity<ApiResponse<List<ExperiencesAllResponse>>> getExperience(@Validated @RequestBody ExperiencesRequest experiencesRequest) throws ExperiencesException {
-        return new ResponseEntity<>(new ApiResponse<>(experienceService.getExperience(experiencesRequest.getIdBranch())), HttpStatus.OK);
+    public ResponseEntity<ApiResponse<List<ExperiencesAllResponse>>> getExperience( @RequestParam("idBranch") BigInteger idBranch) throws ExperiencesException {
+        return new ResponseEntity<>(new ApiResponse<>(experienceService.getExperience(idBranch)), HttpStatus.OK);
+    }
+
+    @PutMapping(value = "/inactive")
+    public ResponseEntity<ApiResponse<ExperiencesResponse>> updateExperienceInActive(@Validated @RequestBody ExperiencesRequest experiencesRequest) throws ExperiencesException {
+        return new ResponseEntity<>(new ApiResponse<>(experienceService.updateExperienceInActive(experiencesRequest.getId())), HttpStatus.OK);
     }
 }

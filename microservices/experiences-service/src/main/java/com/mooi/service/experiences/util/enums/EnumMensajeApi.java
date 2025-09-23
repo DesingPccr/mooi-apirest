@@ -20,6 +20,8 @@ public enum EnumMensajeApi {
     MOOIAPI04("MOOI-API-04", "No pudo procesar la actualización de la petición.","Contacte al administrador error en consistencias de datos.","No se puede actualizar la experiencia."),
     MOOIAPI05("MOOI-API-05", "No pudo procesar la eliminación de la petición.","Contacte al administrador error en consistencias de datos.","No se puede eliminar la experiencia."),
     MOOIAPI06("MOOI-API-06", "No pudo procesar la consulta de la petición.","Contacte al administrador error en consistencias de datos.","No se puede consultar la experiencia."),
+    MOOIAPI07("MOOI-API-07", "No pudo procesar la actualización de la petición.","Contacte al administrador error en consistencias de datos.","No se puede inactivar la experiencia."),
+
     ;
 
     private final String value;

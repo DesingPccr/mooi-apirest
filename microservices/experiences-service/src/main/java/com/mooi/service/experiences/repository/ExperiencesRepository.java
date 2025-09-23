@@ -112,7 +112,8 @@ public interface ExperiencesRepository extends JpaRepository<Experience, Long> {
                         EXPDTL.experience_limit_customer As limitGuestCustomer,
                         EXPDTL.experience_member_number As memberGuestCustomer,
                         EXPDTL.start_time As startTime,
-                        EXPDTL.end_time As endTime
+                        EXPDTL.end_time As endTime,
+                        EXPS.id_status As idStatus
                     FROM experience.experience EXPS
                      INNER JOIN experience.experience_detail EXPDTL
                                 ON EXPS.id_experience = EXPDTL.id_experience
@@ -124,12 +125,24 @@ public interface ExperiencesRepository extends JpaRepository<Experience, Long> {
 
    @Query(value = """
                        SELECT
-                        EXCDY.id_type_config_day As idConfigDay,
-                        EXCDY.id_experience_detail As idExperienceDetail,
-                        EXCDY.ind_active As active
-                    FROM experience.experience_config_day EXCDY
-                    WHERE EXCDY.id_experience_detail = :idExperienceDet
-                    AND EXCDY.ind_active = true
+                            EXCDY.id_type_config_day As idConfigDay,
+                            EXCDY.id_experience_detail As idExperienceDetail,
+                            EXCDY.ind_active As active, 
+                            EXCCD.desc_config_day As diaDesc
+                        FROM experience.experience_config_day EXCDY
+                            INNER JOIN promotions.promotions_config_day EXCCD
+                                ON EXCDY.id_type_config_day = EXCCD.id_type_config_day
+                        WHERE EXCDY.id_experience_detail = :idExperienceDet
+                        AND EXCDY.ind_active = true
     """, nativeQuery = true)
    List<ExperiencesConfigDayDetailDto> getExperienceConfigDay(@Param("idExperienceDet") Long idExperienceDet);
+
+   @Modifying
+   @Query(value = """
+                UPDATE experience.experience
+                    SET id_status = 3
+                WHERE id_experience = :idExperience 
+    """, nativeQuery = true)
+   int updateExperienceInActive(@Param("idExperience") BigInteger idExperience);
+
 }

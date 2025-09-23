@@ -26,7 +26,11 @@ import java.lang.invoke.MethodHandles;
 import java.math.BigInteger;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -218,6 +222,7 @@ public class ExperienceService implements Serializable {
                                                             List<ExperiencesConfigDayDetailDto> configDays = experiencesRepository.getExperienceConfigDay(experience.getIdExperieceDetail());
 
                                                             return ExperiencesAllResponse.experiencesAllResponse()
+                                                                                        .idStatus(experience.getIdStatus())
                                                                                         .idExperience(experience.getIdExperience())
                                                                                         .title(experience.getTitle())
                                                                                         .descripcion(experience.getDescripcion())
@@ -244,6 +249,19 @@ public class ExperienceService implements Serializable {
         } catch (Exception e) {
             logger.error(":: Error to get experience :: {}", e.getMessage());
             throw new ExperiencesException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI06);
+        }
+    }
+
+    public ExperiencesResponse updateExperienceInActive(BigInteger idExperience) throws ExperiencesException {
+        try {
+            experiencesRepository.updateExperienceInActive(idExperience);
+            logger.info(":: Update Experience Inactive :: {}", idExperience);
+            return ExperiencesResponse.builder()
+                                    .id(idExperience)
+                                    .build();
+        } catch (Exception e) {
+            logger.error(":: Error to update experience :: {}", e.getMessage());
+            throw new ExperiencesException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI07);
         }
     }
 }

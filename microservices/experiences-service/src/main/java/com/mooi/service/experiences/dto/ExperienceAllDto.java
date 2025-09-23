@@ -39,5 +39,6 @@ public class ExperienceAllDto implements Serializable {
     private Long memberGuestCustomer;
     private Time startTime;
     private Time endTime;
+    private Integer idStatus;
 
 }
