@@ -1,9 +1,6 @@
 package com.mooi.service.experiences.repository;
 
-import com.mooi.service.experiences.dto.ExperienceAllDto;
-import com.mooi.service.experiences.dto.ExperienceImageDto;
-import com.mooi.service.experiences.dto.ExperiencesConfigDayDetailDto;
-import com.mooi.service.experiences.dto.ExperiencesConfigDayDto;
+import com.mooi.service.experiences.dto.*;
 import com.mooi.service.experiences.model.Experience;
 import com.mooi.service.experiences.model.ExperienceConfigDay;
 import com.mooi.service.experiences.request.ExperiencesRequest;
@@ -140,9 +137,20 @@ public interface ExperiencesRepository extends JpaRepository<Experience, Long> {
    @Modifying
    @Query(value = """
                 UPDATE experience.experience
-                    SET id_status = 3
+                    SET id_status = :idStatus
                 WHERE id_experience = :idExperience 
     """, nativeQuery = true)
-   int updateExperienceInActive(@Param("idExperience") BigInteger idExperience);
+   int updateExperienceInActive(@Param("idStatus") BigInteger idStatus, @Param("idExperience") BigInteger idExperience);
+
+
+   @Query(value = """
+           SELECT
+               id_type_config_day As id,
+               desc_config_day AS description,
+               ind_active As active
+           FROM promotions.promotions_config_day
+           ORDER BY id_type_config_day
+   """, nativeQuery = true)
+   List<ConfigDayKeyDto> getCongifDayAll();
 
 }

@@ -1,12 +1,10 @@
 package com.mooi.service.experiences.service;
 
-import com.mooi.service.experiences.dto.ExperienceAllDto;
-import com.mooi.service.experiences.dto.ExperienceImageDto;
-import com.mooi.service.experiences.dto.ExperiencesConfigDayDetailDto;
-import com.mooi.service.experiences.dto.ExperiencesConfigDayDto;
+import com.mooi.service.experiences.dto.*;
 import com.mooi.service.experiences.exceptions.ExperiencesException;
 import com.mooi.service.experiences.model.*;
 import com.mooi.service.experiences.repository.ExperiencesRepository;
+import com.mooi.service.experiences.request.ExperienceInactiveRequest;
 import com.mooi.service.experiences.request.ExperiencesRequest;
 import com.mooi.service.experiences.response.ExperiencesAllResponse;
 import com.mooi.service.experiences.response.ExperiencesResponse;
@@ -252,16 +250,27 @@ public class ExperienceService implements Serializable {
         }
     }
 
-    public ExperiencesResponse updateExperienceInActive(BigInteger idExperience) throws ExperiencesException {
+    @Transactional
+    public ExperiencesResponse updateExperienceInActive(ExperienceInactiveRequest experienceInactiveRequest) throws ExperiencesException {
         try {
-            experiencesRepository.updateExperienceInActive(idExperience);
-            logger.info(":: Update Experience Inactive :: {}", idExperience);
+            experiencesRepository.updateExperienceInActive(experienceInactiveRequest.getIdStatus(),experienceInactiveRequest.getIdExperience());
+            logger.info(":: Update Experience Inactive :: {}", experienceInactiveRequest.toString());
             return ExperiencesResponse.builder()
-                                    .id(idExperience)
+                                    .id(experienceInactiveRequest.getIdExperience())
                                     .build();
         } catch (Exception e) {
             logger.error(":: Error to update experience :: {}", e.getMessage());
             throw new ExperiencesException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI07);
+        }
+    }
+
+    public List<ConfigDayKeyDto> getConfigDayAll() throws ExperiencesException {
+        try {
+            logger.info(":: Get Config Day All ::");
+            return experiencesRepository.getCongifDayAll();
+        } catch (Exception e) {
+            logger.error(":: Error to get config day :: {}", e.getMessage());
+            throw new ExperiencesException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI08);
         }
     }
 }

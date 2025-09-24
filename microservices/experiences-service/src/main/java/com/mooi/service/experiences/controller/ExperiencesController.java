@@ -1,6 +1,8 @@
 package com.mooi.service.experiences.controller;
 
+import com.mooi.service.experiences.dto.ConfigDayKeyDto;
 import com.mooi.service.experiences.exceptions.ExperiencesException;
+import com.mooi.service.experiences.request.ExperienceInactiveRequest;
 import com.mooi.service.experiences.request.ExperiencesRequest;
 import com.mooi.service.experiences.response.ExperiencesAllResponse;
 import com.mooi.service.experiences.response.ExperiencesResponse;
@@ -45,7 +47,12 @@ public class ExperiencesController {
     }
 
     @PutMapping(value = "/inactive")
-    public ResponseEntity<ApiResponse<ExperiencesResponse>> updateExperienceInActive(@Validated @RequestBody ExperiencesRequest experiencesRequest) throws ExperiencesException {
-        return new ResponseEntity<>(new ApiResponse<>(experienceService.updateExperienceInActive(experiencesRequest.getId())), HttpStatus.OK);
+    public ResponseEntity<ApiResponse<ExperiencesResponse>> updateExperienceInActive(@Validated @RequestBody ExperienceInactiveRequest experiencesRequest) throws ExperiencesException {
+        return new ResponseEntity<>(new ApiResponse<>(experienceService.updateExperienceInActive(experiencesRequest)), HttpStatus.OK);
+    }
+
+    @GetMapping(value = "/configDayAll")
+    public ResponseEntity<ApiResponse<List<ConfigDayKeyDto>>> getConfigDayAll() throws ExperiencesException {
+        return new ResponseEntity<>(new ApiResponse<>(experienceService.getConfigDayAll()), HttpStatus.OK);
     }
 }
