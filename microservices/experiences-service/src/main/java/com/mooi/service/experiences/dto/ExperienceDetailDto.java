@@ -26,7 +26,7 @@ public class ExperienceDetailDto extends ExperienceKeyDto implements Serializabl
     @Serial
     private static final long serialVersionUID = 6281389010296801488L;
 
-    private boolean isProgramation;
+    private Boolean isProgramation;
 
     @JsonDeserialize(using = DateDeserializer.class)
     private Date scheduleDate;

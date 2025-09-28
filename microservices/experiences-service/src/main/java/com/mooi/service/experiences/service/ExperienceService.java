@@ -131,7 +131,7 @@ public class ExperienceService implements Serializable {
 
         return new ExperienceDetail(
                                     experience,
-                                    experiencesRequest.getExperienceDetailDto().isProgramation() ?
+                                    experiencesRequest.getExperienceDetailDto().getIsProgramation() ?
                                             experiencesRequest.getExperienceDetailDto().getScheduleDate():null,
                                     experiencesRequest.getExperienceDetailDto().getTitle(),
                                     experiencesRequest.getExperienceDetailDto().getDescripcion(),
@@ -143,7 +143,7 @@ public class ExperienceService implements Serializable {
                                             experiencesRequest.getExperienceDetailDto().getMemberGuestCustomer().longValue():null,
                                     startTime,
                                     endTime,
-                                    experiencesRequest.getExperienceDetailDto().isProgramation()
+                                    experiencesRequest.getExperienceDetailDto().getIsProgramation()
                                 );
     }
 
@@ -159,7 +159,7 @@ public class ExperienceService implements Serializable {
             logger.info(":: Update Experience Begin:: {}", experiencesRequest.getId());
             experiencesRepository.updateExperience(experiencesRequest);
 
-            if(!experiencesRequest.getExperienceDetailDto().isProgramation()){
+            if(!experiencesRequest.getExperienceDetailDto().getIsProgramation()){
                 experiencesRequest.getExperienceDetailDto().setScheduleDate(null);
             }
 
