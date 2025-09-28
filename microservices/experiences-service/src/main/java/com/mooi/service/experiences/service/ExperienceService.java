@@ -44,11 +44,13 @@ public class ExperienceService implements Serializable {
    @Transactional
     public ExperiencesResponse createExperience(ExperiencesRequest experiencesRequest) throws ExperiencesException {
        logger.info(" ::Creando experiencia :: {}", experiencesRequest.toString());
+       Integer status = experiencesRequest.getExperienceDetailDto().getIsProgramation()?2:1;
+
        Experience experience = new Experience(
                                                UUID.randomUUID(),
                                                DateHelper.crearDate(),
                                                experiencesRequest.getIdBranch().longValue(),
-                                               experiencesRequest.getIdStatus(),
+                                               status,
                                                experiencesRequest.getIndProgramationExperience(),
                                                experiencesRequest.getIndRepeatMounthly(),
                                                experiencesRequest.getIndAcceptTerms(),
@@ -156,6 +158,7 @@ public class ExperienceService implements Serializable {
         LocalTime endTime = LocalTime.parse(experiencesRequest.getExperienceDetailDto().getEndTime(), TIME_FORMATTER);
 
         try {
+            experiencesRequest.setIdStatus(experiencesRequest.getExperienceDetailDto().getIsProgramation()?2:1);
             logger.info(":: Update Experience Begin:: {}", experiencesRequest.getId());
             experiencesRepository.updateExperience(experiencesRequest);
 
@@ -166,7 +169,6 @@ public class ExperienceService implements Serializable {
             if(!experiencesRequest.getExperienceDetailDto().getLimitGuestCustomer()){
                 experiencesRequest.getExperienceDetailDto().setMemberGuestCustomer(null);
             }
-
             experiencesRepository.updateExperienceDetail(experiencesRequest, startTime, endTime);
             logger.info(":: Update Experience Detail Finish :: {}", experiencesRequest.getId());
 

@@ -40,7 +40,8 @@ public interface ExperiencesRepository extends JpaRepository<Experience, Long> {
                         ind_repeat_monthly =  :#{#experiences.indRepeatMounthly},
                         modification_date = CURRENT_TIMESTAMP,
                         id_brach = :#{#experiences.idBranch},
-                        ind_accept_terms = :#{#experiences.indAcceptTerms}   
+                        ind_accept_terms = :#{#experiences.indAcceptTerms},
+                        id_status = :#{#experiences.idStatus}
                     WHERE id_experience = :#{#experiences.id}
     """, nativeQuery = true)
     int updateExperience(@Param("experiences") ExperiencesRequest experiences);
