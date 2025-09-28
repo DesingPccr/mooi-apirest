@@ -1,5 +1,6 @@
 package com.mooi.service.experiences.controller;
 
+import com.mooi.service.experiences.dto.ConfigCategoryKeyDto;
 import com.mooi.service.experiences.dto.ConfigDayKeyDto;
 import com.mooi.service.experiences.exceptions.ExperiencesException;
 import com.mooi.service.experiences.request.ExperienceInactiveRequest;
@@ -9,7 +10,6 @@ import com.mooi.service.experiences.response.ExperiencesResponse;
 import com.mooi.service.experiences.service.ExperienceService;
 import com.mooi.shared.dto.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -37,8 +37,8 @@ public class ExperiencesController {
     }
 
     @DeleteMapping(value = "/deleted")
-    public ResponseEntity<ApiResponse<ExperiencesResponse>> deleteExperience(@Validated @RequestBody ExperiencesRequest experiencesRequest) throws ExperiencesException {
-        return new ResponseEntity<>(new ApiResponse<>(experienceService.deleteExperience(experiencesRequest.getId())), HttpStatus.OK);
+    public ResponseEntity<ApiResponse<ExperiencesResponse>> deleteExperience(@RequestParam("id") BigInteger id) throws ExperiencesException {
+        return new ResponseEntity<>(new ApiResponse<>(experienceService.deleteExperience(id)), HttpStatus.OK);
     }
 
     @GetMapping(value = "/select")
@@ -55,4 +55,10 @@ public class ExperiencesController {
     public ResponseEntity<ApiResponse<List<ConfigDayKeyDto>>> getConfigDayAll() throws ExperiencesException {
         return new ResponseEntity<>(new ApiResponse<>(experienceService.getConfigDayAll()), HttpStatus.OK);
     }
+
+    @GetMapping(value = "/configCategoryAll")
+    public ResponseEntity<ApiResponse<List<ConfigCategoryKeyDto>>> getConfigCategoryAll() throws ExperiencesException {
+        return new ResponseEntity<>(new ApiResponse<>(experienceService.getConfigCategoryAll()), HttpStatus.OK);
+    }
+
 }

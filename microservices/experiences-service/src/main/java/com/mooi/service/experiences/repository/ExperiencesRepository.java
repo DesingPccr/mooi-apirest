@@ -153,4 +153,14 @@ public interface ExperiencesRepository extends JpaRepository<Experience, Long> {
    """, nativeQuery = true)
    List<ConfigDayKeyDto> getCongifDayAll();
 
+  @Query(value = """
+                SELECT
+                    EXPCT.id_experience_category,
+                    EXPCT.desc_category,
+                    EXPCT.ind_active
+                FROM experience.experience_category EXPCT
+                WHERE EXPCT.ind_active = true
+    """, nativeQuery = true)
+   List<ConfigCategoryKeyDto> getConfigCategoryAll();
+
 }

@@ -273,4 +273,14 @@ public class ExperienceService implements Serializable {
             throw new ExperiencesException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI08);
         }
     }
+
+    public List<ConfigCategoryKeyDto> getConfigCategoryAll() throws ExperiencesException {
+        try {
+                logger.info(":: Get Config Category All ::");
+                return experiencesRepository.getConfigCategoryAll();
+        }catch (Exception e) {
+            logger.error(":: Error to get config category :: {}", e.getMessage());
+            throw new ExperiencesException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI09);
+        }
+    }
 }
