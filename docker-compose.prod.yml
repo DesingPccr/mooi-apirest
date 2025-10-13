@@ -131,6 +131,56 @@ services:
     networks:
       - app-network
 
+  promotions-service:
+    build:
+      context: ./microservices/promotions-service
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - JWT_SECRET=${JWT_SECRET}
+      - FILE_STORAGE_PATH=/app/storage
+      - FILE_CDN_CACHE_SECONDS=31536000
+    ports:
+      - "8088:8088"
+    env_file:
+      - .env
+    volumes:
+      - ./logs/promotions:/app/logs
+    networks:
+      - app-network
+
+  experiences-service:
+    build:
+      context: ./microservices/experiences-service
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - JWT_SECRET=${JWT_SECRET}
+      - FILE_STORAGE_PATH=/app/storage
+      - FILE_CDN_CACHE_SECONDS=31536000
+    ports:
+      - "8089:8089"  # Puerto de la aplicación
+    env_file:
+      - .env
+    volumes:
+      - ./logs/experiences:/app/logs
+    networks:
+      - app-network
+
+  menu-service:
+    build:
+      context: ./microservices/menu-service
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - JWT_SECRET=${JWT_SECRET}
+      - FILE_STORAGE_PATH=/app/storage
+      - FILE_CDN_CACHE_SECONDS=31536000
+    ports:
+      - "8090:8090"  # Puerto de la aplicación
+    env_file:
+      - .env
+    volumes:
+      - ./logs/menu:/app/logs
+    networks:
+      - app-network
 volumes:
   postgres_data:
   pgdata:

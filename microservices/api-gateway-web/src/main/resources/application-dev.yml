@@ -69,6 +69,13 @@ spring:
           filters:
             - StripPrefix=2
 
+        - id: menu-service
+          uri: http://menu-service:8090
+          predicates:
+            - Path=/api/menu/**
+          filters:
+            - StripPrefix=2
+
 security:
   jwt:
     secret: ${JWT_SECRET}

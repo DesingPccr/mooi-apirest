@@ -61,6 +61,7 @@ services:
       - file-service
       - promotions-service
       - experiences-service
+      - menu-service
     environment:
       - CATALOG_SERVICE_URL=http://catalog-service:8082
       - SECURITY_SERVICE_URL=http://security-service:8083
@@ -70,6 +71,7 @@ services:
       - FILE_SERVICE_URL=http://file-service:8087
       - PROMOTIONS_SERVICE_URL=http://promotions-service:8088
       - EXPERIENCES_SERVICE_URL=http://experiences-service:8089
+      - MENU_SERVICE_URL=http://menu-service:8090
     volumes:
       - ./logs/gateway-web:/app/logs
     networks:
@@ -212,6 +214,24 @@ services:
       - postgres
     volumes:
       - ./logs/experiences:/app/logs
+    networks:
+      - app-network
+
+  menu-service:
+    build:
+      context: ./microservices/menu-service
+      dockerfile: Dockerfile
+    environment:
+      - JAVA_TOOL_OPTIONS=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5011
+    ports:
+      - "8090:8090"  # Puerto de la aplicación
+      - "5011:5011"  # Puerto para depuración remota
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+    volumes:
+      - ./logs/menu:/app/logs
     networks:
       - app-network
 

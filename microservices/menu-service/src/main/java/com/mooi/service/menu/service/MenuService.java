@@ -1,0 +1,165 @@
+package com.mooi.service.menu.service;
+
+import com.mooi.service.menu.dto.MenuDetailDto;
+import com.mooi.service.menu.exception.MenuException;
+import com.mooi.service.menu.model.*;
+import com.mooi.service.menu.repository.MenuRepository;
+import com.mooi.service.menu.response.MenuResponse;
+import com.mooi.service.menu.response.request.MenuRequest;
+import com.mooi.service.menu.util.DateHelper;
+import com.mooi.service.menu.util.enums.EnumMensajeApi;
+import com.mooi.service.menu.util.enums.EnumNivelErrorApi;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+
+import java.lang.invoke.MethodHandles;
+import java.math.BigInteger;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Service
+public class MenuService {
+    private static final Logger logger = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+
+    @Autowired
+    private MenuRepository menuRepository;
+
+    public MenuResponse createMenuDish(MenuRequest menuRequest) throws MenuException {
+        List<MenuDishDetail> lstMenuDishDetalleList = new ArrayList<MenuDishDetail>();
+        logger.info(":: Create Menu :: {}", menuRequest.toString());
+
+        MenuDish menuDish = new MenuDish(
+                                        menuRequest.getIdBranch().longValue(),
+                                        menuRequest.getIdStatus(),
+                                        UUID.randomUUID(),
+                                        DateHelper.crearDate(),
+                                        lstMenuDishDetalleList
+                                        );
+        logger.info(" :: Se procede a guardar menu detail ::");
+        MenuDishDetail menuDishDetalle = createMenuDetail(menuRequest, menuDish);
+
+        logger.info(" :: Se procede a guardar menu config day ::");
+        menuDishDetalle.setConfigDays(createMenuConfigDay(menuRequest,menuDishDetalle));
+
+        logger.info(" :: Se procede a guardar menu ingredients cat ::");
+        menuDishDetalle.setTypeCategories(createMenuTypeCat(menuRequest, menuDishDetalle));
+
+        menuDish.setMenuDishDetalles(Collections.singletonList(menuDishDetalle));
+
+        logger.info(" :: Se procede a guardar la menu dish full ::");
+        menuRepository.save(menuDish);
+
+        if(Objects.isNull(menuDish.getIdMenuDish())){
+            logger.error(" :: Error al guardar Menu Dish ::");
+            throw new MenuException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI00);
+        }
+
+        logger.info(" :: Menu Dish save successfully ::");
+        return MenuResponse.builder()
+                            .id(BigInteger.valueOf(menuDish.getIdMenuDish()))
+                            .title(menuDish.getMenuDishDetalles().stream().findFirst().get().getTitleMenuDish())
+                            .descripcion(menuDish.getMenuDishDetalles().stream().findFirst().get().getDescriptionMenuDish())
+                            .build();
+    }
+
+    /**
+     *
+     * @param menuRequest
+     * @param menuDish
+     * @return
+     */
+    private MenuDishDetail createMenuDetail(MenuRequest menuRequest, MenuDish menuDish) throws  MenuException {
+        logger.info(":: Update Menu Detail :: {}", menuRequest.toString());
+        DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
+        MenuDetailDto detail = menuRequest.getMenuDetailDto();
+
+        if(Objects.isNull(detail)){
+            logger.error(":: Error create Menu Detail ::{}", detail.toString());
+            throw new MenuException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI01);
+        }
+
+        LocalTime startTime = LocalTime.parse(detail.getStartTime(), TIME_FORMATTER);
+        LocalTime endTime = LocalTime.parse(detail.getEndTime(), TIME_FORMATTER);
+
+        return new MenuDishDetail(
+                                    detail.getTitle(),
+                                    detail.getDescripcion(),
+                                    detail.getIsProgramation(),
+                                    detail.getScheduleDate(),
+                                    detail.getPrice(),
+                                    detail.getIdTypeDish().intValue(),
+                                    startTime,
+                                    endTime,
+                                    detail.getPreparationTime(),
+                                    detail.getNumberPeople(),
+                                    detail.getNumberCalories(),
+                                    menuDish
+                                );
+    }
+
+    /**
+     *
+     * @param menuRequest
+     * @param menuDishDetalle
+     * @return
+     * @throws MenuException
+     */
+    private List<MenuDishConfigDay> createMenuConfigDay(MenuRequest menuRequest, MenuDishDetail menuDishDetalle) throws MenuException {
+        logger.info(":: Creando ExperienceConfigImage ::");
+        List<MenuDishConfigDay> experienceConfigDays = menuRequest.getMenuDetailDto().getMenuConfigDayDto()
+                .stream()
+                .map(experiencesConfigDayDto -> {
+                    return new MenuDishConfigDay(
+                            experiencesConfigDayDto.getIdConfigDay().longValue(),
+                            true,
+                            DateHelper.crearDate(),
+                            menuDishDetalle
+                    );
+                }).collect(Collectors.toList());
+
+        return experienceConfigDays;
+    }
+
+    /**
+     *
+     * @param menuRequest
+     * @param menuDishDetalle
+     * @return
+     * @throws MenuException
+     */
+    public List<MenuDishTrTypeCat> createMenuTypeCat(MenuRequest menuRequest, MenuDishDetail menuDishDetalle) throws MenuException {
+        logger.info(":: Creando MenuTypeCat ::");
+
+        List<MenuDishTrTypeCat> menuDishTrTypeCat = menuRequest.getMenuDetailDto().getMenuConfigIngredients()
+                                                                                    .stream()
+                                                                                    .map(menuTypeCatDto -> {
+
+                                                                                        MenuDishTypeCategories menuDishTypeCategories = new MenuDishTypeCategories(
+                                                                                                menuRequest.getMenuDetailDto().getIdTypeDish().longValue()
+                                                                                        );
+
+                                                                                        MenuDishTypeCategoriesDet menuDishTypeCategoriesDet = new MenuDishTypeCategoriesDet(
+                                                                                                menuRequest.getMenuDetailDto().getIdTypeDishCategory().longValue()
+                                                                                        );
+                                                                                        MenuDishTypeIngredients menuDishTypeIngredients = new MenuDishTypeIngredients(
+                                                                                                menuTypeCatDto.getId().longValue()
+                                                                                        );
+
+                                                                                        return new MenuDishTrTypeCat(menuDishTypeCategoriesDet,
+                                                                                                                    menuDishTypeCategories,
+                                                                                                                    menuDishDetalle,
+                                                                                                                    menuDishTypeIngredients,
+                                                                                                                    true,
+                                                                                                                    DateHelper.crearDate()
+                                                                                        );
+
+                                                                                    }).collect(Collectors.toList());
+        logger.info(":: Creción de platillos {}::", menuDishTrTypeCat);
+        return menuDishTrTypeCat;
+    }
+}
