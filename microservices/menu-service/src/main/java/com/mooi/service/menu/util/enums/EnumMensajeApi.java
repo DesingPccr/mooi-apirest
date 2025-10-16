@@ -22,7 +22,7 @@ public enum EnumMensajeApi {
     MOOIAPI06("MOOI-API-06", "No pudo procesar la consulta de la petición.","Contacte al administrador error en consistencias de datos.","No se puede consultar el platillo."),
     MOOIAPI07("MOOI-API-07", "No pudo procesar la actualización de la petición.","Contacte al administrador error en consistencias de datos.","No se puede inactivar el platillo."),
     MOOIAPI08("MOOI-API-08", "No pudo procesar la consulta de la petición.","Error en consultar configuraciones.","No se puede consultar dias configurados."),
-    MOOIAPI09("MOOI-API-09", "No pudo procesar la consulta de la petición.","Error en consultar categorias.","No se puede consultar categorias configurados."),
+    MOOIAPI09("MOOI-API-09", "No pudo procesar la consulta de la petición.","Error en consultar categorias.","No se puede consultar catalogos configurados."),
     ;
 
     private final String value;

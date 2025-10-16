@@ -255,4 +255,50 @@ public class MenuService {
         return ingredientes;
     }
 
+
+    /**
+     *
+     * @return
+     * @throws MenuException
+     */
+    public List<DishCatalogCategoriesDto> getDishCatalogCategories() throws MenuException {
+        logger.info(":: Select Categories ::");
+        try {
+            return menuRepository.getDishCatalogCategories();
+        } catch (Exception e) {
+            logger.error(":: Error select By Key Menu Dish Categories ::{}", e.getMessage());
+            throw new MenuException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI09);
+        }
+    }
+
+    /**
+     *
+     * @return
+     * @throws MenuException
+     */
+    public List<DishCatalogCategoriesDetDto> getDishCatalogCategoriesDet() throws MenuException {
+        logger.info(":: Select Categories Detail ::");
+        try {
+            return menuRepository.getDishCatalogCategoriesDet();
+        } catch (Exception e) {
+            logger.error(":: Error select By Key Menu Dish Detail ::{}", e.getMessage());
+            throw new MenuException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI09);
+        }
+    }
+
+    /**
+     *
+     * @return
+     * @throws MenuException
+     */
+    public List<DishCatalogIngredientsDto> getDishCatalogIngredients() throws MenuException {
+        logger.info(":: Select Ingredients ::");
+        try {
+            return menuRepository.getDishCatalogIngredients();
+        } catch (Exception e) {
+            logger.error(":: Error select By Key Menu Dish Ingredients::{}", e.getMessage());
+            throw new MenuException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI09);
+        }
+    }
+
 }

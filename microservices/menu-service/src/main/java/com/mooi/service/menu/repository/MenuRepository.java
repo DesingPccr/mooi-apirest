@@ -1,7 +1,6 @@
 package com.mooi.service.menu.repository;
 
-import com.mooi.service.menu.dto.MenuDishDto;
-import com.mooi.service.menu.dto.MenuDishTrDto;
+import com.mooi.service.menu.dto.*;
 import com.mooi.service.menu.model.MenuDish;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -65,4 +64,34 @@ public interface MenuRepository extends JpaRepository<MenuDish, Long> {
     """, nativeQuery = true)
     List<MenuDishTrDto> getConfigMenuDish(@Param("idMenuDashDet") BigInteger idMenuDashDet);
 
+    @Query(value = """
+                SELECT
+                          MNDCT.id_type_categories,
+                          MNDCT.desc_type_categories,
+                          MNDCT.ind_active
+                      FROM menu.menu_dish_type_categories MNDCT
+                      WHERE MNDCT.ind_active = true
+                    
+    """, nativeQuery = true)
+    List<DishCatalogCategoriesDto> getDishCatalogCategories();
+
+    @Query(value = """
+            SELECT
+                MNDCDT.id_type_categories_det,
+                MNDCDT.desc_type_categories_det,
+                MNDCDT.ind_active
+            FROM menu.menu_dish_type_categories_det MNDCDT
+            WHERE MNDCDT.ind_active = true
+    """, nativeQuery = true)
+    List<DishCatalogCategoriesDetDto> getDishCatalogCategoriesDet();
+
+    @Query(value = """
+            SELECT
+                MCDIGN.id_type_ingredients,
+                MCDIGN.desc_type_ingredients,
+                MCDIGN.ind_active
+            FROM menu.menu_dish_type_ingredients MCDIGN
+            WHERE MCDIGN.ind_active = true
+    """, nativeQuery = true)
+    List<DishCatalogIngredientsDto> getDishCatalogIngredients();
 }

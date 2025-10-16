@@ -1,5 +1,8 @@
 package com.mooi.service.menu.controller;
 
+import com.mooi.service.menu.dto.DishCatalogCategoriesDetDto;
+import com.mooi.service.menu.dto.DishCatalogCategoriesDto;
+import com.mooi.service.menu.dto.DishCatalogIngredientsDto;
 import com.mooi.service.menu.exception.MenuException;
 import com.mooi.service.menu.response.MenuAllResponse;
 import com.mooi.service.menu.response.MenuResponse;
@@ -13,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigInteger;
+import java.util.List;
 
 @Validated
 @RestController
@@ -31,5 +35,20 @@ public class MenuController {
     @GetMapping(value = "/select")
     public ResponseEntity<ApiResponse<MenuAllResponse>> selectByKeyMenuDish(@RequestParam("idBranch") BigInteger idBranch) throws MenuException {
         return new ResponseEntity<>(new ApiResponse<>(menuService.selectMenuAll(idBranch)), HttpStatus.OK);
+    }
+
+    @GetMapping("/categories")
+    public ResponseEntity<ApiResponse<List<DishCatalogCategoriesDto>>> getDishCatalogCategories() throws MenuException {
+        return new ResponseEntity<>(new ApiResponse<>(menuService.getDishCatalogCategories()), HttpStatus.OK);
+    }
+
+    @GetMapping("/categoriesDetail")
+    public ResponseEntity<ApiResponse<List<DishCatalogCategoriesDetDto>>> getDishCatalogCategoriesDet() throws MenuException {
+        return new ResponseEntity<>(new ApiResponse<>(menuService.getDishCatalogCategoriesDet()), HttpStatus.OK);
+    }
+
+  @GetMapping("/ingredients")
+    public ResponseEntity<ApiResponse<List<DishCatalogIngredientsDto>>> getDishCatalogIngredients() throws MenuException {
+        return new ResponseEntity<>(new ApiResponse<>(menuService.getDishCatalogIngredients()), HttpStatus.OK);
     }
 }
