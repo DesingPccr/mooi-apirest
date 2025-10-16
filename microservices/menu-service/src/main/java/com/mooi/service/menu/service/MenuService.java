@@ -8,6 +8,7 @@ import com.mooi.service.menu.response.MenuAllResponse;
 import com.mooi.service.menu.response.MenuResponse;
 import com.mooi.service.menu.response.request.MenuRequest;
 import com.mooi.service.menu.util.DateHelper;
+import com.mooi.service.menu.util.Utils;
 import com.mooi.service.menu.util.enums.EnumMensajeApi;
 import com.mooi.service.menu.util.enums.EnumNivelErrorApi;
 import jakarta.transaction.Transactional;
@@ -256,48 +257,138 @@ public class MenuService {
     }
 
 
+
     /**
-     *
-     * @return
-     * @throws MenuException
+     * Gets a list of dish catalog categories.
+     * @return A list of dish catalog categories.
+     * @throws MenuException If there is an error while retrieving the list.
      */
     public List<DishCatalogCategoriesDto> getDishCatalogCategories() throws MenuException {
         logger.info(":: Select Categories ::");
         try {
-            return menuRepository.getDishCatalogCategories();
+            List<DishCatalogCategoriesDto> catalogCategories =menuRepository.getDishCatalogCategories();
+            if(Utils.isEmpty(catalogCategories)){
+                logger.error(":: Error select By Key Menu Dish Categories ::");
+                throw new MenuException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI09);
+            }
+            return catalogCategories;
         } catch (Exception e) {
             logger.error(":: Error select By Key Menu Dish Categories ::{}", e.getMessage());
-            throw new MenuException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI09);
+            throw e;
         }
     }
 
     /**
-     *
-     * @return
-     * @throws MenuException
+     * Gets a list of dish catalog categories detail.
+     * @return A list of dish catalog categories detail.
+     * @throws MenuException If there is an error while retrieving the list.
      */
     public List<DishCatalogCategoriesDetDto> getDishCatalogCategoriesDet() throws MenuException {
         logger.info(":: Select Categories Detail ::");
         try {
-            return menuRepository.getDishCatalogCategoriesDet();
+            List<DishCatalogCategoriesDetDto> catalogCategoriesDetDtos = menuRepository.getDishCatalogCategoriesDet();
+            if(Utils.isEmpty(catalogCategoriesDetDtos)){
+                logger.error(":: Error select By Key Menu Dish Detail ::");
+                throw new MenuException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI09);
+            }
+            return catalogCategoriesDetDtos;
         } catch (Exception e) {
             logger.error(":: Error select By Key Menu Dish Detail ::{}", e.getMessage());
-            throw new MenuException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI09);
+            throw e;
         }
     }
 
     /**
+     * Retrieves a list of dish catalog ingredients.
      *
-     * @return
-     * @throws MenuException
+     * @return A list of dish catalog ingredients.
+     * @throws MenuException If there is an error while retrieving the list.
      */
     public List<DishCatalogIngredientsDto> getDishCatalogIngredients() throws MenuException {
         logger.info(":: Select Ingredients ::");
         try {
+            List<DishCatalogIngredientsDto> catalogIngredientsDtos = menuRepository.getDishCatalogIngredients();
+            if(Utils.isEmpty(catalogIngredientsDtos)){
+                logger.error(":: Error select By Key Menu Dish Ingredients ::");
+                throw new MenuException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI09);
+            }
             return menuRepository.getDishCatalogIngredients();
         } catch (Exception e) {
             logger.error(":: Error select By Key Menu Dish Ingredients::{}", e.getMessage());
-            throw new MenuException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI09);
+            throw e;
+        }
+    }
+
+    /**
+     * Actualiza un menu seg n el id proporcionado.
+     *
+     * @param menuRequest objeto con informaci n para actualizar el menu
+     * @return objeto con la informaci n del menu actualizado
+     * @throws MenuException si ocurre un error al actualizar el menu
+     */
+    @Transactional
+    public MenuResponse updateMenuDish(MenuRequest menuRequest) throws MenuException {
+        logger.info(":: Update Menu Dish :: {}", menuRequest.toString());
+        try {
+            BigInteger rows  = BigInteger.valueOf(menuRepository.updateMenuDish(menuRequest.getId(), BigInteger.valueOf(menuRequest.getIdStatus())));
+
+            if(rows.compareTo(BigInteger.ZERO) == BigInteger.ZERO.intValue()) {
+                logger.error(":: Error update By Key Menu Dish ::{}", menuRequest.toString());
+                throw new MenuException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI09);
+            }
+            return MenuResponse.builder()
+                                .id(menuRequest.getId())
+                                .build();
+
+        } catch (Exception e) {
+            logger.error(":: Error update By Key Menu Dish Exception ::{}", e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
+     * Deletes a menu dish based on the id provided.
+     * @param idMenuDish The id of the menu dish to delete.
+     * @return The id of the menu dish deleted.
+     * @throws MenuException If the deletion fails or an exception occurs.
+     */
+    @Transactional
+    public MenuResponse deleteMenuDish(BigInteger idMenuDish) throws MenuException {
+        logger.info(":: Delete Menu Dish ::");
+        try {
+            BigInteger rows  = BigInteger.valueOf(menuRepository.deleteMenuDish(idMenuDish));
+
+            if(rows.compareTo(BigInteger.ZERO) == BigInteger.ZERO.intValue()) {
+                logger.error(":: Error delete By Key Menu Dish ::{}", idMenuDish);
+                throw new MenuException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI09);
+            }
+            return MenuResponse.builder()
+                                .id(idMenuDish)
+                                .build();
+        } catch (Exception e) {
+            logger.error(":: Error delete By Key Menu Dish Exception ::{}", e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
+     * This method is used to get all config days
+     * @return list of DishCatalogConfigDayDto
+     * @throws MenuException
+     */
+    public List<DishCatalogConfigDayDto> getConfigDayAll() throws MenuException {
+        logger.info(":: Select Config Day ::");
+        try {
+            List<DishCatalogConfigDayDto> configDayAll = menuRepository.getConfigDayAll();
+
+            if(Utils.isEmpty(configDayAll)){
+                logger.error(":: Error select By Key Menu Dish Config Day ::{}");
+                throw new MenuException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI09);
+            }
+            return configDayAll;
+        } catch (Exception e) {
+            logger.error(":: Error select By Key Menu Dish Config Day ::{}", e.getMessage());
+            throw e;
         }
     }
 

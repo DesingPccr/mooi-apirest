@@ -2,7 +2,9 @@ package com.mooi.service.menu.repository;
 
 import com.mooi.service.menu.dto.*;
 import com.mooi.service.menu.model.MenuDish;
+import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -94,4 +96,30 @@ public interface MenuRepository extends JpaRepository<MenuDish, Long> {
             WHERE MCDIGN.ind_active = true
     """, nativeQuery = true)
     List<DishCatalogIngredientsDto> getDishCatalogIngredients();
+
+    @Modifying
+    @Query(value = """
+            UPDATE menu.menu_dish
+            SET end_day = CURRENT_TIMESTAMP
+            WHERE id_menu_dish = :idMenuDash
+    """, nativeQuery = true)
+    int deleteMenuDish(@Param("idMenuDash") BigInteger idMenuDash);
+
+    @Modifying
+    @Query(value = """
+            UPDATE menu.menu_dish
+            SET id_status = :idStatus
+            WHERE id_menu_dish = :idMenuDash
+    """, nativeQuery = true)
+    int updateMenuDish(@Param("idMenuDash") BigInteger idMenuDash, @Param("idStatus") BigInteger idStatus);
+
+    @Query(value = """
+           SELECT
+               id_type_config_day As id,
+               desc_config_day AS description,
+               ind_active As active
+           FROM promotions.promotions_config_day
+           ORDER BY id_type_config_day
+    """, nativeQuery = true)
+    List<DishCatalogConfigDayDto> getConfigDayAll();
 }

@@ -2,6 +2,7 @@ package com.mooi.service.menu.controller;
 
 import com.mooi.service.menu.dto.DishCatalogCategoriesDetDto;
 import com.mooi.service.menu.dto.DishCatalogCategoriesDto;
+import com.mooi.service.menu.dto.DishCatalogConfigDayDto;
 import com.mooi.service.menu.dto.DishCatalogIngredientsDto;
 import com.mooi.service.menu.exception.MenuException;
 import com.mooi.service.menu.response.MenuAllResponse;
@@ -13,7 +14,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigInteger;
 import java.util.List;
@@ -47,8 +55,23 @@ public class MenuController {
         return new ResponseEntity<>(new ApiResponse<>(menuService.getDishCatalogCategoriesDet()), HttpStatus.OK);
     }
 
-  @GetMapping("/ingredients")
+    @GetMapping("/ingredients")
     public ResponseEntity<ApiResponse<List<DishCatalogIngredientsDto>>> getDishCatalogIngredients() throws MenuException {
         return new ResponseEntity<>(new ApiResponse<>(menuService.getDishCatalogIngredients()), HttpStatus.OK);
+    }
+
+    @PutMapping("/inactive")
+    public ResponseEntity<ApiResponse<MenuResponse>> updateMenuDish(@Validated @RequestBody MenuRequest menuRequest) throws MenuException {
+        return new ResponseEntity<>(new ApiResponse<>(menuService.updateMenuDish(menuRequest)), HttpStatus.OK);
+    }
+
+    @GetMapping("/configDay")
+    public ResponseEntity<ApiResponse<List<DishCatalogConfigDayDto>>> getConfigDayAll() throws MenuException {
+        return new ResponseEntity<>(new ApiResponse<>(menuService.getConfigDayAll()), HttpStatus.OK);
+    }
+
+   @DeleteMapping("/delete")
+    public ResponseEntity<ApiResponse<MenuResponse>> deleteMenuDish(@RequestParam("idMenuDish") BigInteger idMenuDish) throws MenuException{
+        return new ResponseEntity<>(new ApiResponse<>(menuService.deleteMenuDish(idMenuDish)), HttpStatus.OK);
     }
 }
