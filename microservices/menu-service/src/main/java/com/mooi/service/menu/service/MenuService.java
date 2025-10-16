@@ -1,14 +1,17 @@
 package com.mooi.service.menu.service;
 
 import com.mooi.service.menu.dto.MenuDetailDto;
+import com.mooi.service.menu.dto.MenuDishDto;
 import com.mooi.service.menu.exception.MenuException;
 import com.mooi.service.menu.model.*;
 import com.mooi.service.menu.repository.MenuRepository;
+import com.mooi.service.menu.response.MenuAllResponse;
 import com.mooi.service.menu.response.MenuResponse;
 import com.mooi.service.menu.response.request.MenuRequest;
 import com.mooi.service.menu.util.DateHelper;
 import com.mooi.service.menu.util.enums.EnumMensajeApi;
 import com.mooi.service.menu.util.enums.EnumNivelErrorApi;
+import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +32,7 @@ public class MenuService {
     @Autowired
     private MenuRepository menuRepository;
 
+    @Transactional
     public MenuResponse createMenuDish(MenuRequest menuRequest) throws MenuException {
         List<MenuDishDetail> lstMenuDishDetalleList = new ArrayList<MenuDishDetail>();
         logger.info(":: Create Menu :: {}", menuRequest.toString());
@@ -132,7 +136,7 @@ public class MenuService {
      * @return
      * @throws MenuException
      */
-    public List<MenuDishTrTypeCat> createMenuTypeCat(MenuRequest menuRequest, MenuDishDetail menuDishDetalle) throws MenuException {
+    private List<MenuDishTrTypeCat> createMenuTypeCat(MenuRequest menuRequest, MenuDishDetail menuDishDetalle) throws MenuException {
         logger.info(":: Creando MenuTypeCat ::");
 
         List<MenuDishTrTypeCat> menuDishTrTypeCat = menuRequest.getMenuDetailDto().getMenuConfigIngredients()
@@ -162,4 +166,49 @@ public class MenuService {
         logger.info(":: Creción de platillos {}::", menuDishTrTypeCat);
         return menuDishTrTypeCat;
     }
+
+
+    /**
+     *
+     * @param idBranch
+     * @return
+     * @throws MenuException
+     */
+    public MenuAllResponse selectMenuAll(BigInteger idBranch) throws MenuException {
+        logger.info(":: Select Menu All ::{}", idBranch);
+        try {
+            List<MenuDishDto> menusDish = menuRepository.getMenuDishAll(idBranch);
+
+            MenuDishDto menu = menusDish.stream()
+                    .findFirst()
+                    .orElseThrow(
+                            ()-> new MenuException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI03)
+                    );
+
+            return MenuAllResponse.menuAllResponse()
+                                    .id(BigInteger.valueOf(menu.getIdMenuDish()))
+                                    .idMenuDish(BigInteger.valueOf(menu.getIdMenuDish()))
+                                    .idBranch(BigInteger.valueOf(menu.getIdBranch()))
+                                    .idStatus(BigInteger.valueOf(menu.getIdStatus()))
+                                    .status(menu.getStatus())
+                                    .idMenuDishDetail(BigInteger.valueOf(menu.getIdMenuDishDetail()))
+                                    .titleMenuDish(menu.getTitleMenuDish())
+                                    .descMenuDish(menu.getDescMenuDish())
+                                    .indSchedule(menu.getIndSchedule())
+                                    .scheduleDate(menu.getScheduleDate())
+                                    .price(menu.getPrice())
+                                    .startTime(menu.getStartTime())
+                                    .endTime(menu.getEndTime())
+                                    .preparationTime(menu.getPreparationTime())
+                                    .numberPeople(menu.getNumberPeople())
+                                    .calories(menu.getCalories())
+                                    .experiencesConfigDayDto(null)
+                                    .menuConfigIngredients(null)
+                                    .build();
+        } catch (Exception e) {
+            logger.error(":: Error select By Key Menu Dish ::{}", idBranch);
+            throw new MenuException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI03);
+        }
+    }
+
 }

@@ -16,7 +16,7 @@ public enum EnumMensajeApi {
 
     MOOIAPI00("MOOI-API-00", "No es posible realizar la petición.","Revisar petición con parametos enviados.","Los valores no son correctos."),
     MOOIAPI01("MOOI-API-01", "Los campos enviados en la solicitud no son correctos.","Revisar petición.","Los valores no son correctos."),
-    MOOIAPI03("MOOI-API-03", "No pudo procesar la petición.","Contacte al administrador error en consistencias de datos.","Tipos de datos incosistentes."),
+    MOOIAPI03("MOOI-API-03", "No pudo procesar la petición.","Contacte al administrador error en consistencias de datos.","No se pueden encontrar registros asociados al id."),
     MOOIAPI04("MOOI-API-04", "No pudo procesar la actualización de la petición.","Contacte al administrador error en consistencias de datos.","No se puede actualizar el platillo."),
     MOOIAPI05("MOOI-API-05", "No pudo procesar la eliminación de la petición.","Contacte al administrador error en consistencias de datos.","No se puede eliminar el platillo."),
     MOOIAPI06("MOOI-API-06", "No pudo procesar la consulta de la petición.","Contacte al administrador error en consistencias de datos.","No se puede consultar el platillo."),
