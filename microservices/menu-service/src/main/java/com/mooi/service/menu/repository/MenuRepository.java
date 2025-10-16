@@ -1,6 +1,7 @@
 package com.mooi.service.menu.repository;
 
 import com.mooi.service.menu.dto.MenuDishDto;
+import com.mooi.service.menu.dto.MenuDishTrDto;
 import com.mooi.service.menu.model.MenuDish;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -39,5 +40,29 @@ public interface MenuRepository extends JpaRepository<MenuDish, Long> {
                     AND MNDSH.end_day is null
     """, nativeQuery = true)
     List<MenuDishDto> getMenuDishAll(@Param("idBranchMenu") BigInteger idBranchMenu);
+
+
+    @Query(value = """
+                SELECT
+                    MNDSHTR.id_tr_type_cat As idTrTypeCat,
+                    MNDSHTR.id_menu_dish_det As idMenuDishDetail,
+                    MNDSHTR.id_type_categories As idTypeCategories,
+                    MNDTC.desc_type_categories As descTypeCategories,
+                    MNDSHTR.id_type_categories_det As idTypeCategoriesDet,
+                    MNDCTDT.desc_type_categories_det As descTypeCategoriesDet,
+                    MNDSHTR.id_type_ingredients As idTypeIngredients,
+                    MNDI.desc_type_ingredients as descTypeIngredients,
+                    MNDSHTR.ind_active As indActive
+                FROM menu.menu_dish_tr_type_cat MNDSHTR
+                     INNER JOIN menu.menu_dish_type_categories MNDTC
+                        ON MNDSHTR.id_type_categories = MNDTC.id_type_categories
+                    INNER JOIN menu.menu_dish_type_ingredients MNDI
+                        ON MNDSHTR.id_type_ingredients = MNDI.id_type_ingredients
+                    INNER JOIN menu.menu_dish_type_categories_det MNDCTDT
+                        ON MNDSHTR.id_type_categories_det = MNDCTDT.id_type_categories_det
+                WHERE MNDSHTR.id_menu_dish_det = :idMenuDashDet
+                    AND MNDSHTR.ind_active = true
+    """, nativeQuery = true)
+    List<MenuDishTrDto> getConfigMenuDish(@Param("idMenuDashDet") BigInteger idMenuDashDet);
 
 }

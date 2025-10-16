@@ -1,5 +1,6 @@
 package com.mooi.service.menu.response;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mooi.service.menu.dto.MenuAllDto;
 import com.mooi.service.menu.dto.MenuConfigDayDetailDto;
 import com.mooi.service.menu.dto.MenuConfigIngredients;
@@ -21,6 +22,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class MenuAllResponse extends MenuAllDto {
     @Serial
     private static final long serialVersionUID = -5731474612152570063L;

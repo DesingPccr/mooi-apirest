@@ -1,7 +1,6 @@
 package com.mooi.service.menu.service;
 
-import com.mooi.service.menu.dto.MenuDetailDto;
-import com.mooi.service.menu.dto.MenuDishDto;
+import com.mooi.service.menu.dto.*;
 import com.mooi.service.menu.exception.MenuException;
 import com.mooi.service.menu.model.*;
 import com.mooi.service.menu.repository.MenuRepository;
@@ -180,13 +179,15 @@ public class MenuService {
             List<MenuDishDto> menusDish = menuRepository.getMenuDishAll(idBranch);
 
             MenuDishDto menu = menusDish.stream()
-                    .findFirst()
-                    .orElseThrow(
-                            ()-> new MenuException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI03)
-                    );
+                                        .findFirst()
+                                        .orElseThrow(
+                                                ()-> new MenuException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI03)
+                                        );
+
+            logger.info(":: Select menu disch dto:: {}", menusDish.toString());
+            MenuConfigIngredients ingredientes = getIngredientsMenu(BigInteger.valueOf(menu.getIdMenuDishDetail()));
 
             return MenuAllResponse.menuAllResponse()
-                                    .id(BigInteger.valueOf(menu.getIdMenuDish()))
                                     .idMenuDish(BigInteger.valueOf(menu.getIdMenuDish()))
                                     .idBranch(BigInteger.valueOf(menu.getIdBranch()))
                                     .idStatus(BigInteger.valueOf(menu.getIdStatus()))
@@ -203,12 +204,55 @@ public class MenuService {
                                     .numberPeople(menu.getNumberPeople())
                                     .calories(menu.getCalories())
                                     .experiencesConfigDayDto(null)
-                                    .menuConfigIngredients(null)
+                                    .menuConfigIngredients(ingredientes)
                                     .build();
         } catch (Exception e) {
             logger.error(":: Error select By Key Menu Dish ::{}", idBranch);
             throw new MenuException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI03);
         }
+    }
+
+    private MenuConfigIngredients getIngredientsMenu(BigInteger idMenuDishDetail){
+        logger.info(":: Select Ingredients Menu :: {}", idMenuDishDetail);
+        List<MenuDishTrDto> menuDishTrDto = menuRepository.getConfigMenuDish(idMenuDishDetail);
+        logger.info(":: Select Ingredients Menu :: {}", menuDishTrDto.toString());
+
+        MenuConfigIngredients ingredientes = menuDishTrDto.stream()
+                                                            .collect(Collectors.groupingBy(men -> MenuDishTrKeyDto.builder()
+                                                                    .idTypeCategories(men.getIdTypeCategories())
+                                                                    .descTypeCategories(men.getDescTypeCategories())
+                                                                    .build()))
+                                                            .entrySet()
+                                                            .stream()
+                                                            .map(key -> {
+
+                                                                List<MenuDishIngredientsDto> ingredients =  key.getValue().stream()
+                                                                                                                        .map( kmt->{
+                                                                                                                            return MenuDishIngredientsDto.builder()
+                                                                                                                                    .id(BigInteger.valueOf(kmt.getIdTypeIngredients()))
+                                                                                                                                    .desIngredient(kmt.getDescTypeIngredients())
+                                                                                                                                    .build();
+                                                                                                                        }).collect(Collectors.toList());
+
+                                                                return MenuConfigIngredients.builder()
+                                                                                            .idCategory(BigInteger.valueOf(key.getKey().getIdTypeCategories()))
+                                                                                            .descriptionCategories(key.getKey().getDescTypeCategories())
+                                                                                            .idCategoryDetail(BigInteger.valueOf(key.getValue().stream()
+                                                                                                    .findFirst()
+                                                                                                    .get()
+                                                                                                    .getIdTypeCategoriesDet()))
+                                                                                            .descriptionCategoryDetail(key.getValue().stream()
+                                                                                                    .findFirst()
+                                                                                                    .get()
+                                                                                                    .getDescTypeCategoriesDet())
+                                                                                            .ingredients(ingredients)
+                                                                                            .build();
+                                                            }).collect(Collectors.collectingAndThen(
+                                                                    Collectors.toList(),
+                                                                    list -> list.isEmpty() ? null : list.get(0)
+                                                            ));
+        logger.info(" :: Created Object Ingredients:: {}", ingredientes.toString());
+        return ingredientes;
     }
 
 }
