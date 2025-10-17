@@ -32,14 +32,17 @@ public class MenuConfigIngredients extends MenuDishConfigKey implements Serializ
 
     private List<MenuDishIngredientsDto> ingredients;
 
+    private List<DishConfigDayDto> configDays;
+
     public MenuConfigIngredients(BigInteger id, BigInteger idDishDetail, Boolean enabled, BigInteger idCategory, String descriptionCategories, BigInteger idCategoryDetail,
-            String descriptionCategoryDetail, List<MenuDishIngredientsDto> ingredients) {
+            String descriptionCategoryDetail, List<MenuDishIngredientsDto> ingredients, List<DishConfigDayDto> configDays) {
         super(id,idDishDetail,enabled);
         this.idCategory = idCategory;
         this.descriptionCategories = descriptionCategories;
         this.idCategoryDetail = idCategoryDetail;
         this.descriptionCategoryDetail = descriptionCategoryDetail;
         this.ingredients = ingredients;
+        this.configDays = configDays;
     }
 
 }

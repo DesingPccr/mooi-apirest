@@ -41,7 +41,7 @@ public class MenuController {
     }
 
     @GetMapping(value = "/select")
-    public ResponseEntity<ApiResponse<MenuAllResponse>> selectByKeyMenuDish(@RequestParam("idBranch") BigInteger idBranch) throws MenuException {
+    public ResponseEntity<ApiResponse<List<MenuAllResponse>>> selectByKeyMenuDish(@RequestParam("idBranch") BigInteger idBranch) throws MenuException {
         return new ResponseEntity<>(new ApiResponse<>(menuService.selectMenuAll(idBranch)), HttpStatus.OK);
     }
 
@@ -70,8 +70,13 @@ public class MenuController {
         return new ResponseEntity<>(new ApiResponse<>(menuService.getConfigDayAll()), HttpStatus.OK);
     }
 
-   @DeleteMapping("/delete")
-    public ResponseEntity<ApiResponse<MenuResponse>> deleteMenuDish(@RequestParam("idMenuDish") BigInteger idMenuDish) throws MenuException{
+    @DeleteMapping("/delete")
+    public ResponseEntity<ApiResponse<MenuResponse>> deleteMenuDish(@RequestParam("idMenuDish") BigInteger idMenuDish) throws MenuException {
         return new ResponseEntity<>(new ApiResponse<>(menuService.deleteMenuDish(idMenuDish)), HttpStatus.OK);
+    }
+
+    @PutMapping("/update")
+    public ResponseEntity<ApiResponse<MenuResponse>> updateMenuDishDetail(@Validated @RequestBody MenuRequest menuRequest) throws MenuException {
+        return new ResponseEntity<>(new ApiResponse<>(menuService.updateMenuDishDetail(menuRequest)), HttpStatus.OK);
     }
 }

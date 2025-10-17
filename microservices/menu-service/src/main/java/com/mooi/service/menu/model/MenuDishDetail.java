@@ -49,9 +49,6 @@ public class MenuDishDetail {
     @Column(name = "price", nullable = false)
     private Long price;
 
-    @Column(name = "id_type_dish")
-    private Integer typeDish;
-
     @Column(name = "start_time", nullable = false)
     private LocalTime startTime;
 
@@ -80,7 +77,6 @@ public class MenuDishDetail {
      * @param schedule
      * @param scheduleDate
      * @param price
-     * @param typeDish
      * @param startTime
      * @param endTime
      * @param preparationTime
@@ -88,14 +84,13 @@ public class MenuDishDetail {
      * @param calories
      * @param menuDish
      */
-    public MenuDishDetail(String titleMenuDish, String descriptionMenuDish, Boolean schedule, Date scheduleDate, Long price, Integer typeDish,
+    public MenuDishDetail(String titleMenuDish, String descriptionMenuDish, Boolean schedule, Date scheduleDate, Long price,
                           LocalTime startTime, LocalTime endTime, Integer preparationTime, Integer numberPeople, Integer calories, MenuDish menuDish){
         this.titleMenuDish = titleMenuDish;
         this.descriptionMenuDish = descriptionMenuDish;
         this.schedule = schedule;
         this.scheduleDate = scheduleDate;
         this.price = price;
-        this.typeDish = typeDish;
         this.startTime = startTime;
         this.endTime = endTime;
         this.preparationTime = preparationTime;
