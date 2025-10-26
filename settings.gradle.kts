@@ -13,7 +13,8 @@ include(
     ":microservices:promotions-service",
     ":microservices:user-service",
     ":microservices:experiences-service",
-    ":microservices:menu-service"
+    ":microservices:menu-service",
+    ":microservices:rewards-service"
 
 )
 

@@ -76,6 +76,13 @@ spring:
           filters:
             - StripPrefix=2
 
+        - id: rewards-service
+          uri: http://rewards-service:8091
+          predicates:
+            - Path=/api/rewards/**
+          filters:
+            - StripPrefix=2
+
 security:
   jwt:
     secret: ${JWT_SECRET}
