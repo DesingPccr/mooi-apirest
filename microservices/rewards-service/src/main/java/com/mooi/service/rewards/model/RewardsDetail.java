@@ -4,6 +4,7 @@ import lombok.*;
 
 import jakarta.persistence.*;
 
+import java.util.Date;
 import java.util.List;
 
 @Entity
@@ -15,24 +16,25 @@ import java.util.List;
 public class RewardsDetail {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_rewards_detail")
     private Long idRewardsDetail;
 
     @ManyToOne(fetch =  FetchType.LAZY)
-    @JoinColumn(name = "id_rewards")
+    @JoinColumn(name = "id_rewards", nullable = false)
     private Rewards rewards;
 
     @Column(name = "title_rewards", length = 150, nullable = false)
     private String titleRewards;
 
     @Column(name = "desc_rewards", nullable = false)
-    private Integer descriptionRewards; // Assuming this is an ID referencing a translation table
+    private String descriptionRewards; // Assuming this is an ID referencing a translation table
 
     @Column(name = "ind_rewards_schedule", nullable = false)
     private Boolean indRewardsSchedule;
 
     @Column(name = "rewards_schedule_date")
-    private Integer rewardsScheduleDate;
+    private Date rewardsScheduleDate;
 
     @Column(name = "range_days", nullable = false)
     private Integer rangeDays;
@@ -51,15 +53,20 @@ public class RewardsDetail {
     private String policiesRewards;
 
     @Column(name = "ind_terms_conditions_rewards", nullable = false)
-    private Integer termsConditionsRewards;
+    private Boolean termsConditionsRewards;
 
     @Column(name = "id_type_categories", nullable = false)
     private Long idTypeCategories;
 
+    @Column(name = "id_type_categories_det", nullable = false)
+    private Long idTypeCategoriesDet;
+
     @OneToMany(mappedBy = "rewardsDetail", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RewardsConfigDay> rewardsConfigDays;
 
-    public RewardsDetail(Rewards rewards, String titleRewards, Integer descriptionRewards, Boolean indRewardsSchedule, Integer rewardsScheduleDate, Integer rangeDays, RewardsType rewardsType, Integer numberRepeatRewards, Integer numberStampsRewards, String policiesRewards, Integer termsConditionsRewards, Long idTypeCategories, List<RewardsConfigDay> rewardsConfigDays) {
+    public RewardsDetail(Rewards rewards, String titleRewards, String descriptionRewards, Boolean indRewardsSchedule, Date rewardsScheduleDate,
+                            Integer rangeDays, RewardsType rewardsType, Integer numberRepeatRewards, Integer numberStampsRewards, String policiesRewards,
+                                Boolean termsConditionsRewards, Long idTypeCategories, List<RewardsConfigDay> rewardsConfigDays, Long idTypeCategoriesDet) {
         this.rewards = rewards;
         this.titleRewards = titleRewards;
         this.descriptionRewards = descriptionRewards;
@@ -73,5 +80,6 @@ public class RewardsDetail {
         this.termsConditionsRewards = termsConditionsRewards;
         this.idTypeCategories = idTypeCategories;
         this.rewardsConfigDays = rewardsConfigDays;
+        this.idTypeCategoriesDet = idTypeCategoriesDet;
     }
 }

@@ -16,7 +16,6 @@ import java.util.Date;
 public class RewardsType {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_type_rewards")
     private Long idTypeRewards;
 
@@ -35,7 +34,7 @@ public class RewardsType {
     @Column(name = "end_date")
     private Date endDate;
 
-    private RewardsType(Long idTypeRewards){
+    public RewardsType(Long idTypeRewards){
         this.idTypeRewards = idTypeRewards;
     }
 }

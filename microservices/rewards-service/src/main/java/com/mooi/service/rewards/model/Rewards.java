@@ -1,9 +1,11 @@
 package com.mooi.service.rewards.model;
 
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
@@ -39,16 +41,13 @@ public class Rewards {
     @OneToMany(mappedBy = "rewards", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RewardsBranch> rewardsBranch;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_type_rewards", nullable = false)
-    private RewardsType rewardsType;
+   @OneToMany(mappedBy = "rewards", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<RewardsDetail> rewardsDetails;
 
-    public Rewards(Integer idStatus, UUID idUuid, Date creationDate, List<RewardsBranch> rewardsBranch, RewardsType rewardsType){
+    public Rewards(Integer idStatus, UUID idUuid, Date creationDate) {
         this.idStatus = idStatus;
         this.idUuid = idUuid;
         this.creationDate = creationDate;
-        this.rewardsBranch = rewardsBranch;
-        this.rewardsType = rewardsType;
     }
 
 }

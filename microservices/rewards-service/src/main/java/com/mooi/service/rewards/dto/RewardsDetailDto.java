@@ -29,7 +29,11 @@ public class RewardsDetailDto extends RewardsKeyDto {
     @JsonDeserialize(using = DateDeserializer.class)
     private Date scheduleDate;
 
-    private BigInteger typeDishCategory;
+    private BigInteger numberDaysRewards;
+
+    private BigInteger typeDishCategoryRewards;
+
+    private BigInteger typeDishCategoryDetailRewards;
 
     private BigInteger numberRepeatRewards;
 

@@ -25,7 +25,6 @@ import java.util.Date;
 public class RewardsBranch {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_rewards_branch")
     private Long idRewardsBranch;
 
@@ -42,7 +41,8 @@ public class RewardsBranch {
     @Column(name = "end_day")
     private Date endDay;
 
-    public RewardsBranch(Boolean isActive, Rewards rewards, Date creationDate) {
+    public RewardsBranch(Long idRewardsBranch, Boolean isActive, Rewards rewards, Date creationDate) {
+        this.idRewardsBranch = idRewardsBranch;
         this.isActive = isActive;
         this.rewards = rewards;
         this.creationDate = creationDate;
