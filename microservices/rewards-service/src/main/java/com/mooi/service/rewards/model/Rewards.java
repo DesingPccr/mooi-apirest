@@ -41,13 +41,17 @@ public class Rewards {
     @OneToMany(mappedBy = "rewards", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RewardsBranch> rewardsBranch;
 
-   @OneToMany(mappedBy = "rewards", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "rewards", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RewardsDetail> rewardsDetails;
 
-    public Rewards(Integer idStatus, UUID idUuid, Date creationDate) {
+    @Column(name = "id_business")
+    private Long idBusiness;
+
+    public Rewards(Integer idStatus, UUID idUuid, Date creationDate, Long idBusiness) {
         this.idStatus = idStatus;
         this.idUuid = idUuid;
         this.creationDate = creationDate;
+        this.idBusiness = idBusiness;
     }
 
 }

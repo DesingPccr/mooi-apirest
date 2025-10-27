@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 import lombok.ToString;
 
 import java.io.Serial;
+import java.math.BigInteger;
 import java.util.List;
 
 
@@ -22,9 +23,12 @@ public class RewardsRequest extends RewardsKeyDto {
     @Serial
     private static final long serialVersionUID = 278135327726540875L;
 
+    private BigInteger idBusiness;
+
     private Integer idStatus;
 
     private List<RewardsBrachDto> rewardsBranch;
 
     private RewardsDetailDto rewardsDetail;
+
 }

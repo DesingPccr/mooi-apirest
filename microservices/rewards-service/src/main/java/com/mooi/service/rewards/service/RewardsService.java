@@ -1,12 +1,14 @@
 package com.mooi.service.rewards.service;
 
-import com.mooi.service.rewards.dto.RewardsBrachDto;
+import com.mooi.service.rewards.dto.*;
 import com.mooi.service.rewards.exception.RewardsException;
 import com.mooi.service.rewards.model.*;
 import com.mooi.service.rewards.repository.RewardsRepository;
 import com.mooi.service.rewards.request.RewardsRequest;
+import com.mooi.service.rewards.response.RewardsAllResponse;
 import com.mooi.service.rewards.response.RewardsResponse;
 import com.mooi.service.rewards.util.DateHelper;
+import com.mooi.service.rewards.util.Utils;
 import com.mooi.service.rewards.util.enums.EnumMensajeApi;
 import com.mooi.service.rewards.util.enums.EnumNivelErrorApi;
 import jakarta.transaction.Transactional;
@@ -19,10 +21,7 @@ import org.springframework.stereotype.Service;
 import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Array;
 import java.math.BigInteger;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -48,7 +47,8 @@ public class RewardsService {
         Rewards rewards = new Rewards(
                                     status,
                                     UUID.randomUUID(),
-                                    DateHelper.crearDate()
+                                    DateHelper.crearDate(),
+                                    request.getIdBusiness().longValue()
                                     );
         logger.info(":: Create Rewards :: {}", rewards.toString());
 
@@ -114,5 +114,127 @@ public class RewardsService {
                             .title(rewards.getRewardsDetails().stream().findFirst().get().getTitleRewards())
                             .descripcion(rewards.getRewardsDetails().stream().findFirst().get().getDescriptionRewards())
                             .build();
+    }
+
+    /**
+     * Busca todas las recompensas de un negocio por su id y devuelve una lista de recompensas con sus respectivas sucursales.
+     * @param idBusiness identificador del negocio
+     * @return lista de recompensas asociadas al negocio con sus respectivas sucursales
+     * @throws RewardsException si ocurre alg n error al buscar las recompensas
+     */
+    public List<RewardsAllResponse> selectAllRewards(BigInteger idBusiness) throws RewardsException{
+        List<RewardsAllResponse> rewardsAllResponseList = new ArrayList<RewardsAllResponse>();
+        try{
+            logger.info(":: Select All Rewards ::");
+            List<RewardsDto> rewardsList = rewardsRepository.getAllRewards(idBusiness);
+            logger.info(":: Result Rewards Dto ::{}", rewardsList.toString());
+
+            rewardsAllResponseList = rewardsList.stream().map(rewards -> {
+                                                            List<RewardsBranchDto> branchDtos = rewardsRepository.buscarIdBusinessBranch(BigInteger.valueOf(rewards.getIdRewards()));
+                                                            logger.info(":: Select branch to relations ::{}", branchDtos.toString());
+
+                                                            List<RewardsConfigDayDto> rewardsConfigDayDtos = rewardsRepository.buscarIdConfigDay(BigInteger.valueOf(rewards.getIdRewardsDetail()));
+                                                            logger.info(":: Select config days relations::{}", rewardsConfigDayDtos.toString());
+
+                                                            return RewardsAllResponse.builder()
+                                                                                    .idRewards(BigInteger.valueOf(rewards.getIdRewards()))
+                                                                                    .idBusiness(BigInteger.valueOf(rewards.getIdBusiness()))
+                                                                                    .idStatus(rewards.getIdStatus())
+                                                                                    .descStatus(rewards.getDescStatus())
+                                                                                    .idRewardsDetail(BigInteger.valueOf(rewards.getIdRewardsDetail()))
+                                                                                    .titleRewards(rewards.getTitleRewards())
+                                                                                    .descRewards(rewards.getDescRewards())
+                                                                                    .indRewardsSchedule(rewards.getIndRewardsSchedule())
+                                                                                    .rewardsScheduleDate(rewards.getRewardsScheduleDate())
+                                                                                    .rangeDays(rewards.getRangeDays())
+                                                                                    .idTypeRewards(BigInteger.valueOf(rewards.getIdTypeRewards()))
+                                                                                    .descTypeRewards(rewards.getDescTypeRewards())
+                                                                                    .numberRepeatRewards(rewards.getNumberRepeatRewards())
+                                                                                    .numberStampsRewards(rewards.getNumberStampsRewards())
+                                                                                    .policiesRewards(rewards.getPoliciesRewards())
+                                                                                    .indTermsConditionRewards(rewards.getIndTermsConditionRewards())
+                                                                                    .idTypeCategories(BigInteger.valueOf(rewards.getIdTypeCategories()))
+                                                                                    .descTypeCategories(rewards.getDescTypeCategories())
+                                                                                    .idTypeCategoriesDet(BigInteger.valueOf(rewards.getIdTypeCategoriesDet()))
+                                                                                    .descTypeCategoriesDet(rewards.getDescTypeCategoriesDet())
+                                                                                    .rewardsBranches(branchDtos)
+                                                                                    .rewardsConfigDays(rewardsConfigDayDtos)
+                                                                                    .build();
+                                                        }).collect(Collectors.toList());
+            logger.info(":: Select All Rewards :: {}", rewardsAllResponseList.toString());
+            return rewardsAllResponseList;
+        }catch (Exception e){
+            logger.error(":: Error select by key Rewards :: {}", e.getMessage());
+                    throw new RewardsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO,EnumMensajeApi.MOOIAPI06);
+        }
+    }
+
+    /**
+     * Busca todas las configuraciones de d as de una recompensa y devuelve una lista de configuraciones de d as con sus respectivas activas.
+     * @return lista de configuraciones de d as asociadas a la recompensa con sus respectivas activas
+     * @throws RewardsException si ocurre alg n error al buscar las configuraciones
+     */
+    public List<RewardsCatalogoConfigDayDto> getConfigDayAll() throws RewardsException {
+        logger.info(":: Select Config Day ::");
+        try {
+            List<RewardsCatalogoConfigDayDto> configDayAll = rewardsRepository.getConfigDayAll();
+
+            if(Utils.isEmpty(configDayAll)){
+                logger.error(":: Error select By Key Rewards Config Day ::{}");
+                throw new RewardsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI08);
+            }
+            return configDayAll;
+        } catch (Exception e) {
+            logger.error(":: Error select By Key Rewards Config Day ::{}", e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
+     * Actualiza una recompensa seg n el id proporcionado.
+     * @param rewardsRequest objeto con informaci n para actualizar la recompensa
+     * @return objeto con la informaci n de la recompensa actualizada
+     * @throws RewardsException si ocurre un error al actualizar la recompensa
+     */
+    @Transactional
+    public RewardsResponse updateInactiveRewards(RewardsRequest rewardsRequest) throws RewardsException {
+        logger.info(":: Update Inactive Rewards ::");
+        try {
+            BigInteger rows =  BigInteger.valueOf(rewardsRepository.updateInactiveRewards(rewardsRequest.getId(), BigInteger.valueOf(rewardsRequest.getIdStatus())));
+            if(rows.compareTo(BigInteger.ZERO) == BigInteger.ZERO.intValue()){
+                logger.error(":: Error update By Key Rewards ::");
+                throw new RewardsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI07);
+            }
+            return RewardsResponse.builder()
+                                .id(rewardsRequest.getId())
+                                .build();
+        } catch (Exception e) {
+            logger.error(":: Error update By Key Rewards ::{}", e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
+     * Deletes a reward by its id.
+     * @param idRewards the id of the reward to delete
+     * @return an object with the id of the deleted reward
+     * @throws RewardsException if an error occurs while deleting the reward
+     */
+    @Transactional
+    public RewardsResponse deleteRewards(BigInteger idRewards) throws RewardsException {
+        logger.info(":: Delete Rewards ::");
+        try {
+            BigInteger rows =  BigInteger.valueOf(rewardsRepository.deleteRewards(idRewards));
+            if(rows.compareTo(BigInteger.ZERO) == BigInteger.ZERO.intValue()){
+                logger.error(":: Error delete By Key Rewards ::");
+                throw new RewardsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI05);
+            }
+            return RewardsResponse.builder()
+                                .id(idRewards)
+                                .build();
+        } catch (Exception e) {
+            logger.error(":: Error delete By Key Rewards ::{}", e.getMessage());
+            throw e;
+        }
     }
 }

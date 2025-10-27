@@ -19,7 +19,7 @@ public class RewardsConfigDayDto implements Serializable {
     @Serial
     private static final long serialVersionUID = 7555898452165878004L;
 
-    private BigInteger idConfigDay;
-    private BigInteger idRewardsDetail;
+    private Long idConfigDay;
+    private Long idRewardsDetail;
     private Boolean active;
 }
