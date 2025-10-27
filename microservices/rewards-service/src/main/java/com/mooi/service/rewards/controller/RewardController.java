@@ -1,5 +1,7 @@
 package com.mooi.service.rewards.controller;
 
+import com.mooi.service.rewards.dto.RewardsBranchDto;
+import com.mooi.service.rewards.dto.RewardsBusinessDto;
 import com.mooi.service.rewards.dto.RewardsCatalogoConfigDayDto;
 import com.mooi.service.rewards.exception.RewardsException;
 import com.mooi.service.rewards.request.RewardsRequest;
@@ -77,5 +79,16 @@ public class RewardController {
     @DeleteMapping("/delete")
     public ResponseEntity<ApiResponse<RewardsResponse>> deleteRewards(@RequestParam("idRewards") BigInteger idRewards) throws RewardsException {
         return new ResponseEntity<>(new ApiResponse<>(rewardsService.deleteRewards(idRewards)), HttpStatus.OK);
+    }
+
+    /**
+     * Returns a list of branches associated with a business by its id.
+     * @param idBusiness the id of the business
+     * @return a list of branches associated with the business
+     * @throws RewardsException if an error occurs while retrieving the list
+     */
+    @GetMapping("/branches")
+    public ResponseEntity<ApiResponse<List<RewardsBusinessDto>>> selectBranchesByIdBusiness(@RequestParam("idBusiness") BigInteger idBusiness) throws RewardsException {
+        return new ResponseEntity<>(new ApiResponse<>(rewardsService.buscarBranchesByIdBusiness(idBusiness)), HttpStatus.OK);
     }
 }

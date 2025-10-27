@@ -237,4 +237,25 @@ public class RewardsService {
             throw e;
         }
     }
+
+    /**
+     * Consulta todas las sucursales de un negocio por su id y devuelve una lista de sucursales con sus respectivas sucursales.
+     * @param idBusiness identificador del negocio
+     * @return lista de sucursales asociadas al negocio con sus respectivas sucursales
+     * @throws RewardsException si ocurre un error al buscar las sucursales
+     */
+    public List<RewardsBusinessDto> buscarBranchesByIdBusiness(BigInteger idBusiness) throws RewardsException {
+        logger.info(":: Select Branches by Id Business ::");
+        try {
+            List<RewardsBusinessDto> branches = rewardsRepository.buscarIdBusiness(idBusiness);
+            if(Utils.isEmpty(branches)){
+                logger.error(":: Error select By Key Rewards Branches ::");
+                throw new RewardsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI10);
+            }
+            return branches;
+        } catch (Exception e) {
+            logger.error(":: Error select By Key Rewards Branches ::{}", e.getMessage());
+            throw e;
+        }
+    }
 }
