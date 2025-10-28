@@ -1,16 +1,13 @@
 package com.mooi.service.rewards.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
-import lombok.ToString;
+import lombok.*;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigInteger;
 
 @Data
+@Builder
 @ToString
 @EqualsAndHashCode
 @AllArgsConstructor

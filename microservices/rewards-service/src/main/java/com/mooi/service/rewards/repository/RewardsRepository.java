@@ -156,4 +156,94 @@ public interface RewardsRepository extends JpaRepository<Rewards, Long> {
             WHERE id_rewards = :idRewards
         """, nativeQuery = true)
     int deleteRewards(@Param("idRewards") BigInteger idRewards);
+
+    /**
+     * Updates a reward detail with the given information.
+     * @param idRewardsDetail the id of the reward detail to update
+     * @param titleRewards the new title of the reward
+     * @param descRewards the new description of the reward
+     * @param indRewardsSchedule whether the reward has a schedule or not
+     * @param rewardsScheduleDate the date of the schedule of the reward
+     * @param rangeDays the range of days of the reward
+     * @param idTypeRewards the id of the type of the reward
+     * @param numberRepeatRewards the number of times the reward can be repeated
+     * @param numberStampsRewards the number of stamps required for the reward
+     * @param policiesRewards the policies of the reward
+     * @param indTermsConditionRewards whether the reward has terms and conditions or not
+     * @param idTypeCategories the id of the type of categories of the reward
+     * @param idTypeCategoriesDet the id of the type of categories detail of the reward
+     * @return the number of affected rows
+     */
+    @Modifying
+    @Query(value = """
+            UPDATE rewards.rewards_detail
+                SET
+                    title_rewards = :#{#idRewardsDetail.title},
+                    desc_rewards = :#{#idRewardsDetail.descripcion},
+                    ind_rewards_schedule = :#{#idRewardsDetail.indSchedule},
+                    rewards_schedule_date = :#{#idRewardsDetail.scheduleDate},
+                    range_days = :#{#idRewardsDetail.numberDaysRewards},
+                    id_type_rewards = :#{#idRewardsDetail.idTypeRewards},
+                    number_repeat_rewards = :#{#idRewardsDetail.numberRepeatRewards},
+                    number_stamps_rewards = :#{#idRewardsDetail.numberStampsRewards},
+                    policies_rewards = :#{#idRewardsDetail.policyRewards},
+                    ind_terms_conditions_rewards = :#{#idRewardsDetail.indTermsConditionsRewards},
+                    id_type_categories = :#{#idRewardsDetail.typeDishCategoryRewards},
+                    id_type_categories_det = :#{#idRewardsDetail.typeDishCategoryDetailRewards}
+            WHERE id_rewards_detail = :#{#idRewardsDetail.id}
+        """, nativeQuery = true)
+    int updateRewarsDetail(@Param("idRewardsDetail") RewardsDetailDto idRewardsDetail);
+
+    /**
+     * Sets the active status of a reward config day to false and sets its end date to the current timestamp.
+     * @param idRewardsConfigDay the id of the reward config day to update
+     * @return the number of affected rows
+     */
+    @Modifying
+    @Query(value = """
+            UPDATE rewards.rewards_config_day
+                SET ind_active = false,
+                    end_day = CURRENT_TIMESTAMP
+            WHERE id_rewards_detail = :idRewardsDetail
+    """,nativeQuery = true)
+    int deleteRewardsConfigDay(@Param("idRewardsDetail") BigInteger idRewardsDetail);
+
+
+    /**
+     * Insert a new record in the rewards_config_day table.
+     * @param rewardsConfigDayDto the object containing the data to be inserted
+     * @return the number of affected rows
+     */
+    @Modifying
+    @Query(value = """
+            INSERT INTO rewards.rewards_config_day (id_type_config_day, id_rewards_detail, ind_active, creation_day)
+            VALUES (:#{#rewardsConfig.idConfigDay}, :#{#rewardsConfig.idRewardsDetail}, true ,CURRENT_TIMESTAMP)
+    """, nativeQuery = true)
+    int insertRewardsConfigDay(@Param("rewardsConfig") RewardsConfigDayDto rewardsConfigDayDto);
+
+    /**
+     * Marks a reward as inactive and sets its end date to the current timestamp.
+     * @param idRewards the id of the reward to mark as inactive
+     * @return the number of affected rows
+     */
+    @Modifying
+    @Query(value="""
+            UPDATE rewards.rewards_branch
+                SET ind_active = false,
+                    end_day = CURRENT_TIMESTAMP
+            WHERE id_rewards = :idRewards
+        """, nativeQuery = true)
+    int deleteRewardsBranch(@Param("idRewards") BigInteger idRewards);
+
+    /**
+     * Insert a new record in the rewards_branch table.
+     * @param rewardsBranchDto the object containing the data to be inserted
+     * @return the number of affected rows
+     */
+    @Modifying
+    @Query(value = """
+            INSERT INTO rewards.rewards_branch(id_rewards_branch, ind_active, id_rewards, creation_date)
+            VALUES (:#{#rewardsBranch.idBranch}, true, :#{#rewardsBranch.idRewards} ,CURRENT_TIMESTAMP)
+    """, nativeQuery = true)
+    int insertRewardsBranch(@Param("rewardsBranch") RewardsBranchDto rewardsBranchDto);
 }

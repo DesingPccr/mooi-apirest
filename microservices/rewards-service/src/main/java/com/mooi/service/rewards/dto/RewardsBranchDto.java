@@ -6,6 +6,7 @@ import java.io.Serial;
 import java.io.Serializable;
 
 @Data
+@Builder
 @ToString
 @AllArgsConstructor
 @NoArgsConstructor

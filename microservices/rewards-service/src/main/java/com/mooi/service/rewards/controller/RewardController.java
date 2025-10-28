@@ -1,6 +1,5 @@
 package com.mooi.service.rewards.controller;
 
-import com.mooi.service.rewards.dto.RewardsBranchDto;
 import com.mooi.service.rewards.dto.RewardsBusinessDto;
 import com.mooi.service.rewards.dto.RewardsCatalogoConfigDayDto;
 import com.mooi.service.rewards.exception.RewardsException;
@@ -90,5 +89,10 @@ public class RewardController {
     @GetMapping("/branches")
     public ResponseEntity<ApiResponse<List<RewardsBusinessDto>>> selectBranchesByIdBusiness(@RequestParam("idBusiness") BigInteger idBusiness) throws RewardsException {
         return new ResponseEntity<>(new ApiResponse<>(rewardsService.buscarBranchesByIdBusiness(idBusiness)), HttpStatus.OK);
+    }
+
+    @PutMapping("/update")
+    public ResponseEntity<ApiResponse<RewardsResponse>> updateRewards(@Validated @RequestBody RewardsRequest rewardsRequest) throws RewardsException {
+        return new ResponseEntity<>(new ApiResponse<>(rewardsService.updateRewards(rewardsRequest)), HttpStatus.OK);
     }
 }

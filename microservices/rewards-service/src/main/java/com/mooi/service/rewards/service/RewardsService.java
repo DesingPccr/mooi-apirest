@@ -258,4 +258,54 @@ public class RewardsService {
             throw e;
         }
     }
+
+    @Transactional
+    public RewardsResponse updateRewards(RewardsRequest rewardsRequest) throws RewardsException {
+        logger.info(":: Update Rewards Branch ::");
+        try {
+            logger.info("::Created Update for  Rewards Detail ::");
+            BigInteger rows = BigInteger.valueOf(rewardsRepository.updateRewarsDetail(rewardsRequest.getRewardsDetail()));
+            logger.info(":: Update Rewards Detail ::");
+
+            if(!rewardsRequest.getRewardsDetail().getIndSchedule()){
+                rewardsRequest.getRewardsDetail().setScheduleDate(null);
+            }
+
+            rewardsRepository.deleteRewardsBranch(rewardsRequest.getId());
+            logger.info(":: Update Rewards Branch ::{}", rows);
+
+            rewardsRepository.deleteRewardsConfigDay(rewardsRequest.getRewardsDetail().getId());
+            logger.info(":: Update Rewards Config Day ::{}", rows);
+
+            rewardsRequest.getRewardsBranch().stream().forEach(rewardsBranchDto -> {
+                logger.info("::Created Update for  Rewards Branch ::");
+                rewardsRepository.insertRewardsBranch(RewardsBranchDto.builder()
+                                                                        .idBranch(rewardsBranchDto.getIdBranch().longValue())
+                                                                        .idRewards(rewardsRequest.getId().longValue())
+                                                                        .build());
+            });
+
+            rewardsRequest.getRewardsDetail().getConfigDaysRewards().stream().forEach(rewardsConfigDayDto -> {
+                logger.info("::Created Update for  Rewards Config Day ::");
+                rewardsRepository.insertRewardsConfigDay(RewardsConfigDayDto.builder()
+                                                                        .idConfigDay(rewardsConfigDayDto.getIdConfigDay())
+                                                                        .idRewardsDetail(rewardsRequest.getRewardsDetail().getId().longValue())
+                                                                        .build());
+            });
+
+            if(rows.compareTo(BigInteger.ZERO) == BigInteger.ZERO.intValue()){
+                logger.error(":: Error update By Key Rewards Branch ::");
+                throw new RewardsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI07);
+            }
+            logger.info("::Updated Update for  Rewards Branch ::{}", rewardsRequest.toString());
+            return RewardsResponse.builder()
+                                    .id(rewardsRequest.getId())
+                                    .title(rewardsRequest.getTitle())
+                                    .descripcion(rewardsRequest.getDescripcion())
+                                    .build();
+        } catch (Exception e) {
+            logger.error(":: Error update By Key Rewards Branch ::{}", e.getMessage());
+            throw e;
+        }
+    }
 }
