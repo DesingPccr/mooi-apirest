@@ -91,6 +91,12 @@ public class RewardController {
         return new ResponseEntity<>(new ApiResponse<>(rewardsService.buscarBranchesByIdBusiness(idBusiness)), HttpStatus.OK);
     }
 
+    /**
+     * Updates a reward with the given information.
+     * @param rewardsRequest the request data for the reward to update
+     * @return the updated reward
+     * @throws RewardsException if an error occurs while updating the reward
+     */
     @PutMapping("/update")
     public ResponseEntity<ApiResponse<RewardsResponse>> updateRewards(@Validated @RequestBody RewardsRequest rewardsRequest) throws RewardsException {
         return new ResponseEntity<>(new ApiResponse<>(rewardsService.updateRewards(rewardsRequest)), HttpStatus.OK);
