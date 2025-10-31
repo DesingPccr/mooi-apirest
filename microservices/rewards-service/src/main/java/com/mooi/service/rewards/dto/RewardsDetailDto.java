@@ -45,4 +45,8 @@ public class RewardsDetailDto extends RewardsKeyDto {
 
     private Boolean indTermsConditionsRewards;
 
+    private BigInteger numberDiscount;
+
+    private String freeGiftItem;
+
 }

@@ -55,18 +55,25 @@ public class RewardsDetail {
     @Column(name = "ind_terms_conditions_rewards", nullable = false)
     private Boolean termsConditionsRewards;
 
-    @Column(name = "id_type_categories", nullable = false)
+    @Column(name = "id_type_categories")
     private Long idTypeCategories;
 
-    @Column(name = "id_type_categories_det", nullable = false)
+    @Column(name = "id_type_categories_det")
     private Long idTypeCategoriesDet;
 
     @OneToMany(mappedBy = "rewardsDetail", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RewardsConfigDay> rewardsConfigDays;
 
+    @Column(name = "number_discount")
+    private Integer numberDiscount;
+
+    @Column(name = "free_gift_item")
+    private String freeGiftItem;
+
     public RewardsDetail(Rewards rewards, String titleRewards, String descriptionRewards, Boolean indRewardsSchedule, Date rewardsScheduleDate,
                             Integer rangeDays, RewardsType rewardsType, Integer numberRepeatRewards, Integer numberStampsRewards, String policiesRewards,
-                                Boolean termsConditionsRewards, Long idTypeCategories, List<RewardsConfigDay> rewardsConfigDays, Long idTypeCategoriesDet) {
+                                Boolean termsConditionsRewards, Long idTypeCategories, List<RewardsConfigDay> rewardsConfigDays, Long idTypeCategoriesDet,
+                                    Integer numberDiscount, String freeGiftItem) {
         this.rewards = rewards;
         this.titleRewards = titleRewards;
         this.descriptionRewards = descriptionRewards;
@@ -81,5 +88,7 @@ public class RewardsDetail {
         this.idTypeCategories = idTypeCategories;
         this.rewardsConfigDays = rewardsConfigDays;
         this.idTypeCategoriesDet = idTypeCategoriesDet;
+        this.numberDiscount = numberDiscount;
+        this.freeGiftItem = freeGiftItem;
     }
 }

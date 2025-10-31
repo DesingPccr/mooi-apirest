@@ -87,7 +87,7 @@ public class RewardController {
      * @throws RewardsException if an error occurs while retrieving the list
      */
     @GetMapping("/branches")
-    public ResponseEntity<ApiResponse<List<RewardsBusinessDto>>> selectBranchesByIdBusiness(@RequestParam("idBusiness") BigInteger idBusiness) throws RewardsException {
+    public ResponseEntity<ApiResponse<List<RewardsBusinessDto>>> selectBranchesByIdBusiness(@RequestParam("idBusiness") String idBusiness) throws RewardsException {
         return new ResponseEntity<>(new ApiResponse<>(rewardsService.buscarBranchesByIdBusiness(idBusiness)), HttpStatus.OK);
     }
 

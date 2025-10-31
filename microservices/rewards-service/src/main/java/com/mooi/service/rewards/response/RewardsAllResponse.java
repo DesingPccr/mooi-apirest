@@ -1,9 +1,13 @@
 package com.mooi.service.rewards.response;
 
 import com.mooi.service.rewards.dto.RewardsBranchDto;
-import com.mooi.service.rewards.dto.RewardsBusinessDto;
 import com.mooi.service.rewards.dto.RewardsConfigDayDto;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -41,6 +45,9 @@ public class RewardsAllResponse implements Serializable {
     private String descTypeCategories;
     private BigInteger idTypeCategoriesDet;
     private String descTypeCategoriesDet;
+    private BigInteger numberDiscount;
+    private String freeGiftItem;
+    private String typeProgram;
 
     private List<RewardsBranchDto> rewardsBranches;
     private List<RewardsConfigDayDto> rewardsConfigDays;

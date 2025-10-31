@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigInteger;
 import java.util.List;
+import java.util.UUID;
 
 
 @Repository
@@ -42,15 +43,17 @@ public interface RewardsRepository extends JpaRepository<Rewards, Long> {
                         RWDT.id_type_categories As idTypeCategories,
                         MDTC.desc_type_categories As descTypeCategories,
                         RWDT.id_type_categories_det As idTypeCategoriesDet,
-                        MDCTD.desc_type_categories_det AS descTypeCategoriesDet
+                        MDCTD.desc_type_categories_det AS descTypeCategoriesDet,
+                        RWDT.number_discount As numberDiscount,
+                        RWDT.free_gift_item As freeGiftItem
                      FROM rewards.rewards RW
                         INNER JOIN rewards.rewards_detail RWDT
                         ON RW.id_rewards = RWDT.id_rewards
                         INNER JOIN rewards.rewards_type RWTY
                         ON RWDT.id_type_rewards = RWTY.id_type_rewards
-                        INNER JOIN menu.menu_dish_type_categories MDTC
+                        LEFT JOIN menu.menu_dish_type_categories MDTC
                         ON RWDT.id_type_categories = MDTC.id_type_categories
-                        INNER JOIN menu.menu_dish_type_categories_det MDCTD
+                        LEFT JOIN menu.menu_dish_type_categories_det MDCTD
                         ON RWDT.id_type_categories_det = MDCTD.id_type_categories_det
                         INNER JOIN promotions.promotions_status PS
                         ON RW.id_status = PS.id_status
@@ -74,10 +77,10 @@ public interface RewardsRepository extends JpaRepository<Rewards, Long> {
                     BS.status as status
                 FROM business.businesses BS
                 INNER JOIN business.business_branches BSB ON BS.id = BSB.business_id
-                WHERE BS.id = :idBusiness
+                WHERE BS.guid = :idBusinessUui
                 AND UPPER(BS.status) = 'ACTIVE'
     """,nativeQuery = true)
-    List<RewardsBusinessDto> buscarIdBusiness(@Param("idBusiness") BigInteger idBusiness);
+    List<RewardsBusinessDto> buscarIdBusiness(@Param("idBusinessUui") UUID idBusinessUui);
 
 
     /**
@@ -189,7 +192,9 @@ public interface RewardsRepository extends JpaRepository<Rewards, Long> {
                     policies_rewards = :#{#idRewardsDetail.policyRewards},
                     ind_terms_conditions_rewards = :#{#idRewardsDetail.indTermsConditionsRewards},
                     id_type_categories = :#{#idRewardsDetail.typeDishCategoryRewards},
-                    id_type_categories_det = :#{#idRewardsDetail.typeDishCategoryDetailRewards}
+                    id_type_categories_det = :#{#idRewardsDetail.typeDishCategoryDetailRewards},
+                    number_discount = :#{#idRewardsDetail.numberDiscount},
+                    free_gift_item = :#{#idRewardsDetail.freeGiftItem}
             WHERE id_rewards_detail = :#{#idRewardsDetail.id}
         """, nativeQuery = true)
     int updateRewarsDetail(@Param("idRewardsDetail") RewardsDetailDto idRewardsDetail);

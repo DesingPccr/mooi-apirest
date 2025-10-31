@@ -18,6 +18,7 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     """)
     Optional<User> findByEmailWithRolesAndPermissions(String email);
 
+
     @Query("""
     SELECT u FROM User u
     JOIN FETCH u.profile

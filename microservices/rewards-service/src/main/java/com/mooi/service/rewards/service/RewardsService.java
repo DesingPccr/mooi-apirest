@@ -80,9 +80,11 @@ public class RewardsService {
                                                         request.getRewardsDetail().getNumberStampsRewards().intValue(),
                                                         request.getRewardsDetail().getPolicyRewards(),
                                                         request.getRewardsDetail().getIndTermsConditionsRewards(),
-                                                        request.getRewardsDetail().getTypeDishCategoryRewards().longValue(),
+                                                        !Objects.isNull(request.getRewardsDetail().getTypeDishCategoryRewards()) ? request.getRewardsDetail().getTypeDishCategoryRewards().longValue() : null,
                                                         null,
-                                                        request.getRewardsDetail().getTypeDishCategoryDetailRewards().longValue()
+                                                        !Objects.isNull(request.getRewardsDetail().getTypeDishCategoryDetailRewards()) ? request.getRewardsDetail().getTypeDishCategoryDetailRewards().longValue() : null,
+                                                        !Objects.isNull(request.getRewardsDetail().getNumberDiscount()) ? request.getRewardsDetail().getNumberDiscount().intValue() : null,
+                                                        request.getRewardsDetail().getFreeGiftItem()
                                                         );
         logger.info(":: Created rewards detail {}::", rewardsDetail.toString());
         rewards.setRewardsDetails(Arrays.asList(rewardsDetail));
@@ -130,6 +132,15 @@ public class RewardsService {
             logger.info(":: Result Rewards Dto ::{}", rewardsList.toString());
 
             rewardsAllResponseList = rewardsList.stream().map(rewards -> {
+                                                            String typeProgram = "";
+                                                            if(!Objects.isNull(rewards.getIdTypeCategories())){
+                                                                typeProgram = "Platillo";
+                                                            }else if(!Objects.isNull(rewards.getFreeGiftItem())){
+                                                                typeProgram = "Producto";
+                                                            }else if(!Objects.isNull(rewards.getNumberDiscount())){
+                                                                typeProgram = "Descuento";
+                                                            }
+
                                                             List<RewardsBranchDto> branchDtos = rewardsRepository.buscarIdBusinessBranch(BigInteger.valueOf(rewards.getIdRewards()));
                                                             logger.info(":: Select branch to relations ::{}", branchDtos.toString());
 
@@ -153,12 +164,15 @@ public class RewardsService {
                                                                                     .numberStampsRewards(rewards.getNumberStampsRewards())
                                                                                     .policiesRewards(rewards.getPoliciesRewards())
                                                                                     .indTermsConditionRewards(rewards.getIndTermsConditionRewards())
-                                                                                    .idTypeCategories(BigInteger.valueOf(rewards.getIdTypeCategories()))
+                                                                                    .idTypeCategories(!Objects.isNull(rewards.getIdTypeCategories()) ? BigInteger.valueOf(rewards.getIdTypeCategories()) : null)
                                                                                     .descTypeCategories(rewards.getDescTypeCategories())
-                                                                                    .idTypeCategoriesDet(BigInteger.valueOf(rewards.getIdTypeCategoriesDet()))
+                                                                                    .idTypeCategoriesDet(!Objects.isNull(rewards.getIdTypeCategoriesDet()) ? BigInteger.valueOf(rewards.getIdTypeCategoriesDet()) : null)
                                                                                     .descTypeCategoriesDet(rewards.getDescTypeCategoriesDet())
                                                                                     .rewardsBranches(branchDtos)
                                                                                     .rewardsConfigDays(rewardsConfigDayDtos)
+                                                                                    .numberDiscount(!Objects.isNull(rewards.getNumberDiscount()) ? BigInteger.valueOf(rewards.getNumberDiscount()) : null)
+                                                                                    .freeGiftItem(rewards.getFreeGiftItem())
+                                                                                    .typeProgram(typeProgram)
                                                                                     .build();
                                                         }).collect(Collectors.toList());
             logger.info(":: Select All Rewards :: {}", rewardsAllResponseList.toString());
@@ -244,10 +258,11 @@ public class RewardsService {
      * @return lista de sucursales asociadas al negocio con sus respectivas sucursales
      * @throws RewardsException si ocurre un error al buscar las sucursales
      */
-    public List<RewardsBusinessDto> buscarBranchesByIdBusiness(BigInteger idBusiness) throws RewardsException {
+    public List<RewardsBusinessDto> buscarBranchesByIdBusiness(String idBusiness) throws RewardsException {
         logger.info(":: Select Branches by Id Business ::");
         try {
-            List<RewardsBusinessDto> branches = rewardsRepository.buscarIdBusiness(idBusiness);
+            UUID idBusinessUui = UUID.fromString(idBusiness);
+            List<RewardsBusinessDto> branches = rewardsRepository.buscarIdBusiness(idBusinessUui);
             if(Utils.isEmpty(branches)){
                 logger.error(":: Error select By Key Rewards Branches ::");
                 throw new RewardsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI10);
@@ -269,6 +284,23 @@ public class RewardsService {
 
             if(!rewardsRequest.getRewardsDetail().getIndSchedule()){
                 rewardsRequest.getRewardsDetail().setScheduleDate(null);
+            }
+
+            if(!Objects.isNull(rewardsRequest.getRewardsDetail().getTypeDishCategoryRewards())){
+                rewardsRequest.getRewardsDetail().setNumberDiscount(null);
+                rewardsRequest.getRewardsDetail().setFreeGiftItem(null);
+            }
+
+            if(!Objects.isNull(rewardsRequest.getRewardsDetail().getNumberDiscount())){
+                rewardsRequest.getRewardsDetail().setFreeGiftItem(null);
+                rewardsRequest.getRewardsDetail().setTypeDishCategoryRewards(null);
+                rewardsRequest.getRewardsDetail().setTypeDishCategoryDetailRewards(null);
+            }
+
+            if(!Objects.isNull(rewardsRequest.getRewardsDetail().getFreeGiftItem())){
+                rewardsRequest.getRewardsDetail().setNumberDiscount(null);
+                rewardsRequest.getRewardsDetail().setTypeDishCategoryRewards(null);
+                rewardsRequest.getRewardsDetail().setTypeDishCategoryDetailRewards(null);
             }
 
             rewardsRepository.deleteRewardsBranch(rewardsRequest.getId());

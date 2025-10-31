@@ -1,6 +1,10 @@
 package com.mooi.service.rewards.dto;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -35,4 +39,6 @@ public class RewardsDto implements Serializable {
     private String descTypeCategories;
     private Long idTypeCategoriesDet;
     private String descTypeCategoriesDet;
+    private Integer numberDiscount;
+    private String freeGiftItem;
 }
