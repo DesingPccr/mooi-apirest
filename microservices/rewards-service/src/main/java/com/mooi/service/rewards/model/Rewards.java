@@ -32,7 +32,7 @@ public class Rewards {
     @Column(name = "creation_date", nullable = false, updatable = false)
     private Date creationDate;
 
-    @Column(name = "modification_date")
+        @Column(name = "modification_date")
     private Date modificationDate;
 
     @Column(name = "end_date")

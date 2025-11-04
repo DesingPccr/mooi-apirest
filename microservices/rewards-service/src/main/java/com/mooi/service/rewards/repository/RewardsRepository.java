@@ -200,6 +200,21 @@ public interface RewardsRepository extends JpaRepository<Rewards, Long> {
     int updateRewarsDetail(@Param("idRewardsDetail") RewardsDetailDto idRewardsDetail);
 
     /**
+     * Updates the status of a reward to inactive status.
+     * @param idRewards the id of the reward to update
+     * @param idStatus the id of the status to update the reward to
+     * @return the number of affected rows
+     */
+    @Modifying
+    @Query(value = """
+            UPDATE rewards.rewards
+                SET id_status = :idStatus,
+                    modification_date = CURRENT_TIMESTAMP
+            WHERE id_rewards = :idRewards
+    """, nativeQuery = true)
+    int updateRewards(@Param("idRewards") BigInteger idRewards, @Param("idStatus") BigInteger idStatus);
+
+    /**
      * Sets the active status of a reward config day to false and sets its end date to the current timestamp.
      * @param idRewardsConfigDay the id of the reward config day to update
      * @return the number of affected rows

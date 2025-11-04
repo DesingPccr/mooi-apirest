@@ -277,7 +277,16 @@ public class RewardsService {
     @Transactional
     public RewardsResponse updateRewards(RewardsRequest rewardsRequest) throws RewardsException {
         logger.info(":: Update Rewards Branch ::");
+        Integer status =  rewardsRequest.getRewardsDetail().getIndSchedule()?2:1;
         try {
+            logger.info(":: Update Rewards ::");
+            BigInteger rowsRewards = BigInteger.valueOf(rewardsRepository.updateRewards(rewardsRequest.getId(),BigInteger.valueOf(status)));
+
+            if(rowsRewards.compareTo(BigInteger.ZERO) == BigInteger.ZERO.intValue()){
+                logger.error(":: Error update By Key Rewards ::");
+                throw new RewardsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI07);
+            }
+
             logger.info("::Created Update for  Rewards Detail ::");
             BigInteger rows = BigInteger.valueOf(rewardsRepository.updateRewarsDetail(rewardsRequest.getRewardsDetail()));
             logger.info(":: Update Rewards Detail ::");
