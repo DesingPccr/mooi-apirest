@@ -1,19 +1,13 @@
 package com.mooi.service.promotions.service;
 
-import com.mooi.service.promotions.dto.PromotionConfigDto;
-import com.mooi.service.promotions.dto.PromotionItemDetailDto;
-import com.mooi.service.promotions.dto.PromotionsBrachesDto;
-import com.mooi.service.promotions.dto.PromotionsDayConfigDto;
-import com.mooi.service.promotions.model.PromotionsConfigDay;
-import com.mooi.service.promotions.model.PromotionsConfigDayBusiness;
+import com.mooi.service.promotions.dto.*;
+import com.mooi.service.promotions.model.*;
 import com.mooi.service.promotions.request.PromotionsUpdateRequest;
 import com.mooi.service.promotions.response.PromotionsBranchesResponse;
 import com.mooi.service.promotions.request.PromotionsRequest;
 import com.mooi.service.promotions.response.PromotionsConfigDayReponse;
 import com.mooi.service.promotions.response.PromotionsResponse;
 import com.mooi.service.promotions.exception.PromotionsException;
-import com.mooi.service.promotions.model.Promotions;
-import com.mooi.service.promotions.model.PromotionsDetalle;
 import com.mooi.service.promotions.repository.PromotionsRepository;
 import com.mooi.service.promotions.util.DateHelper;
 import com.mooi.service.promotions.util.enums.EnumMensajeApi;
@@ -49,13 +43,29 @@ public class PromotionsService {
     public PromotionsResponse createPromotion(PromotionsRequest request) throws PromotionsException {
         DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
         Promotions promotion = new Promotions(
-                                            request.getIdBranch(),
                                             request.getIdImages(),
                                             request.getIdStatus(),
                                             UUID.randomUUID(),
                                             new ArrayList<>(),
-                                            request.getIndRepeatMonthly()
+                                            request.getIndRepeatMonthly(),
+                                            request.getIdBusiness()
                                     );
+        logger.info("Creating promotion {}", promotion);
+
+        List<PromotionsBranch> branches = request.getPromotionsBranch().stream()
+                                                                        .filter(promotionsBranchDto -> promotionsBranchDto.getIndActive())
+                                                                        .map(promotionsBranchDto -> {
+                                                                            return new PromotionsBranch(
+                                                                                                        promotionsBranchDto.getIdBranch().longValue(),
+                                                                                                        true,
+                                                                                                        promotion,
+                                                                                                        DateHelper.crearDate()
+                                                                                                      );
+                                                                        }).collect(Collectors.toList());
+
+        promotion.setPromotionsBranch(branches);
+        logger.info("Creating promotion {}", branches.toString());
+
         PromotionsDetalle detalle = createPromotionsDetalle(request, TIME_FORMATTER, promotion);
         promotion.setDetalle(detalle);
         /**
@@ -73,7 +83,8 @@ public class PromotionsService {
             PromotionsConfigDayBusiness configDayBusiness = new PromotionsConfigDayBusiness(
                     new PromotionsConfigDay(dayConfig.getIdTypeConfigDay()),
                     promotionsConfigDay,
-                    DateHelper.crearDate()
+                    DateHelper.crearDate(),
+                    true
             );
             promotionsConfigDay.getConfigDayBusinesses().add(configDayBusiness);
             logger.info("Config day business: {}", configDayBusiness.toString());
@@ -121,41 +132,39 @@ public class PromotionsService {
         List<PromotionConfigDto> promotionsConfigDto = promotionsRepository.buscarIdPromotionConfig(id);
         logger.info(":: Select information ConfigDay:: {}",promotionsConfigDto.toString());
 
-        List<PromotionsResponse> response = new ArrayList<PromotionsResponse>();
+        List<PromotionsResponse> response = promotionsConfigDto.stream().map(promotionConfigDto -> {
+            List<PromotionConfigDayDto> configDay = promotionsRepository.selectIdPromotionConfigDay(promotionConfigDto.getIdPromotions().intValue());
+            logger.info(":: Select configDay Promotions :: {}", configDay.toString());
 
-        Map<Long, List<PromotionConfigDto>> promotionGroup = promotionsConfigDto.stream()
-                            .collect(Collectors.groupingBy(PromotionConfigDto::getIdPromotions));
+            List<PromotionsBranchDto> promotionsBranchs = promotionsRepository.selectIdPromotionsBranch(BigInteger.valueOf(promotionConfigDto.getIdPromotions()));
+            logger.info(":: Select promotionsBranch Promotions :: {}", promotionsBranchs.toString());
 
-        promotionGroup.forEach((idPromotions, promotions) -> {
-            response.add(promotions.stream().findFirst().map(promotionConfigDto -> {
-                                            return PromotionsResponse.builder()
-                                                    .idPromotions(promotionConfigDto.getIdPromotions())
-                                                    .idBranch(promotionConfigDto.getIdBranch())
-                                                    .promotionsTitle(promotionConfigDto.getTitle())
-                                                    .promotionsDesc(promotionConfigDto.getDescription())
-                                                    .idTypeCustomer(promotionConfigDto.getIdTypeCustomer())
-                                                    .indActive(promotionConfigDto.getIndActive())
-                                                    .indStatus(promotionConfigDto.getIdStatus())
-                                                    .descStatus(promotionConfigDto.getDescStatus())
-                                                    .indRepeatMonthly(Objects.isNull(promotionConfigDto.getIndRepeatMonthly()) ? Boolean.FALSE : promotionConfigDto.getIndRepeatMonthly())
-                                                    .itemsDetails(
-                                                                promotions.stream().findFirst().map(promotionConfig -> {
-                                                                                        return PromotionItemDetailDto.builder()
-                                                                                                                    .startDay(promotionConfig.getStartDay())
-                                                                                                                    .endDay(promotionConfig.getEndDay())
-                                                                                                                    .hourStart(promotionConfig.getStartTime())
-                                                                                                                    .hourEnd(promotionConfig.getEndTime())
-                                                                                                                    .descDay(getDescDay(promotions))
-                                                                                                                    .build();
-                                                                    }).get())
-                                                    .build();
-                                        }).get());
-        });
+            return PromotionsResponse.builder()
+                                    .idPromotions(promotionConfigDto.getIdPromotions())
+                                    .promotionsTitle(promotionConfigDto.getTitle())
+                                    .promotionsDesc(promotionConfigDto.getDescription())
+                                    .idTypeCustomer(promotionConfigDto.getIdTypeCustomer())
+                                    .indActive(promotionConfigDto.getIndActive())
+                                    .indStatus(promotionConfigDto.getIdStatus())
+                                    .descStatus(promotionConfigDto.getDescStatus())
+                                    .indRepeatMonthly(Objects.isNull(promotionConfigDto.getIndRepeatMonthly()) ? Boolean.FALSE : promotionConfigDto.getIndRepeatMonthly())
+                                    .itemsDetails(
+                                        PromotionItemDetailDto.builder()
+                                                .startDay(promotionConfigDto.getStartDay())
+                                                .endDay(promotionConfigDto.getEndDay())
+                                                .hourStart(promotionConfigDto.getStartTime())
+                                                .hourEnd(promotionConfigDto.getEndTime())
+                                                .descDay(getDescDay(configDay))
+                                                .build())
+                                    .promotionsBranch(promotionsBranchs)
+                                    .build();
+
+        }).collect(Collectors.toList());
         logger.info("Fetching promotion with id: {}", id);
         return response;
     }
 
-    private String getDescDay(List<PromotionConfigDto> promotions){
+    private String getDescDay(List<PromotionConfigDayDto> promotions){
         StringBuilder descDay = new StringBuilder();
         promotions.forEach(day ->{
                 descDay.append(day.getDescDay().concat(" "));
@@ -224,6 +233,18 @@ public class PromotionsService {
                 throw new PromotionsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI06);
             }
             int updatePromotionsDetalle = promotionsRepository.updatePromotionDetalle(request);
+            logger.info(":: Update Promotions Detail ::");
+
+            BigInteger rows =  BigInteger.valueOf(promotionsRepository.deletePromotionsBranch(request.getIdPromotions()));
+            logger.info(":: Delete promotions branch ::{}", rows);
+
+            request.getPromotionsBranch().forEach(promotionsBranchDto -> {
+                logger.info(":: Insert promotions branch ::{}", promotionsBranchDto);
+                promotionsRepository.insertPromotionsBranch(PromotionsBranchDto.builder()
+                                                                    .idBranch(promotionsBranchDto.getIdBranch())
+                                                                    .idPromotions(request.getIdPromotions().longValue())
+                                                                    .build());
+            });
 
             if(updatePromotionsDetalle ==0){
                 logger.error("No se pudo actualizar el detalle de la promoción con id: {}", request.getIdPromotions());

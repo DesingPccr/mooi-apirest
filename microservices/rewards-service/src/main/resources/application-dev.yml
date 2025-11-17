@@ -2,6 +2,11 @@ server:
   port: 8091
 
 spring:
+  devtools:
+    restart:
+      enabled: true
+    livereload:
+      enabled: true
   application:
     name: rewards-service
 

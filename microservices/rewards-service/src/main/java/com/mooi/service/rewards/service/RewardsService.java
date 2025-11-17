@@ -1,5 +1,11 @@
 package com.mooi.service.rewards.service;
 
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.MultiFormatWriter;
+import com.google.zxing.WriterException;
+import com.google.zxing.client.j2se.MatrixToImageWriter;
+import com.google.zxing.common.BitMatrix;
+import com.google.zxing.qrcode.QRCodeWriter;
 import com.mooi.service.rewards.dto.*;
 import com.mooi.service.rewards.exception.RewardsException;
 import com.mooi.service.rewards.model.*;
@@ -18,10 +24,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import javax.imageio.ImageIO;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Array;
 import java.math.BigInteger;
 import java.util.*;
+import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
@@ -346,6 +358,51 @@ public class RewardsService {
                                     .build();
         } catch (Exception e) {
             logger.error(":: Error update By Key Rewards Branch ::{}", e.getMessage());
+            throw e;
+        }
+    }
+
+    public byte[] createQRCode(BigInteger idRewards) throws RewardsException {
+        int width = 250;
+        int height = 250;
+        String urlPAth =  "http://localhost:8080/api/rewards/rewards/select-rewards-id?idReward=".concat(idRewards.toString());
+
+        logger.info("::Created QR Code ::");
+        try {
+            BitMatrix matrix = new MultiFormatWriter().encode(urlPAth, BarcodeFormat.QR_CODE, width, height);
+
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            MatrixToImageWriter.writeToStream(matrix, "PNG", baos);
+
+            logger.info("::Created QR Code ::", baos.toString());
+
+            return baos.toByteArray();
+        } catch (IOException | WriterException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * Returns a reward by its id.
+     * @param idReward the id of the reward to retrieve
+     * @return the retrieved reward
+     * @throws RewardsException if an error occurs while retrieving the reward
+     */
+    public RewardsDto getRewardsById(BigInteger idReward) throws RewardsException {
+        logger.info(":: Select Rewards by Id ::");
+        try {
+            RewardsDto rewardsDto = rewardsRepository.getRewardsById(idReward).stream()
+                                                                                .findFirst()
+                                                                                .orElseThrow(()->
+                                                                                    new RewardsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI06)
+                                                                                );
+            if(Utils.isEmpty(rewardsDto)){
+                logger.error(":: Error select By Key Rewards ::");
+                throw new RewardsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI06);
+            }
+            return rewardsDto;
+        } catch (Exception e) {
+            logger.error(":: Error select By Key Rewards ::{}", e.getMessage());
             throw e;
         }
     }

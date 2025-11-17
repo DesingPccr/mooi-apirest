@@ -32,10 +32,17 @@ public class PromotionsConfigDayBusiness {
     @JoinColumn(name = "id_promotions")
     private Promotions promotion;
 
+    @Column(name = "ind_active", nullable = false)
+    private Boolean isActive;
+
+    @Column(name = "end_day")
+    private Date endDay;
+
     public PromotionsConfigDayBusiness(PromotionsConfigDay promotionsConfigDay,
-                                       Promotions promotion, Date creationDate) {
+                                       Promotions promotion, Date creationDate, Boolean isActive) {
         this.promotionsConfigDay = promotionsConfigDay;
         this.creationDate = creationDate;
         this.promotion = promotion;
+        this.isActive = isActive;
     }
 }

@@ -1,8 +1,6 @@
 package com.mooi.service.promotions.repository;
 
-import com.mooi.service.promotions.dto.PromotionConfigDto;
-import com.mooi.service.promotions.dto.PromotionsBrachesDto;
-import com.mooi.service.promotions.dto.PromotionsDayConfigDto;
+import com.mooi.service.promotions.dto.*;
 import com.mooi.service.promotions.model.Promotions;
 import com.mooi.service.promotions.request.PromotionsUpdateRequest;
 import jakarta.persistence.ColumnResult;
@@ -43,23 +41,19 @@ public interface PromotionsRepository extends JpaRepository<Promotions, BigInteg
                  ind_active as status
             FROM promotions.promotions_config_day
             WHERE ind_active = true 
-        """,
-            nativeQuery = true)
+        """, nativeQuery = true)
     List<PromotionsDayConfigDto> buscarIdConfigDay();
 
 
     @Query(value = """
             SELECT
                     MPT.id_promotions As idPromotions,
-                    MPT.id_branch As idBranch,
                     MPT.id_status As idStatus,
                     PST.desc_status As descStatus,
                     MPTD.promotions_title As title,
                     MPTD.promotions_desc As description,
                     MPTD.id_type_customer As idTypeCustomer,
                     PTY.desc_customer As descTypeCustomer,
-                    PCFN.id_type_config_day As idDay,
-                    PCFN.desc_config_day As descDay,
                     MPTD.start_day As startDay,
                     MPTD.end_day As endDay,
                     MPTD.start_time As startTime,
@@ -67,21 +61,42 @@ public interface PromotionsRepository extends JpaRepository<Promotions, BigInteg
                     MPT.ind_active As indActive,
                     MPT.ind_repeat_monthly As indRepeatMonthly
             FROM PROMOTIONS.promotions MPT
-            INNER JOIN PROMOTIONS.promotions_detalle MPTD
-                ON MPT.id_promotions =  MPTD.id_promotions
-            INNER JOIN PROMOTIONS.promotions_config_day_business MPCDB
-                ON MPCDB.id_promotions = MPTD.id_promotions
-            INNER JOIN PROMOTIONS.promotions_config_day PCFN
-                ON PCFN.id_type_config_day = MPCDB.id_type_config_day
-            INNER JOIN PROMOTIONS.promotions_type_customer PTY
+                INNER JOIN PROMOTIONS.promotions_detalle MPTD
+                    ON MPT.id_promotions =  MPTD.id_promotions
+                INNER JOIN PROMOTIONS.promotions_type_customer PTY
                 ON PTY.id_type_customer = MPTD.id_type_customer
-            INNER JOIN PROMOTIONS.promotions_status PST 
-                ON PST.id_status =  MPT.id_status
-            WHERE MPT.id_branch = :idBranch
+                INNER JOIN PROMOTIONS.promotions_status PST
+                    ON PST.id_status =  MPT.id_status
+            WHERE MPT.id_business = :idBusiness
                 AND MPT.IND_ACTIVE = true
-            ORDER BY MPT.id_promotions,PCFN.id_type_config_day
         """, nativeQuery = true)
-    List<PromotionConfigDto> buscarIdPromotionConfig(@Param("idBranch") BigInteger idBranch);
+    List<PromotionConfigDto> buscarIdPromotionConfig(@Param("idBusiness") BigInteger idBusiness);
+
+
+    @Query(value = """
+                SELECT
+                    PCFN.id_type_config_day As idConfigDay,
+                    MPCDB.id_promotions As idPromotions,
+                    MPCDB.ind_active As active,
+                    PCFN.desc_config_day As descDay
+                FROM  PROMOTIONS.promotions_config_day_business MPCDB
+                    INNER JOIN PROMOTIONS.promotions_config_day PCFN
+                    ON PCFN.id_type_config_day = MPCDB.id_type_config_day
+                WHERE MPCDB.id_promotions = :idPromotion
+    """,nativeQuery = true)
+    List<PromotionConfigDayDto> selectIdPromotionConfigDay(@Param("idPromotion") Integer idPromotion);
+
+
+    @Query(value = """
+                SELECT
+                    PCNFG.id_promotions_branch As idBranch,
+                    PCNFG.ind_active As indActive,
+                    PCNFG.id_promotions As idPromotions
+                FROM promotions.promotions_branch PCNFG
+                WHERE PCNFG.id_promotions = :idPromotion
+                AND PCNFG.ind_active = true
+    """, nativeQuery = true)
+    List<PromotionsBranchDto> selectIdPromotionsBranch(@Param("idPromotion") BigInteger idPromotion);
 
     @Modifying
     @Query(value ="""
@@ -113,4 +128,34 @@ public interface PromotionsRepository extends JpaRepository<Promotions, BigInteg
         WHERE id_promotions = :#{#promotions.idPromotions}
         """, nativeQuery = true)
    int updatePromotionDetalle(@Param("promotions") PromotionsUpdateRequest promotions);
+
+    @Modifying
+    @Query(value = """
+            UPDATE promotions.promotions_branch
+            SET ind_active = false,
+                end_day = CURRENT_TIMESTAMP
+            WHERE id_promotions = :idPromotions
+        """, nativeQuery = true)
+    int deletePromotionsBranch(@Param("idPromotions") BigInteger idPromotions);
+
+    @Modifying
+    @Query(value = """
+            INSERT INTO promotions.promotions_branch
+            (id_promotions_branch, ind_active, id_promotions,creation_date)
+            VALUES (:#{#promotionsBranch.idBranch}, true, :#{#promotionsBranch.idPromotions}, CURRENT_TIMESTAMP)
+        """, nativeQuery = true)
+    int insertPromotionsBranch(@Param("promotionsBranch") PromotionsBranchDto promotionsBranchDto);
+
+
+    @Query(value = """
+                SELECT
+                    RWBN.id_promotions_branch As idBranch,
+                    RWBN.ind_active As active,
+                    RWBN.id_promotions As idPromotions
+                FROM promotions.promotions_branch RWBN
+                WHERE RWBN.id_promotions = :idPromotions
+                AND RWBN.end_day is null
+                AND RWBN.ind_active = true
+        """, nativeQuery = true)
+    List<PromotionsBranchDto> selectPromotionsBranch(@Param("idPromotions") BigInteger idPromotions);
 }

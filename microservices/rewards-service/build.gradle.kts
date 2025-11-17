@@ -20,6 +20,8 @@ dependencies {
     implementation(project(":shared"))
 
     implementation("org.springframework.boot:spring-boot-starter-web")
+    developmentOnly ("org.springframework.boot:spring-boot-devtools")
+
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-validation")
@@ -40,4 +42,7 @@ dependencies {
     // LOGGER
     implementation("net.logstash.logback:logstash-logback-encoder:7.4")
     implementation("ch.qos.logback:logback-classic")
+
+    implementation("com.google.zxing:core:3.5.2")
+    implementation("com.google.zxing:javase:3.5.2")
 }

@@ -30,9 +30,6 @@ public class Promotions implements Serializable {
     @Column(name = "modification_date")
     private Date modificationDate;
 
-    @Column(name = "id_branch", nullable = false)
-    private BigInteger idBranch;
-
     @Column(name = "id_status", nullable = false)
     private BigInteger indStatus;
 
@@ -51,15 +48,21 @@ public class Promotions implements Serializable {
     @Column(name = "ind_repeat_monthly", nullable = true)
     private Boolean indRepeatMonthly;
 
-    public Promotions(BigInteger idBranch, BigInteger idImages, BigInteger indStatus, UUID guid, List<PromotionsConfigDayBusiness> configDayBusinesses,
-                      Boolean indRepeatMonthly) {
-        this.idBranch = idBranch;
+    @OneToMany(mappedBy = "promotion", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PromotionsBranch> promotionsBranch;
+
+    @Column(name = "id_business")
+    private Long idBusiness;
+
+    public Promotions(BigInteger idImages, BigInteger indStatus, UUID guid, List<PromotionsConfigDayBusiness> configDayBusinesses,
+                      Boolean indRepeatMonthly, Long idBusiness) {
         this.idImages = idImages;
         this.indStatus = indStatus;
         this.guid = guid;
         this.creationDate = DateHelper.crearDate();
         this.configDayBusinesses = configDayBusinesses;
         this.indRepeatMonthly = indRepeatMonthly;
+        this.idBusiness = idBusiness;
     }
 
     public void setConfigDayBusinesses(List<PromotionsConfigDayBusiness> configDayBusinesses) {

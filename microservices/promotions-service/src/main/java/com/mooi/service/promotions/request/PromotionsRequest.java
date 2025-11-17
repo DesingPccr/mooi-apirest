@@ -1,7 +1,10 @@
 package com.mooi.service.promotions.request;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.mooi.service.promotions.dto.PromotionsBrachesDto;
+import com.mooi.service.promotions.dto.PromotionsBranchDto;
 import com.mooi.service.promotions.dto.PromotionsDayConfigDto;
+import com.mooi.service.promotions.model.PromotionsBranch;
 import com.mooi.service.promotions.util.DateDeserializer;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -24,7 +27,9 @@ public class PromotionsRequest implements Serializable {
     @Serial
     private static final long serialVersionUID = -5202064179332789464L;
 
-    private BigInteger idBranch;
+    private List<PromotionsBranchDto> promotionsBranch;
+
+    private Long idBusiness;
 
     private BigInteger idStatus;
 

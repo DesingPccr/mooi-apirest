@@ -266,4 +266,51 @@ public interface RewardsRepository extends JpaRepository<Rewards, Long> {
             VALUES (:#{#rewardsBranch.idBranch}, true, :#{#rewardsBranch.idRewards} ,CURRENT_TIMESTAMP)
     """, nativeQuery = true)
     int insertRewardsBranch(@Param("rewardsBranch") RewardsBranchDto rewardsBranchDto);
+
+
+    /**
+     * Consulta todos los registros de recompensas asociados a un negocio.
+     * @param idBusiness identificador del negocio
+     * @return lista de recompensas asociadas al negocio
+     */
+    @Query(value = """
+                    SELECT
+                        RW.id_rewards As idRewards,
+                        RW.id_business AS idBusiness,
+                        RW.id_status AS idStatus,
+                        PS.desc_status As descStatus,
+                        RWDT.id_rewards_detail As idRewardsDetail,
+                        RWDT.title_rewards As titleRewards,
+                        RWDT.desc_rewards As descRewards,
+                        RWDT.ind_rewards_schedule As indRewardsSchedule,
+                        RWDT.rewards_schedule_date As rewardsScheduleDate,
+                        RWDT.range_days As rangeDays,
+                        RWDT.id_type_rewards As idTypeRewards,
+                        RWTY.desc_type_rewards As descTypeRewards,
+                        RWDT.number_repeat_rewards As numberRepeatRewards,
+                        RWDT.number_stamps_rewards as numberStampsRewards,
+                        RWDT.policies_rewards As policiesRewards,
+                        RWDT.ind_terms_conditions_rewards As indTermsConditionRewards,
+                        RWDT.id_type_categories As idTypeCategories,
+                        MDTC.desc_type_categories As descTypeCategories,
+                        RWDT.id_type_categories_det As idTypeCategoriesDet,
+                        MDCTD.desc_type_categories_det AS descTypeCategoriesDet,
+                        RWDT.number_discount As numberDiscount,
+                        RWDT.free_gift_item As freeGiftItem
+                     FROM rewards.rewards RW
+                        INNER JOIN rewards.rewards_detail RWDT
+                        ON RW.id_rewards = RWDT.id_rewards
+                        INNER JOIN rewards.rewards_type RWTY
+                        ON RWDT.id_type_rewards = RWTY.id_type_rewards
+                        LEFT JOIN menu.menu_dish_type_categories MDTC
+                        ON RWDT.id_type_categories = MDTC.id_type_categories
+                        LEFT JOIN menu.menu_dish_type_categories_det MDCTD
+                        ON RWDT.id_type_categories_det = MDCTD.id_type_categories_det
+                        INNER JOIN promotions.promotions_status PS
+                        ON RW.id_status = PS.id_status
+                    WHERE RW.end_date is null
+                    AND RW.id_status = 1
+                    AND RW.id_rewards = :idReward
+    """, nativeQuery = true)
+    List<RewardsDto> getRewardsById(@Param("idReward") BigInteger idReward);
 }

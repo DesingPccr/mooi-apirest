@@ -3,6 +3,7 @@ package com.mooi.service.promotions.response;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mooi.service.promotions.dto.PromotionItemDetailDto;
+import com.mooi.service.promotions.dto.PromotionsBranchDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -10,6 +11,7 @@ import lombok.NoArgsConstructor;
 
 import java.sql.Time;
 import java.util.Date;
+import java.util.List;
 
 @Data
 @Builder
@@ -25,8 +27,6 @@ public class PromotionsResponse {
     private Date creationDate;
 
     private Date modificationDate;
-
-    private Long idBranch;
 
     private Long indStatus;
 
@@ -59,5 +59,7 @@ public class PromotionsResponse {
     private Boolean indRepeatMonthly;
 
     private PromotionItemDetailDto itemsDetails;
+
+    private List<PromotionsBranchDto> promotionsBranch;
 
 }

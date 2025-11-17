@@ -2,6 +2,7 @@ package com.mooi.service.rewards.controller;
 
 import com.mooi.service.rewards.dto.RewardsBusinessDto;
 import com.mooi.service.rewards.dto.RewardsCatalogoConfigDayDto;
+import com.mooi.service.rewards.dto.RewardsDto;
 import com.mooi.service.rewards.exception.RewardsException;
 import com.mooi.service.rewards.request.RewardsRequest;
 import com.mooi.service.rewards.response.RewardsAllResponse;
@@ -10,6 +11,7 @@ import com.mooi.service.rewards.service.RewardsService;
 import com.mooi.shared.dto.ApiResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -100,5 +102,18 @@ public class RewardController {
     @PutMapping("/update")
     public ResponseEntity<ApiResponse<RewardsResponse>> updateRewards(@Validated @RequestBody RewardsRequest rewardsRequest) throws RewardsException {
         return new ResponseEntity<>(new ApiResponse<>(rewardsService.updateRewards(rewardsRequest)), HttpStatus.OK);
+    }
+
+   @GetMapping(value = "/image-qr", produces = MediaType.IMAGE_PNG_VALUE)
+    public ResponseEntity<byte[]> createQRCode(@RequestParam("idRewards") BigInteger idRewards) throws RewardsException {
+     return  ResponseEntity
+               .ok()
+               .contentType(MediaType.IMAGE_PNG)
+               .body(rewardsService.createQRCode(idRewards));
+    }
+
+    @GetMapping("/select-rewards-id")
+    public ResponseEntity<ApiResponse<RewardsDto>> selectAllRewardsByIdBranch(@RequestParam("idReward") BigInteger idReward) throws RewardsException {
+        return new ResponseEntity<>(new ApiResponse<>(rewardsService.getRewardsById(idReward)), HttpStatus.OK);
     }
 }
