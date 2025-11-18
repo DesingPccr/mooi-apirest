@@ -83,6 +83,8 @@ public interface PromotionsRepository extends JpaRepository<Promotions, BigInteg
                     INNER JOIN PROMOTIONS.promotions_config_day PCFN
                     ON PCFN.id_type_config_day = MPCDB.id_type_config_day
                 WHERE MPCDB.id_promotions = :idPromotion
+                  AND MPCDB.ind_active = true
+                  AND MPCDB.end_day is null
     """,nativeQuery = true)
     List<PromotionConfigDayDto> selectIdPromotionConfigDay(@Param("idPromotion") Integer idPromotion);
 
@@ -158,4 +160,23 @@ public interface PromotionsRepository extends JpaRepository<Promotions, BigInteg
                 AND RWBN.ind_active = true
         """, nativeQuery = true)
     List<PromotionsBranchDto> selectPromotionsBranch(@Param("idPromotions") BigInteger idPromotions);
+
+    @Modifying
+    @Query(value = """
+            UPDATE promotions.promotions_config_day_business
+                SET end_day = CURRENT_TIMESTAMP,
+                    ind_active = false
+            WHERE id_promotions = :idPromotion
+              AND ind_active = true
+              AND end_day is null;
+    """, nativeQuery = true)
+    int deletePromotionsConfigDayDto(@Param("idPromotion") BigInteger idPromotion);
+
+
+    @Modifying
+    @Query(value = """
+            INSERT INTO promotions.promotions_config_day_business (id_type_config_day, id_promotions, creation_date, ind_active)
+                VALUES(:#{#configDayDto.idTypeConfigDay}, :idPromotion, CURRENT_TIMESTAMP, true);
+    """, nativeQuery = true)
+    int insertPromotionsConfigDayDto(@Param("configDayDto") PromotionsDayConfigDto configDayDto, @Param("idPromotion") BigInteger idPromotion);
 }

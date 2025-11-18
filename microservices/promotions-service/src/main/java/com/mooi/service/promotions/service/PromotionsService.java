@@ -223,19 +223,20 @@ public class PromotionsService {
     @Transactional(rollbackFor = Exception.class)
     public PromotionsResponse updatePromotion(PromotionsUpdateRequest request) throws PromotionsException{
         DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
+        BigInteger rows = BigInteger.ZERO;
 
         request.setStartTimeConvert(LocalTime.parse(request.getStartTime(), TIME_FORMATTER));
         request.setEndTimeConvert(LocalTime.parse(request.getEndTime(), TIME_FORMATTER));
         try{
             int updatePromotions = promotionsRepository.updatePromotion(request.getIndRepeatMonthly(),request.getIdPromotions());
             if(updatePromotions ==0){
-                logger.error("No se pudo actualizar la promoción con id: {}", request.getIdPromotions());
+                logger.error("No se pudo actualizar la promoción con id promotions: {}", request.getIdPromotions());
                 throw new PromotionsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI06);
             }
-            int updatePromotionsDetalle = promotionsRepository.updatePromotionDetalle(request);
+            rows = BigInteger.valueOf(promotionsRepository.updatePromotionDetalle(request));
             logger.info(":: Update Promotions Detail ::");
 
-            BigInteger rows =  BigInteger.valueOf(promotionsRepository.deletePromotionsBranch(request.getIdPromotions()));
+            rows =  BigInteger.valueOf(promotionsRepository.deletePromotionsBranch(request.getIdPromotions()));
             logger.info(":: Delete promotions branch ::{}", rows);
 
             request.getPromotionsBranch().forEach(promotionsBranchDto -> {
@@ -246,7 +247,15 @@ public class PromotionsService {
                                                                     .build());
             });
 
-            if(updatePromotionsDetalle ==0){
+            logger.info(":: Delete Config Day Previes:: {}",request.getTypeConfigDay().toString());
+            promotionsRepository.deletePromotionsConfigDayDto(request.getIdPromotions());
+
+            request.getTypeConfigDay().forEach(promotionsConfigDayDto -> {
+                logger.info(":: Insert Config Day :: {}", promotionsConfigDayDto);
+                promotionsRepository.insertPromotionsConfigDayDto(promotionsConfigDayDto, request.getIdPromotions());
+            });
+
+            if(rows.compareTo(BigInteger.ZERO) == BigInteger.ZERO.intValue()){
                 logger.error("No se pudo actualizar el detalle de la promoción con id: {}", request.getIdPromotions());
                 throw new PromotionsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI06);
             }
