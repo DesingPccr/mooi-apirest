@@ -172,12 +172,13 @@ public class PromotionsService {
         return descDay.toString();
     }
 
-    public PromotionsBranchesResponse getBranchesPromotions(Long idBranch) throws PromotionsException{
-        logger.info("Fetching branches with id: {}", idBranch);
-        List<PromotionsBrachesDto> promotions = promotionsRepository.buscarIdBranch(idBranch);
+    public PromotionsBranchesResponse getBranchesPromotions(String idBusiness) throws PromotionsException{
+        logger.info("Fetching branches with id: {}", idBusiness);
+        UUID idBusinessUui = UUID.fromString(idBusiness);
+        List<PromotionsBrachesDto> promotions = promotionsRepository.buscarIdBranch(idBusinessUui);
 
         if(CollectionUtils.isEmpty(promotions)){
-            logger.error("No promotions found for idBranch: {}", idBranch);
+            logger.error("No promotions found for idBranch: {}", idBusiness);
             throw new PromotionsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI02);
         }
         return PromotionsBranchesResponse.builder()

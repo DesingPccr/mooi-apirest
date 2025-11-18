@@ -32,8 +32,8 @@ public class PromocionesController {
     }
 
     @GetMapping(value = "/branches")
-    public ResponseEntity<ApiResponse<PromotionsBranchesResponse>> consultBranch(@RequestParam("idBrach") Long idBranch) throws PromotionsException{
-        return new ResponseEntity<>(new ApiResponse<>(promotionsService.getBranchesPromotions(idBranch)), HttpStatus.OK);
+    public ResponseEntity<ApiResponse<PromotionsBranchesResponse>> consultBranch(@RequestParam("idBusiness") String idBusiness) throws PromotionsException{
+        return new ResponseEntity<>(new ApiResponse<>(promotionsService.getBranchesPromotions(idBusiness)), HttpStatus.OK);
     }
 
     @GetMapping(value = "/configDay")

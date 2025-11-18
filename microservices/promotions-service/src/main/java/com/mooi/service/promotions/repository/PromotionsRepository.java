@@ -15,6 +15,7 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigInteger;
 import java.util.List;
+import java.util.UUID;
 
 @Repository
 public interface PromotionsRepository extends JpaRepository<Promotions, BigInteger> {
@@ -28,11 +29,11 @@ public interface PromotionsRepository extends JpaRepository<Promotions, BigInteg
                 BS.status as status
             FROM business.businesses BS
             INNER JOIN business.business_branches BSB ON BS.id = BSB.business_id
-            WHERE BSB.id = :idBranch
+            WHERE BS.guid = :idBusinessUui
             AND UPPER(BS.status) = 'ACTIVE'
         """,
             nativeQuery = true)
-    List<PromotionsBrachesDto> buscarIdBranch(@Param("idBranch") Long idBranch);
+    List<PromotionsBrachesDto> buscarIdBranch(@Param("idBusinessUui") UUID idBusinessUui);
 
     @Query(value = """
             SELECT

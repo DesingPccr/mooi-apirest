@@ -206,7 +206,7 @@ public class RewardsService {
             List<RewardsCatalogoConfigDayDto> configDayAll = rewardsRepository.getConfigDayAll();
 
             if(Utils.isEmpty(configDayAll)){
-                logger.error(":: Error select By Key Rewards Config Day ::{}");
+                logger.error(":: Error select By Key Rewards Config Day Rewards ::{}",configDayAll.toString());
                 throw new RewardsException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI08);
             }
             return configDayAll;
