@@ -41,8 +41,8 @@ public class Experience {
     @Column(name = "end_day")
     private Date endDate;
 
-    @Column(name = "id_brach", nullable = false)
-    private Long branchId;
+    @Column(name = "id_business", nullable = false)
+    private Long id_business;
 
     @Column(name = "id_status", nullable = false)
     private Integer statusId;
@@ -59,11 +59,14 @@ public class Experience {
     @OneToMany(mappedBy = "experience", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ExperienceDetail> details;
 
-    public Experience(UUID guid, Date creationDate, Long branchId, Integer statusId, Boolean programationExperience, boolean repeatMonthly, Boolean acceptTerms,
+    @OneToMany(mappedBy = "experience", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ExperienceBranch> branches;
+
+    public Experience(UUID guid, Date creationDate, Long id_business, Integer statusId, Boolean programationExperience, boolean repeatMonthly, Boolean acceptTerms,
                       List<ExperienceDetail> details) {
         this.guid = guid;
         this.creationDate = creationDate;
-        this.branchId = branchId;
+        this.id_business = id_business;
         this.statusId = statusId;
         this.programationExperience = programationExperience;
         this.repeatMonthly = repeatMonthly;

@@ -24,7 +24,7 @@ public class ExperienceAllDto implements Serializable {
 
     private Long idExperience;
     private Long idExperieceDetail;
-    private Long idBranch;
+    private Long idBusiness;
     private Boolean indRepeatMonth;
     private Boolean indAceptTerms;
     private Boolean indProgramationExperience;

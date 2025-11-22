@@ -1,6 +1,7 @@
 package com.mooi.service.experiences.request;
 
 
+import com.mooi.service.experiences.dto.ExperienceBranchDto;
 import com.mooi.service.experiences.dto.ExperienceDetailDto;
 import com.mooi.service.experiences.dto.ExperienceKeyDto;
 import lombok.AllArgsConstructor;
@@ -13,6 +14,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigInteger;
 import java.util.Date;
+import java.util.List;
 
 @Data
 @ToString
@@ -23,7 +25,8 @@ public class ExperiencesRequest extends ExperienceKeyDto implements Serializable
     @Serial
     private static final long serialVersionUID = -8542255274716141359L;
 
-    private BigInteger idBranch;
+    private List<ExperienceBranchDto> experiencesBranch;
+    private BigInteger idBusiness;
     private Integer idStatus;
     private Boolean indRepeatMounthly;
     private Boolean indAcceptTerms;

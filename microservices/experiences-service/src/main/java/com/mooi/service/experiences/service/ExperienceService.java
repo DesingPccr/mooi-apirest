@@ -49,7 +49,7 @@ public class ExperienceService implements Serializable {
        Experience experience = new Experience(
                                                UUID.randomUUID(),
                                                DateHelper.crearDate(),
-                                               experiencesRequest.getIdBranch().longValue(),
+                                               experiencesRequest.getIdBusiness().longValue(),
                                                status,
                                                experiencesRequest.getIndProgramationExperience(),
                                                experiencesRequest.getIndRepeatMounthly(),
@@ -61,11 +61,24 @@ public class ExperienceService implements Serializable {
        logger.info(" :: Se procede a guardar la experiencia ::");
        experience.setDetails(Collections.singletonList(experienceDetail));
 
-       logger.info(" :: Se procede a guardar la experiencia detail image ::");
-       experienceDetail.setExperienceConfigImage(Collections.singletonList( createExperienceConfigImage(experienceDetail)));
+       List<ExperienceBranch> branches = experiencesRequest.getExperiencesBranch().stream()
+                                                                                   .filter(ExperienceBranchDto::getIndActive)
+                                                                                   .map(branch -> {
+                                                                                       return new ExperienceBranch(
+                                                                                                                   branch.getIdBranch().longValue(),
+                                                                                                                   true,
+                                                                                                                   experience,
+                                                                                                                   DateHelper.crearDate()
+                                                                                                                );
+                                                                                   }).collect(Collectors.toList());
+        experience.setBranches(branches);
+        logger.info(":: Crea los branches para la experiencia :: {}", branches.toString());
+
+        logger.info(" :: Se procede a guardar la experiencia detail image ::");
+        experienceDetail.setExperienceConfigImage(Collections.singletonList( createExperienceConfigImage(experienceDetail)));
 
 
-       List<ExperienceConfigDay> experienceConfigDays = experiencesRequest.getExperienceDetailDto()
+        List<ExperienceConfigDay> experienceConfigDays = experiencesRequest.getExperienceDetailDto()
                                                                             .getExperiencesConfigDayDto().stream()
                                                                                                         .map(experiencesConfigDayDto -> {
                                                                                                            return new ExperienceConfigDay(
@@ -75,18 +88,18 @@ public class ExperienceService implements Serializable {
                                                                                                                    DateHelper.crearDate()
                                                                                                            );
                                                                                                        }).collect(Collectors.toList());
-       logger.info(" :: Se procede a guardar la experiencia config day ::");
+        logger.info(" :: Se procede a guardar la experiencia config day ::");
         experienceDetail.setExperienceConfigDay(experienceConfigDays);
 
-       logger.info(" :: Se procede a guardar la experiencia full ::");
-       experiencesRepository.save(experience);
+        logger.info(" :: Se procede a guardar la experiencia full ::");
+        experiencesRepository.save(experience);
 
-       if (Objects.isNull(experience.getId())) {
+        if (Objects.isNull(experience.getId())) {
            logger.error(":: Error to save experience ::");
            throw new ExperiencesException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI03);
-       }
-       logger.info(":: Experience saved successfully ::");
-       return ExperiencesResponse.builder()
+        }
+        logger.info(":: Experience saved successfully ::");
+        return ExperiencesResponse.builder()
                                .id(BigInteger.valueOf(experience.getId()))
                                .title(experience.getDetails().stream().findFirst().get().getTitle())
                                .descripcion(experience.getDetails().stream().findFirst().get().getDescription())
@@ -186,6 +199,16 @@ public class ExperienceService implements Serializable {
                 });
 
             }
+            logger.info(":: Delete Config Branch Experiences ::");
+            experiencesRepository.deleteConfigBranch(experiencesRequest.getId());
+
+            if(!Objects.isNull(experiencesRequest.getExperiencesBranch()) && !experiencesRequest.getExperiencesBranch().isEmpty()){
+                experiencesRequest.getExperiencesBranch().stream().forEach(experiencesBranch -> {
+                    logger.info(":: Insert config branch ::{}", experiencesBranch);
+                    experiencesRepository.insertConfigBranch(experiencesBranch);
+                });
+            }
+
             logger.info(":: Update Experience Finish :: {}", experiencesRequest.getId());
             return ExperiencesResponse.builder()
                                     .id(experiencesRequest.getId())
@@ -212,14 +235,16 @@ public class ExperienceService implements Serializable {
         }
     }
 
-    public List<ExperiencesAllResponse> getExperience(BigInteger idbranch) throws ExperiencesException {
+    public List<ExperiencesAllResponse> getExperience(BigInteger idBusiness) throws ExperiencesException {
         List<ExperiencesAllResponse> experiencesResponse = new ArrayList<>();
         try {
-            logger.info(":: Get Experience :: {}", idbranch);
-            List<ExperienceAllDto> experiences = experiencesRepository.getExperienceAll(idbranch);
+            logger.info(":: Get Experience :: {}", idBusiness);
+            List<ExperienceAllDto> experiences = experiencesRepository.getExperienceAll(idBusiness);
+
 
             experiencesResponse = experiences.stream().map(experience -> {
                                                             List<ExperiencesConfigDayDetailDto> configDays = experiencesRepository.getExperienceConfigDay(experience.getIdExperieceDetail());
+                                                            List<ExperienceBranchDto> braches = experiencesRepository.getConfigBranches(BigInteger.valueOf(experience.getIdExperience()));
 
                                                             return ExperiencesAllResponse.experiencesAllResponse()
                                                                                         .idStatus(experience.getIdStatus())
@@ -227,7 +252,7 @@ public class ExperienceService implements Serializable {
                                                                                         .title(experience.getTitle())
                                                                                         .descripcion(experience.getDescripcion())
                                                                                         .idExperieceDetail(experience.getIdExperieceDetail())
-                                                                                        .idBranch(experience.getIdBranch())
+                                                                                        .idBusiness(experience.getIdBusiness())
                                                                                         .indRepeatMonth(experience.getIndRepeatMonth())
                                                                                         .indAceptTerms(experience.getIndAceptTerms())
                                                                                         .indProgramationExperience(experience.getIndProgramationExperience())
@@ -241,6 +266,7 @@ public class ExperienceService implements Serializable {
                                                                                         .startTime(experience.getStartTime())
                                                                                         .endTime(experience.getEndTime())
                                                                                         .experiencesConfigDayDto(configDays)
+                                                                                        .experiencesBranch(braches)
                                                                                         .build();
                                                     }).collect(Collectors.toList());
 

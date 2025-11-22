@@ -39,7 +39,7 @@ public interface ExperiencesRepository extends JpaRepository<Experience, Long> {
                         programation_experience =  :#{#experiences.indProgramationExperience},
                         ind_repeat_monthly =  :#{#experiences.indRepeatMounthly},
                         modification_date = CURRENT_TIMESTAMP,
-                        id_brach = :#{#experiences.idBranch},
+                        id_business = :#{#experiences.idBusiness},
                         ind_accept_terms = :#{#experiences.indAcceptTerms},
                         id_status = :#{#experiences.idStatus}
                     WHERE id_experience = :#{#experiences.id}
@@ -96,7 +96,7 @@ public interface ExperiencesRepository extends JpaRepository<Experience, Long> {
                     SELECT
                         EXPS.id_experience As idExperience,
                         EXPDTL.id_experience_detail As idExperieceDetail,
-                        EXPS.id_brach As idBranch,
+                        EXPS.id_business As idBusiness,
                         EXPS.ind_repeat_monthly As indRepeatMonth,
                         EXPS.ind_accept_terms As indAceptTerms,
                         EXPS.programation_experience As indProgramationExperience,
@@ -115,10 +115,10 @@ public interface ExperiencesRepository extends JpaRepository<Experience, Long> {
                     FROM experience.experience EXPS
                      INNER JOIN experience.experience_detail EXPDTL
                                 ON EXPS.id_experience = EXPDTL.id_experience
-                    WHERE EXPS.id_brach = :idBranch
+                    WHERE EXPS.id_business = :idBusines
                     AND EXPS.end_day is null
    """,nativeQuery = true)
-   List<ExperienceAllDto> getExperienceAll(@Param("idBranch") BigInteger idBranch);
+   List<ExperienceAllDto> getExperienceAll(@Param("idBusines") BigInteger idBusines);
 
 
    @Query(value = """
@@ -164,4 +164,29 @@ public interface ExperiencesRepository extends JpaRepository<Experience, Long> {
     """, nativeQuery = true)
    List<ConfigCategoryKeyDto> getConfigCategoryAll();
 
+  @Query(value = """
+          SELECT
+            id_experience_branch As idBranch,
+            ind_active As indActive,
+            id_experience As idExperience
+         FROM experience.experience_branch
+         WHERE id_experience = :idExp
+    """, nativeQuery = true)
+  List<ExperienceBranchDto> getConfigBranches(@Param("idExp") BigInteger idExp);
+
+  @Modifying
+  @Query(value = """
+                UPDATE experience.experience_branch
+                SET ind_active = false,
+                    end_day = CURRENT_TIMESTAMP
+                WHERE id_experience = :idExperience
+    """, nativeQuery = true)
+  int deleteConfigBranch(@Param("idExperience") BigInteger idExperience);
+
+  @Modifying
+  @Query(value = """
+          INSERT INTO experience.experience_branch(id_experience_branch, ind_active, id_experience, creation_date)
+          VALUES (:#{#experiencesConfigBranch.idBranch}, true, :#{#experiencesConfigBranch.idExperience}, CURRENT_TIMESTAMP)
+  """, nativeQuery = true)
+  int insertConfigBranch(@Param("experiencesConfigBranch") ExperienceBranchDto experiencesConfigBranch);
 }

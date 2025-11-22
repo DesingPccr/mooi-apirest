@@ -1,6 +1,7 @@
 package com.mooi.service.experiences.response;
 
 import com.mooi.service.experiences.dto.ExperienceAllDto;
+import com.mooi.service.experiences.dto.ExperienceBranchDto;
 import com.mooi.service.experiences.dto.ExperiencesConfigDayDetailDto;
 import lombok.Builder;
 import lombok.Data;
@@ -19,15 +20,19 @@ public class ExperiencesAllResponse extends ExperienceAllDto {
 
     private List<ExperiencesConfigDayDetailDto> experiencesConfigDayDto;
 
+    private List<ExperienceBranchDto> experiencesBranch;
+
     @Builder(builderMethodName = "experiencesAllResponse")
-    public ExperiencesAllResponse(Long idExperience, String title, String descripcion, Long idExperieceDetail, Long idBranch,
+    public ExperiencesAllResponse(Long idExperience, String title, String descripcion, Long idExperieceDetail, Long idBusiness,
                                   Boolean indRepeatMonth, Boolean indAceptTerms, Boolean indProgramationExperience, Boolean indSchedule,
                                   Date scheduleDate, Long idCategory, Double cost, Long guestCustomer, Boolean limitGuestCustomer,
-                                  Long memberGuestCustomer, Time startTime, Time endTime, List<ExperiencesConfigDayDetailDto> experiencesConfigDayDto, Integer idStatus) {
+                                  Long memberGuestCustomer, Time startTime, Time endTime, List<ExperiencesConfigDayDetailDto> experiencesConfigDayDto, Integer idStatus,
+                                  List<ExperienceBranchDto> experiencesBranch) {
 
-        super(idExperience, idExperieceDetail, idBranch, indRepeatMonth, indAceptTerms, indProgramationExperience, indSchedule,
+        super(idExperience, idExperieceDetail, idBusiness, indRepeatMonth, indAceptTerms, indProgramationExperience, indSchedule,
              scheduleDate, idCategory, title, descripcion, cost, guestCustomer, limitGuestCustomer, memberGuestCustomer, startTime, endTime, idStatus);
         this.experiencesConfigDayDto = experiencesConfigDayDto;
+        this.experiencesBranch = experiencesBranch;
     }
 
 }

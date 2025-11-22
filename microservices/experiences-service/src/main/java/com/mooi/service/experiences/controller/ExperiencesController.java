@@ -42,8 +42,8 @@ public class ExperiencesController {
     }
 
     @GetMapping(value = "/select")
-    public ResponseEntity<ApiResponse<List<ExperiencesAllResponse>>> getExperience( @RequestParam("idBranch") BigInteger idBranch) throws ExperiencesException {
-        return new ResponseEntity<>(new ApiResponse<>(experienceService.getExperience(idBranch)), HttpStatus.OK);
+    public ResponseEntity<ApiResponse<List<ExperiencesAllResponse>>> getExperience( @RequestParam("idBusiness") BigInteger idBusiness) throws ExperiencesException {
+        return new ResponseEntity<>(new ApiResponse<>(experienceService.getExperience(idBusiness)), HttpStatus.OK);
     }
 
     @PutMapping(value = "/inactive")
