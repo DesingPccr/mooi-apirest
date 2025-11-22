@@ -41,8 +41,8 @@ public class MenuController {
     }
 
     @GetMapping(value = "/select")
-    public ResponseEntity<ApiResponse<List<MenuAllResponse>>> selectByKeyMenuDish(@RequestParam("idBranch") BigInteger idBranch) throws MenuException {
-        return new ResponseEntity<>(new ApiResponse<>(menuService.selectMenuAll(idBranch)), HttpStatus.OK);
+    public ResponseEntity<ApiResponse<List<MenuAllResponse>>> selectByKeyMenuDish(@RequestParam("idBusiness") BigInteger idBusiness) throws MenuException {
+        return new ResponseEntity<>(new ApiResponse<>(menuService.selectMenuAll(idBusiness)), HttpStatus.OK);
     }
 
     @GetMapping("/categories")

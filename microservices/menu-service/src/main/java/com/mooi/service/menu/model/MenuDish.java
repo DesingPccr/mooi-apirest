@@ -26,8 +26,8 @@ public class MenuDish {
     @Column(name = "id_menu_dish")
     private Long idMenuDish;
 
-    @Column(name = "id_brach", nullable = false)
-    private Long idBranch;
+    @Column(name = "id_business", nullable = false)
+    private Long idBusiness;
 
     @Column(name = "id_status", nullable = false)
     private Integer idStatus;
@@ -47,20 +47,22 @@ public class MenuDish {
     @OneToMany(mappedBy = "menuDish", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MenuDishDetail> menuDishDetalles;
 
+    @OneToMany(mappedBy = "menuDish", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MenuDishBranch> menuDishBranch;
+
     /**
      *
-     * @param idBranch
+     * @param idBusiness
      * @param idStatus
      * @param idUuid
      * @param creationDate
      * @param menuDishDetalles
      */
-    public MenuDish(Long idBranch, Integer idStatus, UUID idUuid, Date creationDate, List<MenuDishDetail> menuDishDetalles) {
-        this.idBranch =  idBranch;
+    public MenuDish(Long idBusiness, Integer idStatus, UUID idUuid, Date creationDate, List<MenuDishDetail> menuDishDetalles) {
+        this.idBusiness =  idBusiness;
         this.idStatus = idStatus;
         this.idUuid = idUuid;
         this.creationDate = creationDate;
         this.menuDishDetalles = menuDishDetalles;
-
     }
 }

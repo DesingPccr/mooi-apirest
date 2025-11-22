@@ -18,7 +18,7 @@ public class MenuDishDto implements Serializable {
     private static final long serialVersionUID = -6631843608892877678L;
 
     private Long idMenuDish;
-    private Long idBranch;
+    private Long idBusiness;
     private Integer idStatus;
     private String status;
     private Long idMenuDishDetail;

@@ -17,10 +17,16 @@ import java.util.List;
 @Repository
 public interface MenuRepository extends JpaRepository<MenuDish, Long> {
 
+    /**
+     * Retrieves a list of menu dishes with all their details.
+     *
+     * @param idBusinessMenuDish The id of the business to retrieve the menu dishes for.
+     * @return A list of menu dishes with all their details.
+     */
     @Query(value = """
                     SELECT
                         MNDSH.id_menu_dish as idMenuDish,
-                        MNDSH.id_brach As idBranch,
+                        MNDSH.id_business As idBusiness,
                         MNDSH.id_status As idStatus,
                         MNDSHST.desc_status As status,
                         MNDDSHDT.id_menu_dish_det As idMenuDishDetail,
@@ -39,12 +45,18 @@ public interface MenuRepository extends JpaRepository<MenuDish, Long> {
                             ON MNDSH.ID_MENU_DISH = MNDDSHDT.ID_MENU_DISH
                         INNER JOIN promotions.promotions_status MNDSHST
                             ON MNDSH.ID_STATUS = MNDSHST.ID_STATUS
-                    WHERE MNDSH.id_brach = :idBranchMenu
+                    WHERE MNDSH.id_business = :idBusinessMenuDish
                     AND MNDSH.end_day is null
     """, nativeQuery = true)
-    List<MenuDishDto> getMenuDishAll(@Param("idBranchMenu") BigInteger idBranchMenu);
+    List<MenuDishDto> getMenuDishAll(@Param("idBusinessMenuDish") BigInteger idBusinessMenuDish);
 
 
+    /**
+     * Retrieves a list of configurations for a given menu dish detail.
+     *
+     * @param idMenuDashDet The id of the menu dish detail to retrieve the configurations for.
+     * @return A list of configurations for the given menu dish detail.
+     */
     @Query(value = """
                 SELECT
                     MNDSHTR.id_tr_type_cat As idTrTypeCat,
@@ -68,6 +80,11 @@ public interface MenuRepository extends JpaRepository<MenuDish, Long> {
     """, nativeQuery = true)
     List<MenuDishTrDto> getConfigMenuDish(@Param("idMenuDashDet") BigInteger idMenuDashDet);
 
+    /**
+     * Retrieves a list of dish catalog categories.
+     *
+     * @return A list of dish catalog categories.
+     */
     @Query(value = """
                 SELECT
                           MNDCT.id_type_categories,
@@ -79,6 +96,12 @@ public interface MenuRepository extends JpaRepository<MenuDish, Long> {
     """, nativeQuery = true)
     List<DishCatalogCategoriesDto> getDishCatalogCategories();
 
+    /**
+     * Retrieves a list of dish catalog categories detail.
+     *
+     * @return A list of dish catalog categories detail.
+     * @throws MenuException If there is an error while retrieving the list.
+     */
     @Query(value = """
             SELECT
                 MNDCDT.id_type_categories_det,
@@ -89,6 +112,11 @@ public interface MenuRepository extends JpaRepository<MenuDish, Long> {
     """, nativeQuery = true)
     List<DishCatalogCategoriesDetDto> getDishCatalogCategoriesDet();
 
+    /**
+     * Retrieves a list of dish catalog ingredients.
+     *
+     * @return A list of dish catalog ingredients.
+     */
     @Query(value = """
             SELECT
                 MCDIGN.id_type_ingredients,
@@ -99,6 +127,12 @@ public interface MenuRepository extends JpaRepository<MenuDish, Long> {
     """, nativeQuery = true)
     List<DishCatalogIngredientsDto> getDishCatalogIngredients();
 
+    /**
+     * Deletes a menu dish with the given id.
+     *
+     * @param idMenuDash The id of the menu dish to delete.
+     * @return The number of rows affected by the deletion.
+     */
     @Modifying
     @Query(value = """
             UPDATE menu.menu_dish
@@ -107,6 +141,13 @@ public interface MenuRepository extends JpaRepository<MenuDish, Long> {
     """, nativeQuery = true)
     int deleteMenuDish(@Param("idMenuDash") BigInteger idMenuDash);
 
+    /**
+     * Updates a menu dish with the given id and status.
+     *
+     * @param idMenuDash The id of the menu dish to update.
+     * @param idStatus The status to update the menu dish to.
+     * @return The number of rows affected by the update.
+     */
     @Modifying
     @Query(value = """
             UPDATE menu.menu_dish
@@ -115,6 +156,11 @@ public interface MenuRepository extends JpaRepository<MenuDish, Long> {
     """, nativeQuery = true)
     int updateMenuDish(@Param("idMenuDash") BigInteger idMenuDash, @Param("idStatus") BigInteger idStatus);
 
+    /**
+     * Retrieves a list of dish config days.
+     *
+     * @return A list of dish config days.
+     */
     @Query(value = """
            SELECT
                id_type_config_day As id,
@@ -125,6 +171,12 @@ public interface MenuRepository extends JpaRepository<MenuDish, Long> {
     """, nativeQuery = true)
     List<DishCatalogConfigDayDto> getConfigDayAll();
 
+    /**
+     * Retrieves a list of dish config days for a given menu dish detail.
+     *
+     * @param idDishDetail The id of the menu dish detail to retrieve the config days for.
+     * @return A list of dish config days for the given menu dish detail.
+     */
     @Query(value = """
             SELECT
                 MDCNF.id_type_config_day As idConfigDay,
@@ -140,6 +192,12 @@ public interface MenuRepository extends JpaRepository<MenuDish, Long> {
     List<DishConfigDayDto> getDishConfigDay(@Param("idDishDetail") BigInteger idDishDetail);
 
 
+    /**
+     * Updates a menu dish config day by setting the end date to the current timestamp and the active flag to false.
+     *
+     * @param idDishDetail The id of the menu dish detail to update.
+     * @return The number of rows affected by the update.
+     */
     @Modifying
     @Query(value = """
             UPDATE menu.menu_dish_config_day
@@ -150,16 +208,30 @@ public interface MenuRepository extends JpaRepository<MenuDish, Long> {
     int updateDishConfigDay(@Param("idDishDetail") BigInteger idDishDetail);
 
 
+    /**
+     * Updates a menu dish with the given parameters.
+     *
+     * @param menuRequest The menu request to update.
+     * @return The number of rows affected by the update.
+     */
     @Modifying
     @Query(value = """
             UPDATE  menu.menu_dish
-                SET id_brach = :#{#menus.idBranch},
+                SET id_business = :#{#menus.idBusiness},
                     modification_date = CURRENT_TIMESTAMP,
                     id_status = :#{#menus.idStatus}
             WHERE id_menu_dish = :#{#menus.id}
     """, nativeQuery = true)
     int updateDish(@Param("menus") MenuRequest menuRequest);
 
+    /**
+     * Updates a menu detail with the given parameters.
+     *
+     * @param menuDetailDto The menu detail to update.
+     * @param startTime The start time of the menu detail.
+     * @param endTime The end time of the menu detail.
+     * @return The number of rows affected by the update.
+     */
     @Modifying
     @Query(value = """
         UPDATE menu.menu_dish_detail
@@ -179,10 +251,39 @@ public interface MenuRepository extends JpaRepository<MenuDish, Long> {
     int updateDishDetail(@Param("menus") MenuRequest menuDetailDto, @Param("startTime") LocalTime startTime, @Param("endTime") LocalTime endTime);
 
 
+    /**
+     * Inserts a new menu config day based on the id provided.
+     * @param idConfigDay The id of the config day to insert.
+     * @param idMenuDetail The id of the menu detail to insert.
+     * @return The number of rows affected by the deletion.
+     * @throws MenuException If the insertion fails or an exception occurs.
+     */
     @Modifying
     @Query(value = """
             INSERT INTO menu.menu_dish_config_day (id_type_config_day, id_menu_dish_det, ind_active, creation_day)
             VALUES(:idConfigDay, :idMenuDetail, true, CURRENT_TIMESTAMP)
     """, nativeQuery = true)
     int insertMenuConfigDay(@Param("idConfigDay") BigInteger idConfigDay, @Param("idMenuDetail") BigInteger idMenuDetail);
+
+    /**
+     * Deletes a menu config branch based on the id provided.
+     * @param idMenuDish The id of the menu dish to delete.
+     * @return The number of rows affected by the deletion.
+     * @throws MenuException If the deletion fails or an exception occurs.
+     */
+    @Modifying
+    @Query(value = """
+                UPDATE menu.menu_dish_branch
+                    SET ind_active = false,
+                        end_day = CURRENT_TIMESTAMP
+                WHERE id_menu_dish = :idMenuDish
+    """, nativeQuery = true)
+    int deleteMenuConfigBranch(@Param("idMenuDish") BigInteger idMenuDish);
+
+    @Modifying
+    @Query(value = """
+                INSERT INTO menu.menu_dish_branch(id_menu_dish_branch, ind_active, id_menu_dish, creation_date)
+                VALUES (:#{#menuDishBranchDto.idBranch}, true, :#{#menuDishBranchDto.idMenuDish}, CURRENT_TIMESTAMP)
+    """, nativeQuery = true)
+    int insertMenuConfigBranch(@Param("menuDishBranchDto") MenuDishBranchDto menuDishBranchDto);
 }

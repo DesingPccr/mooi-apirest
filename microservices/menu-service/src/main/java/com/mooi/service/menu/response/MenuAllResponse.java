@@ -28,7 +28,7 @@ public class MenuAllResponse extends MenuAllDto {
     private static final long serialVersionUID = -5731474612152570063L;
 
     private BigInteger idMenudish;
-    private BigInteger idBranch;
+    private BigInteger idBusiness;
     private BigInteger idStatus;
     private String status;
     private BigInteger idMenuDishDetail;
@@ -47,14 +47,14 @@ public class MenuAllResponse extends MenuAllDto {
 
 
     @Builder(builderMethodName = "menuAllResponse")
-    public MenuAllResponse(BigInteger id, BigInteger idMenuDish, BigInteger idBranch, BigInteger idStatus, String status, BigInteger idMenuDishDetail,
+    public MenuAllResponse(BigInteger id, BigInteger idMenuDish, BigInteger idBusiness, BigInteger idStatus, String status, BigInteger idMenuDishDetail,
                            String titleMenuDish, String descMenuDish, Boolean indSchedule, Date scheduleDate,
                            Double price, Time startTime, Time endTime, Integer preparationTime, Integer numberPeople,
                            Integer calories, List<MenuConfigDayDetailDto> experiencesConfigDayDto,
                            MenuConfigIngredients menuConfigIngredients) {
         super(id);
         this.idMenudish = idMenuDish;
-        this.idBranch = idBranch;
+        this.idBusiness = idBusiness;
         this.idStatus = idStatus;
         this.status = status;
         this.idMenuDishDetail = idMenuDishDetail;

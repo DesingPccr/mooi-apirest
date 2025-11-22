@@ -2,13 +2,7 @@ package com.mooi.service.menu.service;
 
 import com.mooi.service.menu.dto.*;
 import com.mooi.service.menu.exception.MenuException;
-import com.mooi.service.menu.model.MenuDish;
-import com.mooi.service.menu.model.MenuDishConfigDay;
-import com.mooi.service.menu.model.MenuDishDetail;
-import com.mooi.service.menu.model.MenuDishTrTypeCat;
-import com.mooi.service.menu.model.MenuDishTypeCategories;
-import com.mooi.service.menu.model.MenuDishTypeCategoriesDet;
-import com.mooi.service.menu.model.MenuDishTypeIngredients;
+import com.mooi.service.menu.model.*;
 import com.mooi.service.menu.repository.MenuRepository;
 import com.mooi.service.menu.response.MenuAllResponse;
 import com.mooi.service.menu.response.MenuResponse;
@@ -51,7 +45,7 @@ public class MenuService {
         Integer status =  menuRequest.getMenuDetailDto().getIsProgramation()?2:1;
 
         MenuDish menuDish = new MenuDish(
-                                        menuRequest.getIdBranch().longValue(),
+                                        menuRequest.getIdBusiness().longValue(),
                                         status,
                                         UUID.randomUUID(),
                                         DateHelper.crearDate(),
@@ -67,6 +61,19 @@ public class MenuService {
         menuDishDetalle.setTypeCategories(createMenuTypeCat(menuRequest, menuDishDetalle));
 
         menuDish.setMenuDishDetalles(Collections.singletonList(menuDishDetalle));
+
+        List<MenuDishBranch> branches = menuRequest.getMenuDishBranch().stream()
+                                                                        .filter(MenuDishBranchDto::getIndActive)
+                                                                        .map(branch ->{
+                                                                        return new MenuDishBranch(
+                                                                                                branch.getIdBranch(),
+                                                                                                true,
+                                                                                                menuDish,
+                                                                                                DateHelper.crearDate()
+                                                                                                 );
+                                                                        }).collect(Collectors.toList());
+        menuDish.setMenuDishBranch(branches);
+        logger.info(":: Insert branches :: {}", branches.toString());
 
         logger.info(" :: Se procede a guardar la menu dish full ::");
         menuRepository.save(menuDish);
@@ -186,10 +193,10 @@ public class MenuService {
      * @return
      * @throws MenuException
      */
-    public List<MenuAllResponse> selectMenuAll(BigInteger idBranch) throws MenuException {
-        logger.info(":: Select Menu All ::{}", idBranch);
+    public List<MenuAllResponse> selectMenuAll(BigInteger idBusiness) throws MenuException {
+        logger.info(":: Select Menu All ::{}", idBusiness);
         try {
-            List<MenuDishDto> menusDish = menuRepository.getMenuDishAll(idBranch);
+            List<MenuDishDto> menusDish = menuRepository.getMenuDishAll(idBusiness);
 
             List<MenuAllResponse> reponse = menusDish.stream()
                                                     .map( menu -> {
@@ -198,7 +205,7 @@ public class MenuService {
 
                                                         return MenuAllResponse.menuAllResponse()
                                                                                     .idMenuDish(BigInteger.valueOf(menu.getIdMenuDish()))
-                                                                                    .idBranch(BigInteger.valueOf(menu.getIdBranch()))
+                                                                                    .idBusiness(BigInteger.valueOf(menu.getIdBusiness()))
                                                                                     .idStatus(BigInteger.valueOf(menu.getIdStatus()))
                                                                                     .status(menu.getStatus())
                                                                                     .idMenuDishDetail(BigInteger.valueOf(menu.getIdMenuDishDetail()))
@@ -220,7 +227,7 @@ public class MenuService {
             logger.info(":: Select by id Menu Dish:: {}", reponse.toString());
             return reponse;
         } catch (Exception e) {
-            logger.error(":: Error select By Key Menu Dish ::{}", idBranch);
+            logger.error(":: Error select By Key Menu Dish ::{}", idBusiness);
             throw new MenuException(HttpStatus.CONFLICT, EnumNivelErrorApi.SERVICIO, EnumMensajeApi.MOOIAPI03);
         }
     }
@@ -443,6 +450,19 @@ public class MenuService {
                     logger.info(":: Finish Menu Config Day :: {}", menuRequest.getMenuDetailDto().getId());
                 });
             }
+
+
+            if(!Utils.isEmpty(menuRequest.getMenuDishBranch())){
+                logger.info(":: Inactive Menu Dish Branch :: {}", menuRequest.getMenuDetailDto().getId());
+                menuRepository.deleteMenuConfigBranch(menuRequest.getId());
+
+                logger.info(":: Update Menu Dish Branch ::");
+                menuRequest.getMenuDishBranch().stream().forEach( menuDish->{
+                    menuRepository.insertMenuConfigBranch(menuDish);
+                    logger.info(":: Finish Menu Dish Branch :: {}", menuRequest.getMenuDetailDto().getId());
+                });
+            }
+
             logger.info(":: Finish Update Menu Dish :: {}", menuRequest.getId());
             return MenuResponse.builder()
                                 .id(menuRequest.getId())
