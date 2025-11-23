@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mooi.service.menu.dto.MenuAllDto;
 import com.mooi.service.menu.dto.MenuConfigDayDetailDto;
 import com.mooi.service.menu.dto.MenuConfigIngredients;
+import com.mooi.service.menu.dto.MenuDishBranchDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -42,16 +43,15 @@ public class MenuAllResponse extends MenuAllDto {
     private Integer preparationTime;
     private Integer numberPeople;
     private Integer calories;
-    private List<MenuConfigDayDetailDto> experiencesConfigDayDto;
     private MenuConfigIngredients menuConfigIngredients;
+    private List<MenuDishBranchDto> menuDishBranchDto;
 
 
     @Builder(builderMethodName = "menuAllResponse")
     public MenuAllResponse(BigInteger id, BigInteger idMenuDish, BigInteger idBusiness, BigInteger idStatus, String status, BigInteger idMenuDishDetail,
                            String titleMenuDish, String descMenuDish, Boolean indSchedule, Date scheduleDate,
                            Double price, Time startTime, Time endTime, Integer preparationTime, Integer numberPeople,
-                           Integer calories, List<MenuConfigDayDetailDto> experiencesConfigDayDto,
-                           MenuConfigIngredients menuConfigIngredients) {
+                           Integer calories, MenuConfigIngredients menuConfigIngredients,List<MenuDishBranchDto> menuDishBranchDto) {
         super(id);
         this.idMenudish = idMenuDish;
         this.idBusiness = idBusiness;
@@ -68,8 +68,8 @@ public class MenuAllResponse extends MenuAllDto {
         this.preparationTime = preparationTime;
         this.numberPeople = numberPeople;
         this.calories = calories;
-        this.experiencesConfigDayDto = experiencesConfigDayDto;
         this.menuConfigIngredients = menuConfigIngredients;
+        this.menuDishBranchDto = menuDishBranchDto;
     }
 
 }

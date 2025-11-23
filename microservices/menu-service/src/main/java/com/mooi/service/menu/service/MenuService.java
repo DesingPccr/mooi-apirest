@@ -202,6 +202,7 @@ public class MenuService {
                                                     .map( menu -> {
                                                         logger.info(":: Select menu disch dto:: {}", menusDish.toString());
                                                         MenuConfigIngredients ingredientes = getIngredientsMenu(BigInteger.valueOf(menu.getIdMenuDishDetail()));
+                                                        List<MenuDishBranchDto> menuDishBranchDto = menuRepository.getMenuConfigBranch(BigInteger.valueOf(menu.getIdMenuDish()));
 
                                                         return MenuAllResponse.menuAllResponse()
                                                                                     .idMenuDish(BigInteger.valueOf(menu.getIdMenuDish()))
@@ -219,8 +220,8 @@ public class MenuService {
                                                                                     .preparationTime(menu.getPreparationTime())
                                                                                     .numberPeople(menu.getNumberPeople())
                                                                                     .calories(menu.getCalories())
-                                                                                    .experiencesConfigDayDto(null)
                                                                                     .menuConfigIngredients(ingredientes)
+                                                                                    .menuDishBranchDto(menuDishBranchDto)
                                                                                     .build();
                                                     }).collect(Collectors.toList());
 

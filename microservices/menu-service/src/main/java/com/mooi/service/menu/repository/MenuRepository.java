@@ -286,4 +286,15 @@ public interface MenuRepository extends JpaRepository<MenuDish, Long> {
                 VALUES (:#{#menuDishBranchDto.idBranch}, true, :#{#menuDishBranchDto.idMenuDish}, CURRENT_TIMESTAMP)
     """, nativeQuery = true)
     int insertMenuConfigBranch(@Param("menuDishBranchDto") MenuDishBranchDto menuDishBranchDto);
+
+    @Query(value = """
+            SELECT
+                id_menu_dish_branch As idBranch,
+                ind_active As indActive,
+                id_menu_dish As idMenuDish
+            FROM menu.menu_dish_branch
+            WHERE id_menu_dish = :idMenuBranch
+              AND ind_active = true
+    """, nativeQuery = true)
+    List<MenuDishBranchDto> getMenuConfigBranch(@Param("idMenuBranch") BigInteger idMenuBranch);
 }
