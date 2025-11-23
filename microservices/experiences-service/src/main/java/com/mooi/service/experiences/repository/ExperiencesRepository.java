@@ -171,6 +171,7 @@ public interface ExperiencesRepository extends JpaRepository<Experience, Long> {
             id_experience As idExperience
          FROM experience.experience_branch
          WHERE id_experience = :idExp
+           AND ind_active = true
     """, nativeQuery = true)
   List<ExperienceBranchDto> getConfigBranches(@Param("idExp") BigInteger idExp);
 
